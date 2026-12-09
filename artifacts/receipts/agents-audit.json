@@ -1,8 +1,8 @@
 {
   "format": "openlock.agents-audit/1",
   "subject": {
-    "AGENTS.md": "d8dd3eeba0b3b80be4663288812513d609a77827114c62ec304302a4a947abcb",
-    "AGENTS-INDEX.md": "1f0cca5f350128990d4788b35398377fc999f0f3bb7d661a9336bc81d3928d52"
+    "AGENTS.md": "e46d461c9a8e4ed78890ed31231b71755b339739662ad41547214ff9aa8833e7",
+    "AGENTS-INDEX.md": "03740c18531daff1ccb733d25e23725f023e27fcffaf80c1bca39f9208160b87"
   },
   "checker": {
     "tools/agents_audit.py": "20e772ab9e45f75484bc9a73c41e7b312c5095eb2dfe4f89c4fe01a506367106"
@@ -28,7 +28,7 @@
     },
     {
       "criterion": "A4",
-      "subject": "line 201",
+      "subject": "line 95",
       "ok": false,
       "detail": "section claims a supersession without the correction: 2026-11-20 \u2014 evidence is superseded, and every gap is a ticket"
     },
@@ -66,35 +66,29 @@
       "criterion": "A5",
       "subject": "line 74",
       "ok": true,
-      "detail": "20 lines, bounded"
+      "detail": "21 lines, bounded"
     },
     {
       "criterion": "A5",
-      "subject": "line 94",
+      "subject": "line 95",
+      "ok": true,
+      "detail": "18 lines, bounded"
+    },
+    {
+      "criterion": "A5",
+      "subject": "line 113",
       "ok": true,
       "detail": "11 lines, bounded"
     },
     {
       "criterion": "A5",
-      "subject": "line 105",
+      "subject": "line 124",
       "ok": true,
-      "detail": "75 lines, bounded"
-    },
-    {
-      "criterion": "A5",
-      "subject": "line 180",
-      "ok": true,
-      "detail": "21 lines, bounded"
-    },
-    {
-      "criterion": "A5",
-      "subject": "line 201",
-      "ok": true,
-      "detail": "17 lines, bounded"
+      "detail": "44 lines, bounded"
     }
   ],
   "refusals": [
-    "A4 line 201: section claims a supersession without the correction: 2026-11-20 \u2014 evidence is superseded, and every gap is a ticket"
+    "A4 line 95: section claims a supersession without the correction: 2026-11-20 \u2014 evidence is superseded, and every gap is a ticket"
   ],
   "ok": false
 }
