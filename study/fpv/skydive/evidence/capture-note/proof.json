@@ -1,0 +1,138 @@
+{
+  "schema": "family.skydive-capture-note-proof/1",
+  "at": "2026-12-28T09:57:38.145Z",
+  "tool": "F:/Documents/systems_orchestration_manager/tools/skydive/surface.mjs",
+  "annotate_script": "tools/skydive/annotate_capture.ps1",
+  "drawing": "Windows System.Drawing from the existing PowerShell install; no packages installed",
+  "project": "openlock",
+  "record_fields": {
+    "project": "turn record carries the project folder name",
+    "capture": "untouched capture file, sha256 and bytes",
+    "capture_annotated": "annotated capture file, sha256, bytes, agent and bubble status"
+  },
+  "bubble_turn": {
+    "turn": "capture-note-bubble",
+    "agent": "Sable",
+    "project": "openlock",
+    "cursor": {
+      "x": 1500,
+      "y": 420,
+      "source": "surface"
+    },
+    "has_bubble": true,
+    "bubble_text": "Ala wants the cursors to talk. A reader with only the screenshot should see the talk too.",
+    "bubble_id": "sable-1798451782859-2",
+    "raw": {
+      "file": "logs/stream/captures/capture-note-bubble.png",
+      "sha256": "e788e5aaba8f5dc86803ff1d5c16522fac23dcbe7d3e8baf0a485e79c34bb5c4",
+      "bytes": 1443834,
+      "role": "untouched"
+    },
+    "annotated": {
+      "file": "logs/stream/captures/capture-note-bubble.annotated.png",
+      "sha256": "f951ef612a47a8cdad88bfabc54613438d6577db0f7dbbc06b0e4bf07051feee",
+      "bytes": 638248,
+      "role": "annotated"
+    },
+    "files_present": true,
+    "raw_sha256_matches_file": true,
+    "annotated_sha256_matches_file": true,
+    "annotated_differs_from_raw": true,
+    "publish": {
+      "held": true,
+      "verified": true,
+      "capture_sha256_match": true,
+      "annotated_capture_sha256_match": true,
+      "capture_read_file": "logs/stream/captures/capture-note-bubble.annotated.png"
+    },
+    "turn_read": {
+      "held": true,
+      "verified": true,
+      "verify": {
+        "capture_exists": true,
+        "capture_sha256": "e788e5aaba8f5dc86803ff1d5c16522fac23dcbe7d3e8baf0a485e79c34bb5c4",
+        "sha256_match": true,
+        "annotated_exists": true,
+        "annotated_capture_sha256": "f951ef612a47a8cdad88bfabc54613438d6577db0f7dbbc06b0e4bf07051feee",
+        "annotated_match": true,
+        "capture_read_file": "logs/stream/captures/capture-note-bubble.annotated.png"
+      }
+    },
+    "reader_page": "logs/stream/latest-turn.html",
+    "reader_page_copy": "logs/stream/turn-pages/capture-note-bubble.html",
+    "reader_image": "logs/stream/captures/capture-note-bubble.annotated.png",
+    "untouched_beside": "logs/stream/captures/capture-note-bubble.png"
+  },
+  "empty_turn": {
+    "turn": "capture-note-empty",
+    "agent": "Perrin",
+    "project": "openlock",
+    "cursor": {
+      "x": 1280,
+      "y": 760,
+      "source": "surface"
+    },
+    "has_bubble": false,
+    "bubble_text": "",
+    "bubble_id": null,
+    "raw": {
+      "file": "logs/stream/captures/capture-note-empty.png",
+      "sha256": "4ab9fbd82932b126fa26142b8f723b299aefb04a8986268875e198e715a9fb6f",
+      "bytes": 1550531,
+      "role": "untouched"
+    },
+    "annotated": {
+      "file": "logs/stream/captures/capture-note-empty.annotated.png",
+      "sha256": "782f78bdbe3ce9bc305e49c9715ab7848b8f09efd03ec8134c4cd20651dd82a5",
+      "bytes": 665482,
+      "role": "annotated"
+    },
+    "files_present": true,
+    "raw_sha256_matches_file": true,
+    "annotated_sha256_matches_file": true,
+    "annotated_differs_from_raw": true,
+    "publish": {
+      "held": true,
+      "verified": true,
+      "capture_sha256_match": true,
+      "annotated_capture_sha256_match": true,
+      "capture_read_file": "logs/stream/captures/capture-note-empty.annotated.png"
+    },
+    "turn_read": {
+      "held": true,
+      "verified": true,
+      "verify": {
+        "capture_exists": true,
+        "capture_sha256": "4ab9fbd82932b126fa26142b8f723b299aefb04a8986268875e198e715a9fb6f",
+        "sha256_match": true,
+        "annotated_exists": true,
+        "annotated_capture_sha256": "782f78bdbe3ce9bc305e49c9715ab7848b8f09efd03ec8134c4cd20651dd82a5",
+        "annotated_match": true,
+        "capture_read_file": "logs/stream/captures/capture-note-empty.annotated.png"
+      }
+    },
+    "reader_page": "logs/stream/latest-turn.html",
+    "reader_page_copy": "logs/stream/turn-pages/capture-note-empty.html",
+    "reader_image": "logs/stream/captures/capture-note-empty.annotated.png",
+    "untouched_beside": "logs/stream/captures/capture-note-empty.png"
+  },
+  "checks": {
+    "bubble_publish_has_bubble_on_image": true,
+    "empty_publish_has_no_bubble_on_image": true,
+    "reader_sees_annotated_capture": "logs/stream/latest-turn.html embeds capture_annotated.file; the untouched capture stays beside it",
+    "turn_read_verifies_both_hashes": true
+  },
+  "files_a_reader_should_see": {
+    "bubble": "logs/stream/captures/capture-note-bubble.annotated.png",
+    "empty": "logs/stream/captures/capture-note-empty.annotated.png",
+    "reader_page": "logs/stream/latest-turn.html",
+    "untouched_kept_beside": [
+      "logs/stream/captures/capture-note-bubble.png",
+      "logs/stream/captures/capture-note-empty.png"
+    ]
+  },
+  "proof_copies": {
+    "bubble_reader_page": "logs/stream/turn-pages/capture-note-bubble.html",
+    "empty_reader_page": "logs/stream/turn-pages/capture-note-empty.html"
+  }
+}

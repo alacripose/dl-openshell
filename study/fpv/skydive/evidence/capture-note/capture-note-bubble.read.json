@@ -1,0 +1,58 @@
+{
+  "held": true,
+  "refusal": null,
+  "tool": "turn_read",
+  "read_back": true,
+  "record_file": "logs/stream/turns/capture-note-bubble.json",
+  "verified": true,
+  "verify": {
+    "capture_exists": true,
+    "capture_sha256": "e788e5aaba8f5dc86803ff1d5c16522fac23dcbe7d3e8baf0a485e79c34bb5c4",
+    "sha256_match": true,
+    "annotated_exists": true,
+    "annotated_capture_sha256": "f951ef612a47a8cdad88bfabc54613438d6577db0f7dbbc06b0e4bf07051feee",
+    "annotated_match": true,
+    "capture_read_file": "logs/stream/captures/capture-note-bubble.annotated.png"
+  },
+  "record": {
+    "schema": "openlock.turn-record/1",
+    "stream": "family-screen",
+    "turn": "capture-note-bubble",
+    "at": "2026-12-28T09:56:25.472Z",
+    "project": "openlock",
+    "session": "Sable",
+    "agent": "Sable",
+    "cursor": {
+      "x": 1500,
+      "y": 420,
+      "source": "surface"
+    },
+    "screen": {
+      "width": 1920,
+      "height": 1080,
+      "capture_width": 1920,
+      "capture_height": 1080
+    },
+    "capture": {
+      "file": "logs/stream/captures/capture-note-bubble.png",
+      "sha256": "e788e5aaba8f5dc86803ff1d5c16522fac23dcbe7d3e8baf0a485e79c34bb5c4",
+      "bytes": 1443834,
+      "role": "untouched"
+    },
+    "capture_annotated": {
+      "file": "logs/stream/captures/capture-note-bubble.annotated.png",
+      "sha256": "f951ef612a47a8cdad88bfabc54613438d6577db0f7dbbc06b0e4bf07051feee",
+      "bytes": 638248,
+      "role": "annotated",
+      "agent": "Sable",
+      "has_bubble": true,
+      "bubble_id": "sable-1798451782859-2",
+      "bubble_text": "Ala wants the cursors to talk. A reader with only the screenshot should see the talk too."
+    },
+    "door": {
+      "head": "",
+      "ticket": ""
+    },
+    "producer": "tools/skydive/surface.mjs"
+  }
+}

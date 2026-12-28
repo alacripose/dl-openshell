@@ -1,0 +1,41 @@
+{
+  "schema": "openlock.turn-record/1",
+  "stream": "family-screen",
+  "turn": "capture-note-empty",
+  "at": "2026-12-28T09:56:33.311Z",
+  "project": "openlock",
+  "session": "Perrin",
+  "agent": "Perrin",
+  "cursor": {
+    "x": 1280,
+    "y": 760,
+    "source": "surface"
+  },
+  "screen": {
+    "width": 1920,
+    "height": 1080,
+    "capture_width": 1920,
+    "capture_height": 1080
+  },
+  "capture": {
+    "file": "logs/stream/captures/capture-note-empty.png",
+    "sha256": "4ab9fbd82932b126fa26142b8f723b299aefb04a8986268875e198e715a9fb6f",
+    "bytes": 1550531,
+    "role": "untouched"
+  },
+  "capture_annotated": {
+    "file": "logs/stream/captures/capture-note-empty.annotated.png",
+    "sha256": "782f78bdbe3ce9bc305e49c9715ab7848b8f09efd03ec8134c4cd20651dd82a5",
+    "bytes": 665482,
+    "role": "annotated",
+    "agent": "Perrin",
+    "has_bubble": false,
+    "bubble_id": null,
+    "bubble_text": ""
+  },
+  "door": {
+    "head": "",
+    "ticket": ""
+  },
+  "producer": "tools/skydive/surface.mjs"
+}

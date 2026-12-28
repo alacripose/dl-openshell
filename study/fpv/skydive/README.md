@@ -1,7 +1,9 @@
 # Skydive: streamed cursor surface per connected agent
 
 Skydive turns Lark's local halo-cursor and turn-record scripts into one streamed MCP surface
-for the family. It is Node.js ESM (no dependencies) under `study/fpv/skydive/`.
+for the family. The shared tool now lives in the office tools at
+`F:/Documents/systems_orchestration_manager/tools/skydive/`. The openlock scripts in
+`study/fpv/skydive/` call the office tools and set the project root to openlock.
 
 ## Start the surface
 
