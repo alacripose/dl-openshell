@@ -102,7 +102,11 @@ It copies the VPK under `game/citadel/addons/mods/openlock_fpv` and adds its Sea
 
 It also prepares the Deadworks client bootstrap copy and its SearchPaths lines when they are missing. The overlay cannot reach Ready without that bootstrap.
 
-The script switches the hero on the server with `openlock_fpv_hero`. The `archer` value selects `Heroes.Orion`, and `abrams` selects `Heroes.Atlas`.
+The server console commands are `dw_openlock_fpv status`, `dw_openlock_fpv_hero archer|abrams` and `dw_fpv_reticle centre|lowered`. The bare names `openlock_fpv` and `openlock_fpv_hero` return no status text. The `archer` value selects `Heroes.Orion`, and `abrams` selects `Heroes.Atlas`.
+
+The RCON client reads one reply per command. Deadworks sends the reply with the command's own id and the full text in that packet.
+
+The script waits for a short idle timeout to end the reply. A command with no output then returns an empty string.
 
 It mounts the overlay with `UI.Panel.LoadXml` on `openlock-fpv`. The shell owns only its own UI panels, so it has no FPV mount.
 
@@ -110,9 +114,79 @@ The reticle reads the host attribute `dwv_fpv_reticle`. The convar `dw_fpv_retic
 
 The script starts the server with `-nomaster` and records whether it sent the one `steam://connect` retry. It widens that retry window to 30 seconds and records the wait and outcome.
 
-The script restores `gameinfo.gi` from its backup after the run and records that restore. It writes marked tails for the server, client and capture logs.
+The script restores `gameinfo.gi` from its backup after the run and records that restore. It writes marked tails for the server, client and capture logs. The receipt carries a timestamped `runLog` so the next person can follow the run step by step.
 
 It commits the live receipt and captures through the door after the run, even when the run fails. The receipt records the native client width and height for each capture.
+
+### Cursor controller and halo cursor
+
+Two separate tools move the cursor. The receipt names both.
+
+The family rule is that the cursor stays on while an agent connects and works. That holds with games open and in any color.
+
+### Start the family cursor
+
+This cursor is the agent's own cursor. Each connected agent has one. It is not a follower of the human mouse pointer.
+
+Run this command from the openlock folder. It opens cursor session `family-halo` and places the agent cursor at a clear resting spot. Pass `-X` and `-Y` to pick another spot, so the cursor does not cover a game HUD.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/halo_cursor.ps1
+```
+
+From another folder, put the full path to `study/fpv/tools/halo_cursor.ps1` after `-File`.
+
+Each connected agent runs its own loop with its own `-Session` label. The driver draws that label under the arrow, so a civilian puts their own name there. For the civilian Lark, add `-Session Lark` to that command.
+
+Any agent moves its cursor over the MCP surface to what it reads or acts on. It calls `cua-driver.exe call move_cursor` and puts the JSON argument on standard input. A move call returns after the glide ends.
+
+The glide moves the arrow along a path from the old point to the new point. It does not jump. `glide_duration_ms` sets the glide time, and the script sets it to just under one second.
+
+When the agent is quiet, the loop moves the cursor on its own. It calls `get_session` for `idle_seconds`. After 8 seconds of quiet, the loop glides the cursor around the resting spot on a small circuit.
+
+That circuit is the idle flow. It keeps the cursor moving while the agent is quiet, so the cursor never looks frozen. When the agent moves again, the loop stops the idle flow and leaves the cursor to the agent.
+
+The idle flow smooths its points with an exponential weighted average. Each step mixes the newest point and the previous smoothed point, three tenths new to seven tenths old. The newest point stays in charge, early jitter drops out, and the loop needs no stored history.
+
+The driver hides an idle cursor after one minute, and it caps `idle_hide_ms` at one minute. The loop revives the session every 20 seconds. A session expires after a few minutes without activity.
+
+It asks the driver whether the cursor is visible. It re-places the cursor at the resting spot only when the cursor is hidden. When the cursor is visible, the keepalive leaves it alone.
+
+Stop the loop with Ctrl+C in its window.
+
+The next stage Ala named is a Skydive-style cursor stream over the MCP surface. That stream will carry one cursor per connected agent.
+
+It will cross freely between the Debian and Windows machines. This loop is the first step: one local session and one overlay on this machine.
+
+Ala also wants each cursor to show a message bubble above it, that the other cursors read. The local driver 0.28.2 has no bubble tool and no shared message channel. This loop does not build bubbles yet.
+
+Bubbles need a driver call that sets text above a session cursor. They also need a shared stream where other cursors read that text.
+
+| Tool | Job | Reuse |
+|---|---|---|
+| `soul-lens/tools/drive.py` | Moves the real pointer. It focuses the game window and parks the real pointer out of the way. | `drive.py focus`, then `drive.py move <x> <y>`. Set `OPENLOCK_CURSOR_CONTROLLER` to use another copy. |
+| `cua-driver` agent cursor | Draws the agent's own halo arrow as a click-through overlay. The theme color animates. It never moves the real pointer. | See below. Set `OPENLOCK_HALO_DRIVER` to use another copy. |
+
+On this machine the halo client is `AppData/Local/Programs/Cua/cua-driver/bin/cua-driver.exe` (cua-driver 0.28.2). The scheduled task `cua-driver-serve` starts its daemon at logon on the named pipe `\\.\pipe\cua-driver`. The daemon config is `~/.cua-driver/config.json`, with `agent_cursor.enabled` true.
+
+The pink arrow is the agent cursor theme `cua.default` version 2.0.0 (profile `cua-driver-actions-v2`). The script turns it on for the session `openlock-fpv` with these calls. Put the JSON argument on standard input, because PowerShell removes its double quotes from a direct argument.
+
+```powershell
+'{"session":"openlock-fpv","enabled":true}' | cua-driver.exe call set_agent_cursor_enabled
+'{"session":"openlock-fpv","theme_id":"cua.default","reduced_motion":"off"}' | cua-driver.exe call set_agent_cursor_theme
+```
+
+It moves the overlay with `cua-driver.exe call move_cursor` and a JSON argument. The JSON names the session and the screen point. The overlay sits at 84 percent of the client width and 22 percent of the client height.
+
+Both values are in screen pixels. The overlay hides after 20 seconds without motion. The script moves it again right before each capture.
+
+The script raises the game window before it moves the halo. A foreground change after the move put the game above the overlay in attempt 8.
+
+The capture reads the screen with `CopyFromScreen`. That puts the pink arrow in the PNG.
+
+Each capture records `haloPixels` and `haloVisible`. The check counts pink pixels near the park point. It compares them with the halo color sampled from the desktop arrow.
+
+The receipt holds the driver path and version, the daemon pid, the config path and the theme fields. It also holds every switch and move command, and the cursor state before and after the switch.
 
 The script refuses with exit code 3 and one line on this machine. No server or client starts while preflight fails. The capture itself waits for machine room.
 
