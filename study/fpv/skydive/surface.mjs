@@ -71,6 +71,11 @@ const SMOOTH_DECAY = (() => {
 const PAGE_URL = `https://${HOST}:${PAGE_PORT}/`;
 const QUIET_STOP_SECONDS = Number(process.env.SKYDIVE_QUIET_STOP_SECONDS || 120);
 const IDLE_STOP_SECONDS = Number(process.env.SKYDIVE_IDLE_STOP_SECONDS || 30);
+const FADE_SECONDS = (() => {
+    const n = Number(process.env.SKYDIVE_FADE_SECONDS ?? 4);
+    return Number.isFinite(n) && n >= 0 && n <= 60 ? n : 4;
+})();
+const FADE_MS = Math.max(1, FADE_SECONDS * 1000);
 const PID_FILE = path.join(STREAM_DIR, 'surface.pid');
 const LIFE_FILE = path.join(STREAM_DIR, 'surface-life.jsonl');
 const GLIDE_MS = Number(process.env.SKYDIVE_GLIDE_MS || 900);
@@ -164,10 +169,12 @@ const CIVILIANS = loadCivilians();
 const CIVILIAN_SET = new Set(CIVILIANS.names.map((n) => n.toLowerCase()));
 
 const connected = new Map();
+const releasedCursors = new Map();
 let bubbles = [];
 let latestCapture = null;
 let lastActivity = Date.now();
 let shuttingDown = false;
+let stopScheduled = false;
 
 // Cursor smoothing: a sample-weighted average with a decay factor and no stored history.
 // Per agent we keep only the decayed weighted sums and total weight:
@@ -267,6 +274,7 @@ function lastCursorFor(agent) {
 // restart reads back every bubble whose TTL has not passed.
 function loadBubblesFromStream() {
     const found = new Map();
+    const reads = [];
     if (!fs.existsSync(AGENTS_DIR)) return [];
     for (const name of fs.readdirSync(AGENTS_DIR)) {
         if (!name.endsWith('.jsonl')) continue;
@@ -276,10 +284,15 @@ function loadBubblesFromStream() {
             if (!line.trim()) continue;
             let ev;
             try { ev = JSON.parse(line); } catch { continue; }
+            if (ev.kind === 'bubble_read' && ev.reader && Array.isArray(ev.bubble_ids)) {
+                reads.push({ reader: String(ev.reader), bubble_ids: ev.bubble_ids.map(String), at: ev.at || ev.read_at || null });
+                continue;
+            }
             if (ev.kind !== 'bubble' || !ev.bubble || !ev.bubble.text || !ev.bubble.expires_at) continue;
             const b = ev.bubble;
-            found.set(String(b.id || `${String(ev.agent).toLowerCase()}-${ev.seq}`), {
-                id: String(b.id || `${String(ev.agent).toLowerCase()}-${ev.seq}`),
+            const id = String(b.id || `${String(ev.agent).toLowerCase()}-${ev.seq}`);
+            found.set(id, {
+                id,
                 agent: ev.agent,
                 host: ev.host || SURFACE_HOST,
                 text: b.text,
@@ -288,7 +301,14 @@ function loadBubblesFromStream() {
                 expires_at: b.expires_at,
                 cursor: b.cursor || null,
                 restored: true,
+                read_by: [],
             });
+        }
+    }
+    for (const r of reads) {
+        for (const id of r.bubble_ids) {
+            const b = found.get(id);
+            if (b && !b.read_by.some((x) => x.agent === r.reader)) b.read_by.push({ agent: r.reader, at: r.at });
         }
     }
     const now = Date.now();
@@ -313,17 +333,57 @@ function escapeHtml(s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// A released cursor stays on the page for a short fade, then leaves. Only the release
+// snapshot and timestamp are kept; no cursor motion history is stored.
+function pruneReleased(now) {
+    const removed = [];
+    for (const [agent, r] of [...releasedCursors.entries()]) {
+        if (now - r.released_ms >= FADE_MS) {
+            releasedCursors.delete(agent);
+            removed.push(agent);
+        }
+    }
+    return removed;
+}
+function releaseSnapshot(agent, c, reason) {
+    if (!c) return;
+    releasedCursors.set(agent, {
+        agent: c.agent || agent,
+        host: c.host || SURFACE_HOST,
+        x: c.x,
+        y: c.y,
+        smoothed: { x: c.smoothed ? c.smoothed.x : c.x, y: c.smoothed ? c.smoothed.y : c.y },
+        connected_at: c.connected_at,
+        released_at: isoNow(),
+        released_ms: Date.now(),
+        reason,
+    });
+}
+
 // The shared page state: what every reader sees, on this host or another.
 function buildPageState() {
     const now = Date.now();
+    pruneReleased(now);
     const activeBubbles = bubbles.filter((b) => Date.parse(b.expires_at) > now);
     const latestFor = new Map();
     for (const b of activeBubbles) {
         const prev = latestFor.get(b.agent);
         if (!prev || Date.parse(b.at) >= Date.parse(prev.at)) latestFor.set(b.agent, b);
     }
-    const cursors = [...connected.values()].map((c) => {
-        const bubble = latestFor.get(c.agent) || null;
+    const bubbleFor = (agent) => {
+        const bubble = latestFor.get(agent);
+        return bubble ? {
+            id: bubble.id,
+            agent: bubble.agent,
+            text: bubble.text,
+            at: bubble.at,
+            expires_at: bubble.expires_at,
+            ttl_seconds: bubble.ttl_seconds,
+            cursor: bubble.cursor,
+            read_by: bubble.read_by || [],
+        } : null;
+    };
+    const row = (c, extra = {}) => {
         const sx = c.smoothed ? c.smoothed.x : c.x;
         const sy = c.smoothed ? c.smoothed.y : c.y;
         return {
@@ -334,9 +394,30 @@ function buildPageState() {
             left_pct: +((sx / SCREEN.width) * 100).toFixed(3),
             top_pct: +((sy / SCREEN.height) * 100).toFixed(3),
             connected_at: c.connected_at,
-            bubble: bubble ? { id: bubble.id, text: bubble.text, at: bubble.at, expires_at: bubble.expires_at, ttl_seconds: bubble.ttl_seconds, cursor: bubble.cursor } : null,
+            bubble: bubbleFor(c.agent),
+            released: false,
+            ...extra,
         };
-    });
+    };
+    const connectedRows = [...connected.values()].map((c) => row(c));
+    const fadingRows = [...releasedCursors.values()]
+        .filter((r) => !connected.has(r.agent))
+        .map((r) => {
+            const age = Math.max(0, now - r.released_ms);
+            const opacity = round2(Math.max(0, 1 - age / FADE_MS));
+            return row(r, {
+                released: true,
+                released_at: r.released_at,
+                released_ms: r.released_ms,
+                reason: r.reason,
+                opacity,
+            });
+        });
+    const cursors = [...connectedRows, ...fadingRows];
+    const visibleAgents = new Set(cursors.map((c) => c.agent));
+    const pageBubbles = [...latestFor.entries()]
+        .filter(([agent]) => visibleAgents.has(agent))
+        .map(([, b]) => b);
     const cap = latestCapture ? {
         turn: latestCapture.turn,
         at: latestCapture.at,
@@ -354,9 +435,10 @@ function buildPageState() {
         screen: { width: SCREEN.width, height: SCREEN.height },
         smoothing: smoothingInfo(),
         page_url: PAGE_URL,
-        connected_count: cursors.length,
+        connected_count: connectedRows.length,
+        releasing_count: fadingRows.length,
         cursors,
-        bubbles: activeBubbles,
+        bubbles: pageBubbles,
         latest_capture: cap,
     };
 }
@@ -367,7 +449,9 @@ function cursorNodes(state) {
         const bubble = c.bubble
             ? `<div class="bubble" data-agent="${escapeHtml(c.agent)}">${escapeHtml(c.bubble.text)}</div>`
             : '';
-        return `<div class="cursor" data-agent="${escapeHtml(c.agent)}" style="left:${c.left_pct}%;top:${c.top_pct}%">
+        const cls = c.released ? 'cursor released' : 'cursor';
+        const style = `left:${c.left_pct}%;top:${c.top_pct}%` + (c.released ? `;opacity:${c.opacity}` : '');
+        return `<div class="${cls}" data-agent="${escapeHtml(c.agent)}" style="${style}">
   <div class="dot"></div>
   <div class="arrow"></div>
   <div class="label">${escapeHtml(c.agent)}</div>
@@ -385,7 +469,7 @@ function buildSurfaceHtml(state) {
         ? `Last capture <code>${escapeHtml(state.latest_capture.turn)}</code> by <strong>${escapeHtml(state.latest_capture.agent)}</strong> at ${escapeHtml(state.latest_capture.at)} &mdash; cursor ${escapeHtml(JSON.stringify(state.latest_capture.cursor))}`
         : 'No turn capture published yet.';
     const listHtml = state.cursors.length
-        ? state.cursors.map((c) => `<li><code>${escapeHtml(c.agent)}</code> raw ${c.raw.x}, ${c.raw.y}; smoothed ${c.smoothed.x}, ${c.smoothed.y} at ${c.left_pct}%, ${c.top_pct}% on ${escapeHtml(c.host)}</li>`).join('\n')
+        ? state.cursors.map((c) => `<li><code>${escapeHtml(c.agent)}</code> raw ${c.raw.x}, ${c.raw.y}; smoothed ${c.smoothed.x}, ${c.smoothed.y} at ${c.left_pct}%, ${c.top_pct}% on ${escapeHtml(c.host)}${c.released ? ` releasing (opacity ${c.opacity})` : ''}</li>`).join('\n')
         : '<li>none</li>';
     const bubbleHtml = state.bubbles.length
         ? state.bubbles.map((b) => `<li><strong>${escapeHtml(b.agent)}</strong>: ${escapeHtml(b.text)} <span class="note">(expires ${escapeHtml(b.expires_at)})</span></li>`).join('\n')
@@ -405,6 +489,7 @@ function buildSurfaceHtml(state) {
   #status { color: #8fe3a8; font-weight: 600; }
   .stage { position: relative; width: 100%; aspect-ratio: ${state.screen.width} / ${state.screen.height}; background: #1a1d25; border: 1px solid #2a2f3a; border-radius: 8px; overflow: hidden; }
   .cursor { position: absolute; width: 0; height: 0; }
+  .cursor.released { transition: opacity .4s linear; pointer-events: none; }
   .arrow { position: absolute; left: -4px; top: -4px; width: 0; height: 0; border-left: 9px solid #ff5dc8; border-bottom: 9px solid transparent; transform: rotate(-15deg); filter: drop-shadow(0 0 2px #000); }
   .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #ff5dc8; }
   .label { position: absolute; left: 8px; top: 8px; white-space: nowrap; font-weight: 600; color: #ffd4f1; background: rgba(18,20,26,.78); padding: 1px 5px; border-radius: 4px; }
@@ -451,14 +536,15 @@ window.__SKYDIVE_INITIAL__ = ${initial};
     } else {
       stage.innerHTML = state.cursors.map(function (c) {
         var bubble = c.bubble ? '<div class="bubble" data-agent="' + esc(c.agent) + '">' + esc(c.bubble.text) + '</div>' : '';
-        return '<div class="cursor" data-agent="' + esc(c.agent) + '" style="left:' + c.left_pct + '%;top:' + c.top_pct + '%">' +
+        var style = 'left:' + c.left_pct + '%;top:' + c.top_pct + '%' + (c.released ? ';opacity:' + c.opacity : '');
+        return '<div class="' + (c.released ? 'cursor released' : 'cursor') + '" data-agent="' + esc(c.agent) + '" style="' + style + '">' +
           '<div class="dot"></div><div class="arrow"></div><div class="label">' + esc(c.agent) + '</div>' + bubble + '</div>';
       }).join('');
     }
     document.getElementById('connected-count').textContent = state.connected_count;
     document.getElementById('bubble-count').textContent = state.bubbles.length;
     document.getElementById('cursor-list').innerHTML = state.cursors.length ? state.cursors.map(function (c) {
-      return '<li><code>' + esc(c.agent) + '</code> raw ' + c.raw.x + ', ' + c.raw.y + '; smoothed ' + c.smoothed.x + ', ' + c.smoothed.y + ' at ' + c.left_pct + '%, ' + c.top_pct + '% on ' + esc(c.host) + '</li>';
+      return '<li><code>' + esc(c.agent) + '</code> raw ' + c.raw.x + ', ' + c.raw.y + '; smoothed ' + c.smoothed.x + ', ' + c.smoothed.y + ' at ' + c.left_pct + '%, ' + c.top_pct + '% on ' + esc(c.host) + (c.released ? ' releasing (opacity ' + c.opacity + ')' : '') + '</li>';
     }).join('') : '<li>none</li>';
     document.getElementById('bubble-list').innerHTML = state.bubbles.length ? state.bubbles.map(function (b) {
       return '<li><strong>' + esc(b.agent) + '</strong>: ' + esc(b.text) + ' <span class="note">(expires ' + esc(b.expires_at) + ')</span></li>';
@@ -563,6 +649,7 @@ function toolCursorStart(a) {
         const r = driverCall(tool, arg);
         if (!r.ok) return refuse('driver-call-failed', `${tool}: ${(r.err || r.text || 'driver refused').slice(0, 240)}`);
     }
+    releasedCursors.delete(agent);
     connected.set(agent, {
         agent,
         host: SURFACE_HOST,
@@ -650,6 +737,7 @@ function toolBubbleShow(a) {
         ttl_seconds: ttl,
         expires_at: expiresAt,
         cursor: { x: c.x, y: c.y },
+        read_by: [],
     };
     bubbles.push(bubble);
     appendEvent(agent, 'bubble', {
@@ -677,20 +765,59 @@ function toolBubbleShow(a) {
 }
 
 function toolBubbleRead(a) {
+    const reader = String(a.reader ?? a.agent ?? '').trim();
+    if (!reader) return refuse('reader-absent', 'name the civilian reading the bubbles with reader');
+    const badName = civilianRefusal(reader); if (badName) return badName;
     const badHost = hostRefusal(a.host); if (badHost) return badHost;
+    const readAt = isoNow();
     const now = Date.now();
     const includeExpired = a.include_expired === true;
     let list = bubbles.filter((b) => includeExpired || Date.parse(b.expires_at) > now);
     if (a.from) list = list.filter((b) => b.agent === String(a.from));
     if (a.host) list = list.filter((b) => b.host === String(a.host));
+    for (const b of list) {
+        if (!Array.isArray(b.read_by)) b.read_by = [];
+        if (!b.read_by.some((r) => r.agent === reader)) b.read_by.push({ agent: reader, at: readAt });
+    }
+    if (list.length) {
+        appendEvent(reader, 'bubble_read', {
+            reader,
+            bubble_ids: list.map((b) => b.id),
+            bubbles: list.map((b) => ({ id: b.id, agent: b.agent })),
+            read_at: readAt,
+        });
+    }
     return {
         held: true,
         tool: 'bubble_read',
-        at: isoNow(),
+        reader,
+        at: readAt,
         count: list.length,
         bubbles: list,
+        recorded: true,
+        recorded_bubbles: list.map((b) => ({ id: b.id, agent: b.agent, reader })),
         driver_bubble: false,
         detail: 'bubbles live on the surface; cua-driver 0.28.2 has no bubble call',
+    };
+}
+
+function toolSurfaceStop(a) {
+    const agent = String(a.agent || '').trim();
+    if (!agent) return refuse('agent-absent', 'name the civilian stopping the surface');
+    const badName = civilianRefusal(agent); if (badName) return badName;
+    const badHost = hostRefusal(a.host); if (badHost) return badHost;
+    if (!stopScheduled && !shuttingDown) {
+        stopScheduled = true;
+        setTimeout(() => shutdown('surface-stop', { stopped_by: agent }), 150);
+    }
+    return {
+        held: true,
+        tool: 'surface_stop',
+        agent,
+        stopping: true,
+        reason: 'surface-stop',
+        stopped_by: agent,
+        detail: 'the surface releases connected cursors, removes its pid file and writes a shutdown row after this reply',
     };
 }
 
@@ -899,14 +1026,28 @@ const TOOL_DEFS = [
     },
     {
         name: 'bubble_read',
-        description: 'Read the active message bubbles on the surface, so another cursor can read what other civilians show.',
+        description: 'Read the active message bubbles on the surface, so another cursor can read what other civilians show. Names the reader in reader and records which bubbles that reader read.',
         inputSchema: {
             type: 'object',
             properties: {
+                reader: { type: 'string', description: 'civilian name reading the bubbles; recorded on the bubble and on the reader stream' },
                 from: { type: 'string', description: 'only bubbles from this agent' },
                 include_expired: { type: 'boolean', description: 'include expired bubbles, default false' },
                 host: { type: 'string' },
             },
+            required: ['reader'],
+        },
+    },
+    {
+        name: 'surface_stop',
+        description: 'Stop the surface cleanly. The caller must be a civilian. The surface replies first, then releases connected cursors, removes its pid file and writes a shutdown row with reason surface-stop and stopped_by.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                agent: { type: 'string', description: 'civilian name stopping the surface' },
+                host: { type: 'string' },
+            },
+            required: ['agent'],
         },
     },
     {
@@ -956,6 +1097,7 @@ function callTool(name, arg) {
         case 'cursor_move': return toolCursorMove(a);
         case 'bubble_show': return toolBubbleShow(a);
         case 'bubble_read': return toolBubbleRead(a);
+        case 'surface_stop': return toolSurfaceStop(a);
         case 'stream_read': return toolStreamRead(a);
         case 'turn_publish': return toolTurnPublish(a);
         case 'turn_read': return toolTurnRead(a);
@@ -1079,9 +1221,17 @@ const pageSockets = new Set();
 const pageServer = https.createServer({
     key: fs.readFileSync(KEY),
     cert: fs.readFileSync(CERT),
+    ca: fs.readFileSync(CA),
+    requestCert: true,
+    rejectUnauthorized: true,
     minVersion: 'TLSv1.2',
 }, (req, res) => {
     try {
+        if (!req.socket.authorized) {
+            res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end('family-key-absent\n');
+            return;
+        }
         const url = new URL(req.url || '/', `https://${req.headers.host || `${HOST}:${PAGE_PORT}`}`);
         if (req.method !== 'GET' && req.method !== 'HEAD') {
             res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1123,6 +1273,11 @@ const pageServer = https.createServer({
     }
 });
 pageServer.on('secureConnection', (socket) => {
+    if (!socket.authorized) {
+        log(`page refused family-key-absent: ${socket.authorizationError || 'no authorized family certificate'}`);
+        socket.destroy();
+        return;
+    }
     pageSockets.add(socket);
     socket.on('close', () => pageSockets.delete(socket));
 });
@@ -1132,7 +1287,7 @@ pageServer.listen(PAGE_PORT, HOST, () => log(`shared page on https://${HOST}:${P
 
 // Clean shutdown: release any remaining cursor sessions, destroy open sockets, remove the
 // pid file and record one shutdown row. The stream files stay untouched on disk.
-function shutdown(reason) {
+function shutdown(reason, extra = {}) {
     if (shuttingDown) return;
     shuttingDown = true;
     clearInterval(timer);
@@ -1141,6 +1296,7 @@ function shutdown(reason) {
         driverCall('set_agent_cursor_enabled', { session: agent, enabled: false });
         driverCall('end_session', { session: agent });
         connected.delete(agent);
+        releaseSnapshot(agent, c, reason);
         appendEvent(agent, 'released', { reason, cursor: { x: c.x, y: c.y } });
     }
     try { renderSurfacePage(); } catch {}
@@ -1151,6 +1307,7 @@ function shutdown(reason) {
     } catch {}
     lifeRow('shutdown', {
         reason,
+        ...extra,
         connected: [...connected.keys()],
         idle_stop_seconds: IDLE_STOP_SECONDS,
         quiet_stop_seconds: QUIET_STOP_SECONDS,
@@ -1188,6 +1345,7 @@ const timer = setInterval(() => {
             driverCall('set_agent_cursor_enabled', { session: agent, enabled: false });
             driverCall('end_session', { session: agent });
             connected.delete(agent);
+            releaseSnapshot(agent, c, `no agent move for ${QUIET_STOP_SECONDS}s`);
             appendEvent(agent, 'released', { reason: `no agent move for ${QUIET_STOP_SECONDS}s`, cursor: { x: c.x, y: c.y } });
             log(`released ${agent}: no agent move for ${QUIET_STOP_SECONDS}s`);
             releasedAny = true;
@@ -1195,7 +1353,8 @@ const timer = setInterval(() => {
     }
     const before = bubbles.length;
     bubbles = bubbles.filter((b) => Date.parse(b.expires_at) > now);
-    if (bubbles.length !== before || releasedAny || connected.size > 0) {
+    pruneReleased(now);
+    if (bubbles.length !== before || releasedAny || connected.size > 0 || releasedCursors.size > 0) {
         try { renderSurfacePage(); } catch (e) { log(`page render failed ${e.message}`); }
     }
     // No cursor is connected or working: stop the surface after the idle window.

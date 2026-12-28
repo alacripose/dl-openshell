@@ -1,0 +1,7 @@
+client_exit=1
+body_bytes=0
+tls_error:
+ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED: 0C230000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:c:\ws\deps\openssl\openssl\ssl\record\rec_layer_s3.c:918:SSL alert number 116
+
+surface_log_page_refusals:
+skydive: page tls refused: ERR_SSL_PEER_DID_NOT_RETURN_A_CERTIFICATE

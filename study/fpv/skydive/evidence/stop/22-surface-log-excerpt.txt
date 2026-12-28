@@ -1,0 +1,18 @@
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: shutting down: surface-stop
+skydive: shared page on https://127.0.0.1:8943/ (tls; family CA; live state at /state; latest capture at /capture/latest)
+skydive: surface on 127.0.0.1:8942 (tls; family certificate required; signed frames; stream dir logs/stream; host windows; page https://127.0.0.1:8943/; smooth decay 0.6; idle stop 30s; quiet release 8s; restored bubbles 0)
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: page tls refused: ERR_SSL_PEER_DID_NOT_RETURN_A_CERTIFICATE
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: released Sable: no agent move for 8s
+skydive: released Perrin: no agent move for 8s
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: shutting down: surface-stop

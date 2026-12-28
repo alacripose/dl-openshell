@@ -20,8 +20,8 @@ request when no agent is connected. Environment overrides:
 `SKYDIVE_DOOR`, `OPENLOCK_HALO_DRIVER`, `SKYDIVE_STREAM_DIR`, `OPENLOCK_FAMILY_ROSTER`,
 `SKYDIVE_QUIET_STOP_SECONDS`, `SKYDIVE_IDLE_STOP_SECONDS`, `SKYDIVE_GLIDE_MS`,
 `SKYDIVE_FRAME_TTL_MS`, `SKYDIVE_PAGE_PORT` (default 8943), `SKYDIVE_SMOOTH_DECAY`
-(default 0.6), `SKYDIVE_AUTOSTART` (`0` turns on-demand start off for a stop probe),
-`SKYDIVE_START_TIMEOUT_MS`.
+(default 0.6), `SKYDIVE_FADE_SECONDS` (default 4), `SKYDIVE_AUTOSTART` (`0` turns
+on-demand start off for a stop probe), `SKYDIVE_START_TIMEOUT_MS`.
 
 ## Life cycle
 
@@ -42,11 +42,14 @@ shutdown row to `logs/stream/surface-life.jsonl` (`openlock.skydive-life/1`).
 shutdown. Every start reads active bubbles back from `logs/stream/agents/*.jsonl`, so a
 restart still serves an unexpired bubble with `restored:true`. A stop probe with
 `SKYDIVE_AUTOSTART=0` gets `ECONNREFUSED` and exit code 6.
+- **Manual stop on Windows.** A civilian calls `surface_stop` with its own name. The
+surface replies first, then releases connected cursors, removes its pid file and writes a
+shutdown row with reason `surface-stop` and `stopped_by`. This is the clean Windows stop.
 - **Signals.** On a host that delivers POSIX signals, `SIGTERM` and `SIGINT` call the same
 clean shutdown and write a shutdown row with reason `signal-sigterm` or `signal-sigint`. On
 this Windows host `process.kill(pid, 'SIGTERM')` terminates the process immediately and the
-handler does not run, so a Windows stop is the idle window or a cursor release; a stale
-`surface.pid` is overwritten on the next start.
+handler does not run, so a Windows stop is the idle window, a cursor release or
+`surface_stop`; a stale `surface.pid` is overwritten on the next start.
 
 Transport is TLS only, using the family desk certificate (`office keys/certs/desktop.pem`)
 and the family CA (`ca.pem`). The server requires an authorized family client certificate
@@ -61,7 +64,8 @@ node study/fpv/skydive/client.mjs tools
 node study/fpv/skydive/client.mjs call cursor_start '{"agent":"Sable"}'
 node study/fpv/skydive/client.mjs call cursor_move '{"agent":"Sable","x":1500,"y":400}'
 node study/fpv/skydive/client.mjs call bubble_show '{"agent":"Sable","text":"hello from Sable"}'
-node study/fpv/skydive/client.mjs call bubble_read '{}'
+node study/fpv/skydive/client.mjs call bubble_read '{"reader":"Sable"}'
+node study/fpv/skydive/client.mjs call surface_stop '{"agent":"Sable"}'
 node study/fpv/skydive/client.mjs call stream_read '{}'
 node study/fpv/skydive/client.mjs call stream_read '{"agent":"Sable"}'
 node study/fpv/skydive/client.mjs call turn_publish '{"agent":"Sable"}'
@@ -85,7 +89,8 @@ digest and both signatures on every reply and refuses `probe-stale`, `frame-tamp
 | `cursor_start` | Starts the agent's own cua-driver session, named after the agent (the driver shows that name under the arrow), theme `cua.default` (Cua Driver's built-in theme from trycua/cua, borrowed under MIT, not family work), glide 900 ms, idle hide 60 s, and moves the cursor to its resting point (default 1700, 260). The name must be in the family roster. |
 | `cursor_move` | Moves the agent's own cursor to x, y and records the point. |
 | `bubble_show` | Shows a text bubble above the agent's cursor for 1 to 300 seconds. |
-| `bubble_read` | Reads the active bubbles on the surface so another cursor can read them. |
+| `bubble_read` | Reads the active bubbles on the surface so another cursor can read them. The reader must be a civilian. Each read records the reader on every bubble and appends a `bubble_read` event to the reader's stream. |
+| `surface_stop` | Cleanly stops the surface when a civilian calls it. The surface replies first, then releases connected cursors, removes the pid file and writes a `shutdown` row with reason `surface-stop` and `stopped_by`. |
 | `stream_read` | Lists connected streams, or reads one connected agent's stream events. Every civilian can read every connected agent's stream. |
 | `turn_publish` | Takes one desktop capture and publishes the `openlock.turn-record/1` record with the same shape and SHA-256 capture check as `turn_record.ps1`, then writes the reader page with `stream_reader.ps1`. |
 | `turn_read` | Reads a record back (latest or by turn id) and checks the capture file against the record SHA-256. |
@@ -113,15 +118,19 @@ no `cursor_move` from an agent it disables the cursor, ends its driver session a
 ## Shared live page
 
 The shared page is served over TLS on `https://127.0.0.1:8943/` by default (same family
-server certificate; `SKYDIVE_PAGE_PORT` overrides the port). Any civilian on another host or
-on the phone that trusts the family CA reads the same page. It shows every connected
-agent's cursor with the agent's name under it, the active bubble above it, and the latest
-capture from `logs/stream/stream.jsonl`; it updates live while agents work.
+server certificate; `SKYDIVE_PAGE_PORT` overrides the port). The page and `/state` require
+the family client certificate (`keys/certs/desk-client.pem`); a peer without it is refused.
+The phone reads through the door, not straight off the port. It shows every connected
+agent's cursor with the agent's name under it, one active bubble per cursor (the latest),
+and the latest capture from `logs/stream/stream.jsonl`; it updates live while agents work.
+A released cursor stays on the page and fades out over `SKYDIVE_FADE_SECONDS` (default 4),
+then is removed.
 
 - `GET /` returns the page. The initial state is rendered into the HTML, and the page polls
 `GET /state` every 500 ms and redraws cursors, names, bubbles and the latest capture.
 - `GET /state` returns `openlock.skydive-page/1` JSON with `screen`, `smoothing`, `cursors`
-(raw and smoothed points, percentages), `bubbles` and `latest_capture`.
+(raw and smoothed points, percentages; released cursors carry `released:true`, `opacity`
+and `reason`), `bubbles` (one latest active bubble per cursor) and `latest_capture`.
 - `GET /capture/latest` returns the latest capture PNG with `Cache-Control: no-store`.
 - Page reads do not count as agent work, so a reader does not keep the surface alive.
 - `logs/stream/skydive.html` keeps a snapshot of the same page.
@@ -184,3 +193,8 @@ two connected agents, both cursors and smoothed points, a bubble read by the oth
 the live HTTPS state, page HTML and latest capture readback, and the `SIGTERM` attempt.
 The latest capture PNG itself stays in untracked `logs/stream/captures/`; its bytes and
 SHA-256 match are recorded in `page-proof.json`.
+
+`study/fpv/skydive/evidence/stop/` holds the proof for `surface_stop` on Windows, the
+certificate gate on the page, the reader record in `bubble_read` and the released-cursor
+fade. It holds real call outputs, page state and HTML readbacks, and the shutdown row with
+reason `surface-stop`.

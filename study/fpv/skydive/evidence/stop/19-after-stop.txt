@@ -1,0 +1,3 @@
+pid_file=absent
+skydive client: connect ECONNREFUSED 127.0.0.1:8942
+probe_exit=6

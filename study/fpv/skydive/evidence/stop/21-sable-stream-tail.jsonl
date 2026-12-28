@@ -1,0 +1,2 @@
+{"schema":"openlock.skydive-event/1","seq":5,"at":"2026-12-28T09:25:20.131Z","kind":"connected","agent":"Sable","host":"windows","cursor":{"x":1700,"y":260},"source":"surface-resting"}
+{"schema":"openlock.skydive-event/1","seq":6,"at":"2026-12-28T09:25:22.081Z","kind":"released","agent":"Sable","host":"windows","reason":"surface-stop","cursor":{"x":1700,"y":260}}
