@@ -184,6 +184,18 @@ Pass `-X` and `-Y` to set the point directly, for example after the agent moved 
 
 The record lands in `logs/stream/turns/<turn>.json` and adds one line to `logs/stream/stream.jsonl`. The capture is a PNG in `logs/stream/captures`. To read the last record back and check the capture hash, run the same file with `-Read latest`.
 
+### Stream reader
+
+`stream_reader.ps1` shows the latest turn to a person: who worked, the cursor point and the capture. It writes one local file and opens no port.
+
+Run this command after a turn record lands in `logs/stream`. Then open `logs/stream/latest-turn.html` in a browser.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/stream_reader.ps1
+```
+
+The script checks the capture against the record hash and embeds the capture in the page. One file then shows everything. Pass `-Turn <turn>` to read an older record, and `-Out <file>` to write the page elsewhere.
+
 | Tool | Job | Reuse |
 |---|---|---|
 | `soul-lens/tools/drive.py` | Moves the real pointer. It focuses the game window and parks the real pointer out of the way. | `drive.py focus`, then `drive.py move <x> <y>`. Set `OPENLOCK_CURSOR_CONTROLLER` to use another copy. |
