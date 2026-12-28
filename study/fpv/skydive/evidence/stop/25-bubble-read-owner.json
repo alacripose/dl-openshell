@@ -1,0 +1,42 @@
+{
+  "held": true,
+  "tool": "bubble_read",
+  "reader": "Sable",
+  "at": "2026-12-28T09:31:25.163Z",
+  "count": 1,
+  "bubbles": [
+    {
+      "id": "sable-1798450284696-1",
+      "agent": "Sable",
+      "host": "windows",
+      "text": "Owner-only read record proof.",
+      "at": "2026-12-28T09:31:24.696Z",
+      "ttl_seconds": 120,
+      "expires_at": "2026-12-28T09:33:24.696Z",
+      "cursor": {
+        "x": 1700,
+        "y": 260
+      },
+      "read_by": [
+        {
+          "agent": "Perrin",
+          "at": "2026-12-28T09:31:24.901Z"
+        },
+        {
+          "agent": "Sable",
+          "at": "2026-12-28T09:31:25.163Z"
+        }
+      ]
+    }
+  ],
+  "recorded": true,
+  "driver_bubble": false,
+  "detail": "bubbles live on the surface; cua-driver 0.28.2 has no bubble call",
+  "recorded_bubbles": [
+    {
+      "id": "sable-1798450284696-1",
+      "agent": "Sable",
+      "reader": "Sable"
+    }
+  ]
+}

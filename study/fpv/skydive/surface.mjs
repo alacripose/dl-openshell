@@ -370,6 +370,7 @@ function buildPageState() {
         const prev = latestFor.get(b.agent);
         if (!prev || Date.parse(b.at) >= Date.parse(prev.at)) latestFor.set(b.agent, b);
     }
+    // Read records are for the cursor owner only, so the shared page never carries them.
     const bubbleFor = (agent) => {
         const bubble = latestFor.get(agent);
         return bubble ? {
@@ -380,7 +381,6 @@ function buildPageState() {
             expires_at: bubble.expires_at,
             ttl_seconds: bubble.ttl_seconds,
             cursor: bubble.cursor,
-            read_by: bubble.read_by || [],
         } : null;
     };
     const row = (c, extra = {}) => {
@@ -417,7 +417,8 @@ function buildPageState() {
     const visibleAgents = new Set(cursors.map((c) => c.agent));
     const pageBubbles = [...latestFor.entries()]
         .filter(([agent]) => visibleAgents.has(agent))
-        .map(([, b]) => b);
+        .map(([agent]) => bubbleFor(agent))
+        .filter(Boolean);
     const cap = latestCapture ? {
         turn: latestCapture.turn,
         at: latestCapture.at,
@@ -787,18 +788,29 @@ function toolBubbleRead(a) {
             read_at: readAt,
         });
     }
-    return {
+    // The reader record is shown only to the owner of each cursor's bubble.
+    const view = list.map((b) => {
+        const copy = { ...b };
+        delete copy.read_by;
+        if (b.agent === reader) copy.read_by = b.read_by || [];
+        return copy;
+    });
+    const result = {
         held: true,
         tool: 'bubble_read',
         reader,
         at: readAt,
         count: list.length,
-        bubbles: list,
+        bubbles: view,
         recorded: true,
-        recorded_bubbles: list.map((b) => ({ id: b.id, agent: b.agent, reader })),
         driver_bubble: false,
         detail: 'bubbles live on the surface; cua-driver 0.28.2 has no bubble call',
     };
+    const owned = list.filter((b) => b.agent === reader);
+    if (owned.length) {
+        result.recorded_bubbles = owned.map((b) => ({ id: b.id, agent: b.agent, reader }));
+    }
+    return result;
 }
 
 function toolSurfaceStop(a) {
