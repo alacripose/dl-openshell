@@ -1,0 +1,424 @@
+{
+  "schema": "family.skydive-reader-hashes-nav-proof/1",
+  "at": "2026-12-28T11:03:47.687Z",
+  "piece": "Reader page answers: full 64-character hashes, ten saved pages linked to each other, 600px breakpoint kept, screenshots copied into office evidence",
+  "files_changed": [
+    "tools/skydive/surface.mjs",
+    "openlock study/fpv/tools/stream_reader.ps1"
+  ],
+  "changes": [
+    "surface.mjs shows the full 64-character SHA-256 for both the untouched capture and the annotated capture; no shortened hash remains on new reader pages.",
+    "surface.mjs adds a Saved pages nav on latest-turn.html (links use turn-pages/<name>.html) and on every kept turn page (links use sibling <name>.html), with aria-current=\"page\" on the current saved page.",
+    "On each publish, kept pages are rewritten with the new ten-page nav while their mtime is preserved so rotation order does not change. Older kept pages without the nav marker get the nav and CSS inserted; their 16-character hash prefixes are replaced with full 64-character hashes from their turn records.",
+    "The 600px breakpoint stays: at phone width table rows become blocks and the nav and full hashes wrap without sideways scroll.",
+    "Fallback study/fpv/tools/stream_reader.ps1 now shows the full capture hash and adds the same Saved pages nav to latest and kept pages."
+  ],
+  "publish": {
+    "project": "alacripose-landing",
+    "agent": "Sable",
+    "turn": "reader-final-check",
+    "cursor": {
+      "x": 1500,
+      "y": 340,
+      "source": "surface"
+    },
+    "capture_sha256": "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+    "annotated_capture_sha256": "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792",
+    "capture_read_file": "logs/stream/captures/reader-final-check.annotated.png",
+    "turn_read": {
+      "held": true,
+      "verified": true,
+      "sha256_match": true,
+      "annotated_match": true,
+      "capture_sha256": "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "annotated_capture_sha256": "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    },
+    "kept_pages": [
+      "browser-check.html",
+      "old-07.html",
+      "old-08.html",
+      "old-09.html",
+      "old-10.html",
+      "old-11.html",
+      "reader-final-check.html",
+      "reader-links-check.html",
+      "rotation-check.html",
+      "runbook-check.html"
+    ],
+    "newest_kept_nav_from_metrics": [
+      {
+        "text": "reader-final-check",
+        "href": "turn-pages/reader-final-check.html",
+        "current": null
+      },
+      {
+        "text": "reader-links-check",
+        "href": "turn-pages/reader-links-check.html",
+        "current": null
+      },
+      {
+        "text": "browser-check",
+        "href": "turn-pages/browser-check.html",
+        "current": null
+      },
+      {
+        "text": "rotation-check",
+        "href": "turn-pages/rotation-check.html",
+        "current": null
+      },
+      {
+        "text": "runbook-check",
+        "href": "turn-pages/runbook-check.html",
+        "current": null
+      },
+      {
+        "text": "old-11",
+        "href": "turn-pages/old-11.html",
+        "current": null
+      },
+      {
+        "text": "old-10",
+        "href": "turn-pages/old-10.html",
+        "current": null
+      },
+      {
+        "text": "old-09",
+        "href": "turn-pages/old-09.html",
+        "current": null
+      },
+      {
+        "text": "old-08",
+        "href": "turn-pages/old-08.html",
+        "current": null
+      },
+      {
+        "text": "old-07",
+        "href": "turn-pages/old-07.html",
+        "current": null
+      }
+    ]
+  },
+  "older_saved_page_upgrade": {
+    "page": "logs/stream/turn-pages/browser-check.html",
+    "sha256": "91dc1b96db82cf57429241103fcc7403f87dc82c223d5d2c82299797e4c065fc",
+    "full_hashes_present": [
+      "3b048275aee09bd5c2cf8e1a76928592771d4ba595e1255c0d3467599262fe8c",
+      "62cedcf442d7c25a33860c5bacc9af6e0de37d45362db78ee74166585fb914b3"
+    ],
+    "nav_example": "Saved pages reader-final-check ... browser-check (aria-current=\"page\") ... old-11"
+  },
+  "browser_checks": {
+    "browser": "Microsoft Edge (Chromium) headless through DevTools; same local file opened by URL",
+    "reader_page": "file:///F:/Documents/alacripose-landing/logs/stream/latest-turn.html",
+    "phone_390x1000": {
+      "title": "Family stream: reader-final-check",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "innerWidth": 390,
+      "docScrollWidth": 375,
+      "bodyScrollWidth": 375,
+      "hasHorizontalOverflow": false,
+      "media600": true,
+      "hashes": [
+        "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ],
+      "hashLengths": [
+        64,
+        64
+      ],
+      "image": {
+        "complete": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 1080,
+        "clientWidth": 345,
+        "left": 14,
+        "right": 361
+      },
+      "navCount": 10,
+      "nav": [
+        {
+          "text": "reader-final-check",
+          "href": "turn-pages/reader-final-check.html",
+          "current": null
+        },
+        {
+          "text": "reader-links-check",
+          "href": "turn-pages/reader-links-check.html",
+          "current": null
+        },
+        {
+          "text": "browser-check",
+          "href": "turn-pages/browser-check.html",
+          "current": null
+        },
+        {
+          "text": "rotation-check",
+          "href": "turn-pages/rotation-check.html",
+          "current": null
+        },
+        {
+          "text": "runbook-check",
+          "href": "turn-pages/runbook-check.html",
+          "current": null
+        },
+        {
+          "text": "old-11",
+          "href": "turn-pages/old-11.html",
+          "current": null
+        },
+        {
+          "text": "old-10",
+          "href": "turn-pages/old-10.html",
+          "current": null
+        },
+        {
+          "text": "old-09",
+          "href": "turn-pages/old-09.html",
+          "current": null
+        },
+        {
+          "text": "old-08",
+          "href": "turn-pages/old-08.html",
+          "current": null
+        },
+        {
+          "text": "old-07",
+          "href": "turn-pages/old-07.html",
+          "current": null
+        }
+      ],
+      "rows": [
+        "Who worked Sable",
+        "Turn reader-final-check",
+        "Time (UTC) 2026-12-28T11:01:11.802Z",
+        "Cursor point 1500, 340 (source: surface)",
+        "Door commit",
+        "Capture untouched logs/stream/captures/reader-final-check.png",
+        "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+        "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ]
+    },
+    "desktop_1280x1100": {
+      "title": "Family stream: reader-final-check",
+      "viewport": {
+        "width": 1280,
+        "height": 1100
+      },
+      "innerWidth": 1280,
+      "docScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "hasHorizontalOverflow": false,
+      "media600": false,
+      "hashes": [
+        "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ],
+      "hashLengths": [
+        64,
+        64
+      ],
+      "image": {
+        "complete": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 1080,
+        "clientWidth": 978,
+        "left": 150,
+        "right": 1130
+      },
+      "navCount": 10,
+      "nav": [
+        {
+          "text": "reader-final-check",
+          "href": "turn-pages/reader-final-check.html",
+          "current": null
+        },
+        {
+          "text": "reader-links-check",
+          "href": "turn-pages/reader-links-check.html",
+          "current": null
+        },
+        {
+          "text": "browser-check",
+          "href": "turn-pages/browser-check.html",
+          "current": null
+        },
+        {
+          "text": "rotation-check",
+          "href": "turn-pages/rotation-check.html",
+          "current": null
+        },
+        {
+          "text": "runbook-check",
+          "href": "turn-pages/runbook-check.html",
+          "current": null
+        },
+        {
+          "text": "old-11",
+          "href": "turn-pages/old-11.html",
+          "current": null
+        },
+        {
+          "text": "old-10",
+          "href": "turn-pages/old-10.html",
+          "current": null
+        },
+        {
+          "text": "old-09",
+          "href": "turn-pages/old-09.html",
+          "current": null
+        },
+        {
+          "text": "old-08",
+          "href": "turn-pages/old-08.html",
+          "current": null
+        },
+        {
+          "text": "old-07",
+          "href": "turn-pages/old-07.html",
+          "current": null
+        }
+      ],
+      "rows": [
+        "Who worked Sable",
+        "Turn reader-final-check",
+        "Time (UTC) 2026-12-28T11:01:11.802Z",
+        "Cursor point 1500, 340 (source: surface)",
+        "Door commit",
+        "Capture untouched logs/stream/captures/reader-final-check.png",
+        "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+        "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ]
+    },
+    "saved_turn_page_phone_390x1000": {
+      "title": "Family stream: reader-final-check",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "innerWidth": 390,
+      "docScrollWidth": 375,
+      "bodyScrollWidth": 375,
+      "hasHorizontalOverflow": false,
+      "media600": true,
+      "hashes": [
+        "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ],
+      "hashLengths": [
+        64,
+        64
+      ],
+      "image": {
+        "complete": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 1080,
+        "clientWidth": 345,
+        "left": 14,
+        "right": 361
+      },
+      "navCount": 10,
+      "nav": [
+        {
+          "text": "reader-final-check",
+          "href": "reader-final-check.html",
+          "current": "page"
+        },
+        {
+          "text": "reader-links-check",
+          "href": "reader-links-check.html",
+          "current": null
+        },
+        {
+          "text": "browser-check",
+          "href": "browser-check.html",
+          "current": null
+        },
+        {
+          "text": "rotation-check",
+          "href": "rotation-check.html",
+          "current": null
+        },
+        {
+          "text": "runbook-check",
+          "href": "runbook-check.html",
+          "current": null
+        },
+        {
+          "text": "old-11",
+          "href": "old-11.html",
+          "current": null
+        },
+        {
+          "text": "old-10",
+          "href": "old-10.html",
+          "current": null
+        },
+        {
+          "text": "old-09",
+          "href": "old-09.html",
+          "current": null
+        },
+        {
+          "text": "old-08",
+          "href": "old-08.html",
+          "current": null
+        },
+        {
+          "text": "old-07",
+          "href": "old-07.html",
+          "current": null
+        }
+      ],
+      "rows": [
+        "Who worked Sable",
+        "Turn reader-final-check",
+        "Time (UTC) 2026-12-28T11:01:11.802Z",
+        "Cursor point 1500, 340 (source: surface)",
+        "Door commit",
+        "Capture untouched logs/stream/captures/reader-final-check.png",
+        "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+        "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+        "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+      ],
+      "page_url": "file:///F:/Documents/alacripose-landing/logs/stream/turn-pages/reader-final-check.html",
+      "note": "Sibling link hrefs are plain <name>.html and the current page link carries aria-current=\"page\"."
+    },
+    "screenshots_and_metrics_in_office_evidence": {
+      "phone": "tools/skydive/evidence/reader-browser/phone-390.png",
+      "desktop": "tools/skydive/evidence/reader-browser/desktop-1280.png",
+      "saved_turn_page_phone": "tools/skydive/evidence/reader-browser/turn-page-phone-390.png",
+      "metrics": "tools/skydive/evidence/reader-browser/browser-metrics.json"
+    },
+    "screenshots_in_openlock_evidence": {
+      "phone": "study/fpv/skydive/evidence/reader-browser/phone-390.png",
+      "desktop": "study/fpv/skydive/evidence/reader-browser/desktop-1280.png",
+      "saved_turn_page_phone": "study/fpv/skydive/evidence/reader-browser/turn-page-phone-390.png",
+      "metrics": "study/fpv/skydive/evidence/reader-browser/browser-metrics.json"
+    },
+    "screenshot_sha256": {
+      "phone": "aa0574dddb295ba2022c71fa4d279b43d28fb149dc9df3c11c8efd76cacd122d",
+      "desktop": "0a9272ac1d07152f4f5a2579b08c6f1eefd89361dc3587ae45f989713d7610bf",
+      "saved_turn_page_phone": "af5ed0dc157424842d1696cf5d5c7b2cfbe21bc138f86df6ddca8a0f63942ecd"
+    }
+  },
+  "checks": {
+    "phone_no_sideways_scroll": true,
+    "desktop_no_sideways_scroll": true,
+    "saved_page_phone_no_sideways_scroll": true,
+    "phone_media_600_active": true,
+    "desktop_media_600_inactive": true,
+    "both_full_64_char_hashes_visible_phone": true,
+    "both_full_64_char_hashes_visible_desktop": true,
+    "nav_has_ten_links": true,
+    "saved_page_nav_has_ten_links": true,
+    "saved_page_current_marked": [
+      "reader-final-check"
+    ],
+    "annotated_image_loads": true
+  }
+}

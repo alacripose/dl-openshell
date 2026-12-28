@@ -30,6 +30,40 @@ function HtmlEncode {
     return $Text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;')
 }
 
+function Nav-Inner {
+    param([string[]]$Names, [string]$CurrentName, [string]$Prefix)
+    $parts = @()
+    foreach ($name in $Names) {
+        $label = HtmlEncode ([System.IO.Path]::GetFileNameWithoutExtension($name))
+        $cur = ''
+        if ($CurrentName -and $name -eq $CurrentName) { $cur = ' aria-current="page"' }
+        $parts += ('<a href="' + (HtmlEncode ($Prefix + $name)) + '"' + $cur + '>' + $label + '</a>')
+    }
+    return '<strong>Saved pages</strong> ' + ($parts -join ' ')
+}
+
+function Update-NavFile {
+    param([string]$File, [string[]]$Names, [string]$CurrentName, [string]$Prefix)
+    if (-not (Test-Path -LiteralPath $File)) { return }
+    $text = [System.IO.File]::ReadAllText($File)
+    $inner = Nav-Inner -Names $Names -CurrentName $CurrentName -Prefix $Prefix
+    $block = '<!-- TURN-NAV-START -->' + $inner + '<!-- TURN-NAV-END -->'
+    $rx = New-Object System.Text.RegularExpressions.Regex('<!-- TURN-NAV-START -->[\s\S]*?<!-- TURN-NAV-END -->')
+    if ($rx.IsMatch($text)) {
+        $updated = $rx.Replace($text, $block)
+    } elseif ($text.Contains('<main>')) {
+        $updated = $text.Replace('<main>', '<main>' + "`n" + '<nav class="turn-links" aria-label="Saved turn pages">' + $block + '</nav>')
+        if (-not $updated.Contains('.turn-links')) {
+            $style = '<style>' + "`n" + '  .turn-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 14px; font-size: 13px; color: #9aa3b2; }' + "`n" + '  .turn-links a { color: #cfd6e4; }' + "`n" + '</style>' + "`n"
+            if ($updated.Contains('</head>')) { $updated = $updated.Replace('</head>', $style + '</head>') }
+        }
+    } else { return }
+    if ($updated -eq $text) { return }
+    $stamp = [System.IO.File]::GetLastWriteTimeUtc($File)
+    [System.IO.File]::WriteAllText($File, $updated, $utf8)
+    [System.IO.File]::SetLastWriteTimeUtc($File, $stamp)
+}
+
 try {
     if ($Turn) {
         $recPath = Join-Path $StreamDir ('turns\' + ($Turn -replace '[^A-Za-z0-9._-]', '-') + '.json')
@@ -79,8 +113,6 @@ $cursorY = [string]$record.cursor.y
 $cursorSource = [string]$record.cursor.source
 $doorHead = ''
 if ($record.door) { $doorHead = [string]$record.door.head }
-$shortHash = $expectedHash
-if ($shortHash.Length -gt 16) { $shortHash = $shortHash.Substring(0, 16) }
 $untouchedRow = ''
 if ($usingAnnotated) {
     $untouchedRow = '  <tr><th>Untouched kept beside</th><td><code>' + (HtmlEncode $rawFile) + '</code></td></tr>' + "`n"
@@ -112,6 +144,10 @@ $html = @"
   .bad { background: #4a1f1f; color: #f2a3a3; padding: 8px 12px; border-radius: 6px; }
   img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #2a2f3a; }
   .cap { margin-top: 6px; color: #9aa3b2; font-size: 13px; overflow-wrap: anywhere; }
+  .turn-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 14px; font-size: 13px; color: #9aa3b2; }
+  .turn-links strong { font-weight: 600; }
+  .turn-links a { color: #cfd6e4; overflow-wrap: anywhere; }
+  .turn-links a[aria-current="page"] { color: #ffffff; font-weight: 600; }
   code { color: #cfd6e4; overflow-wrap: anywhere; word-break: break-word; }
   @media (max-width: 600px) {
     body { padding: 14px; }
@@ -120,11 +156,13 @@ $html = @"
     tr { margin: 0 0 10px; }
     th { padding: 0 0 2px; }
     td { padding: 0 0 8px; }
+    .turn-links { font-size: 12px; gap: 3px 9px; }
   }
 </style>
 </head>
 <body>
 <main>
+<nav class="turn-links" aria-label="Saved turn pages"><!-- TURN-NAV-START --><!-- TURN-NAV-END --></nav>
 <h1>Family stream: latest turn</h1>
 <table>
   <tr><th>Who worked</th><td><strong>$(HtmlEncode $who)</strong></td></tr>
@@ -133,7 +171,7 @@ $html = @"
   <tr><th>Cursor point</th><td><code>$(HtmlEncode $cursorX), $(HtmlEncode $cursorY)</code> (source: $(HtmlEncode $cursorSource))</td></tr>
   <tr><th>Door commit</th><td><code>$(HtmlEncode $doorHead)</code></td></tr>
   <tr><th>Capture</th><td><code>$(HtmlEncode $capRel)</code></td></tr>
-  <tr><th>Capture hash</th><td><span class="state $(if ($match) { 'ok' } else { 'bad' })">$(if ($match) { 'SHA-256 verified' } else { 'hash not verified' })</span> <code>$(HtmlEncode $shortHash)&hellip;</code></td></tr>
+  <tr><th>Capture hash</th><td><span class="state $(if ($match) { 'ok' } else { 'bad' })">$(if ($match) { 'SHA-256 verified' } else { 'hash not verified' })</span> <code>$(HtmlEncode $expectedHash)</code></td></tr>
 ${untouchedRow}</table>
 $imgHtml
 <p class="cap">$(if ($usingAnnotated) { 'Reader image: the annotated capture.' } else { 'Reader image: the untouched capture; no annotated file exists for this turn.' }) Screen $(HtmlEncode ([string]$record.screen.capture_width)) x $(HtmlEncode ([string]$record.screen.capture_height)).</p>
@@ -153,6 +191,10 @@ if ([System.IO.Path]::GetFullPath($Out) -eq [System.IO.Path]::GetFullPath($defau
     [System.IO.File]::WriteAllText((Join-Path $pagesDir ($safeTurn + '.html')), $html, $utf8)
     $pages = @(Get-ChildItem -LiteralPath $pagesDir -Filter '*.html' | Sort-Object LastWriteTimeUtc -Descending)
     $pages | Select-Object -Skip 10 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
+    $keptPages = @($pages | Select-Object -First 10)
+    $names = @($keptPages | ForEach-Object { $_.Name })
+    foreach ($pg in $keptPages) { Update-NavFile -File $pg.FullName -Names $names -CurrentName $pg.Name -Prefix '' }
+    Update-NavFile -File $Out -Names $names -CurrentName '' -Prefix 'turn-pages/'
 }
 
 Write-Output ("reader=" + $Out)
