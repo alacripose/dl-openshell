@@ -168,33 +168,45 @@ A bubble will wait on a driver call that sets text above a session cursor. The m
 
 The shared stream lives in `logs/stream` inside the openlock folder. It holds one record per turn and the capture that goes with it.
 
-After each door turn, run this command. It takes one desktop capture and writes one record. The record carries the capture, the agent's cursor point and the agent's name.
+A door turn writes the record by itself. After every commit, the git post-commit hook calls one script with the commit author's name as the session. The script takes one desktop capture, the cursor point and the agent's name.
 
-The turn id comes from the door turn by default. It is `door-` plus the first twelve characters of the commit the door carried.
+The script writes the record and the page in the same call. It checks the capture hash and stops with a loud refusal and a non-zero exit on a mismatch.
 
-Pass `-DoorResult <file>` to read the head and ticket from the door result JSON. `-Turn` overrides the id.
+The same one call runs by hand or from a loop:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
 ```
 
-The loop appends each point it moves the cursor to as one line in `logs/stream/cursor.jsonl`. The turn record takes the cursor point from the driver when the driver reports one. When the driver reports none, it takes the last point for that session from the cursor list.
+Install the hook on a fresh clone with this command:
+
+```powershell
+cp study/fpv/tools/git-post-commit.sh .git/hooks/post-commit
+```
+
+The hook gets the agent's name from the commit author. The turn id comes from the door turn. It is `door-` plus the first twelve characters of the commit the door carried.
+
+Pass `-DoorResult <file>` to read the head and ticket from the door result JSON. `-Turn` overrides the id.
+
+The loop appends each point it moves the cursor to as one line in `logs/stream/cursor.jsonl`. The turn script takes the cursor point from the driver when the driver reports one. When the driver reports none, it takes the last point for that session from the cursor list.
 
 Pass `-X` and `-Y` to set the point directly, for example after the agent moved the cursor itself.
 
-The record lands in `logs/stream/turns/<turn>.json` and adds one line to `logs/stream/stream.jsonl`. The capture is a PNG in `logs/stream/captures`. To read the last record back and check the capture hash, run the same file with `-Read latest`.
+The record lands in `logs/stream/turns/<turn>.json` and adds one line to `logs/stream/stream.jsonl`. The capture is a PNG in `logs/stream/captures`. The page lands in `logs/stream/latest-turn.html`.
+
+To read the last record back and check the capture hash, pass `-Read latest` to the same script.
 
 ### Stream reader
 
-`stream_reader.ps1` shows the latest turn to a person: who worked, the cursor point and the capture. It writes one local file and opens no port.
+`stream_reader.ps1` rebuilds or shows the latest turn for a person: who worked, the cursor point and the capture. It writes one local file and opens no port.
 
-Run this command after a turn record lands in `logs/stream`. Then open `logs/stream/latest-turn.html` in a browser.
+The turn record already writes `logs/stream/latest-turn.html` in the same call. To rebuild the page for a turn, run this command with `-Turn <turn>`. Then open the page in a browser.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/stream_reader.ps1
 ```
 
-The script checks the capture against the record hash and embeds the capture in the page. One file then shows everything. Pass `-Turn <turn>` to read an older record, and `-Out <file>` to write the page elsewhere.
+The script checks the capture against the record hash and embeds the capture in the page. One file then shows everything. Pass `-Out <file>` to write the page elsewhere.
 
 | Tool | Job | Reuse |
 |---|---|---|

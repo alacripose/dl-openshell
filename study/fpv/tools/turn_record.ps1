@@ -23,7 +23,12 @@ param(
 #        - the last point for this session in logs/stream/cursor.jsonl (append-only cursor list),
 #        - the resting spot (1700, 260) as the last fallback,
 #   3. writes logs/stream/captures/<turn>.png, logs/stream/turns/<turn>.json and appends one line
-#      to logs/stream/stream.jsonl.
+#      to logs/stream/stream.jsonl,
+#   4. writes the reader page logs/stream/latest-turn.html through stream_reader.ps1 and fails
+#      loudly with a stderr line and exit 3 when the capture hash check does not pass.
+# A door commit triggers this script by itself through the git post-commit hook
+# (study/fpv/tools/git-post-commit.sh copied to .git/hooks/post-commit), with the commit author's
+# name as -Session.
 #
 # Read mode:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Read latest
@@ -173,6 +178,7 @@ $capName = $turnId + '.png'
 $capPath = Join-Path $StreamDir ('captures\' + $capName)
 & $driver call get_desktop_state '{}' --screenshot-out-file $capPath 2>&1 | Out-Null
 if (-not (Test-Path -LiteralPath $capPath)) {
+    [Console]::Error.WriteLine('TURN RECORD REFUSED: desktop capture failed for turn ' + $turnId)
     [ordered]@{ error = 'desktop capture failed'; capture = ('logs/stream/captures/' + $capName) } | ConvertTo-Json
     exit 1
 }
@@ -203,5 +209,14 @@ $rec = [ordered]@{
 $json = $rec | ConvertTo-Json -Depth 8
 [System.IO.File]::WriteAllText((Get-TurnRecordPath $turnId), $json, $utf8)
 [System.IO.File]::AppendAllText((Join-Path $StreamDir 'stream.jsonl'), (($rec | ConvertTo-Json -Depth 8 -Compress) + "`n"), $utf8)
+
+# Write the reader page in the same call and refuse loudly when the capture hash does not check.
+$reader = Join-Path $PSScriptRoot 'stream_reader.ps1'
+$pageOut = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $reader -Turn $turnId 2>&1 | Out-String)
+if ($LASTEXITCODE -ne 0) {
+    [Console]::Error.WriteLine('TURN RECORD REFUSED: the capture hash check failed for turn ' + $turnId)
+    [Console]::Error.WriteLine($pageOut.Trim())
+    exit 3
+}
 $json
 exit 0
