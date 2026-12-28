@@ -7,7 +7,7 @@
         <include src="file://{resources}/scripts/openlock_fpv_heights.js" />
         <include src="file://{resources}/scripts/openlock_fpv_hud.js" />
     </scripts>
-    <Panel class="OpenlockFpvRoot" id="OpenlockFpvRoot">
+    <Panel class="OpenlockFpvRoot">
         <Panel class="OpenlockFpvRuler" id="OpenlockFpvRuler">
             <Label class="OpenlockFpvRulerLabel" id="OpenlockFpvRulerLabel" text="eye height" />
         </Panel>

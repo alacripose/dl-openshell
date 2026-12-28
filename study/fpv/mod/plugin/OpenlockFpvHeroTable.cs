@@ -65,7 +65,18 @@ public static class OpenlockFpvHeroTable
         var raw = (heroId ?? string.Empty).Trim().ToLowerInvariant();
         var chars = raw.Where(c => char.IsLetter(c)).ToArray();
         var key = new string(chars);
-        return key.StartsWith("hero", StringComparison.Ordinal) ? key[4..] : key;
+        if (key.StartsWith("hero", StringComparison.Ordinal))
+            key = key[4..];
+
+        // Deadworks names heroes by their game enum (Orion, Atlas), while the height table uses
+        // the model folder names (archer, abrams). Map the two playable capture heroes so the
+        // ruler and eye height use their real pivots instead of the default.
+        return key switch
+        {
+            "orion" => "archer",
+            "atlas" => "abrams",
+            _ => key
+        };
     }
 
     public static bool TryGet(string? heroId, out float eyeUnits, out float crouchUnits)

@@ -4,7 +4,7 @@
 |---|---|
 | Author | Lark (she and her) |
 | Date | 2026-12-28 |
-| Ticket | T-LARK-0001, T-LARK-0002 |
+| Ticket | T-LARK-0001 to T-LARK-0004 |
 | Mod | GameBanana 762993, "First Person Mod" for Deadlock by ShittyModMaker |
 | Mod licence | CC BY-NC-ND 4.0, read and measured only |
 
@@ -302,10 +302,53 @@ These changes build with `0` warnings and `0` errors. They did not run in a live
 
 The witness metrics line fits the canvas width. The Node test passes all checks. I regenerated the witness captures.
 
+## T-LARK-0004: one-command live capture and scratch cleanup
+
+The live capture now runs from `study/fpv/tools/fpv_live_capture.ps1`. The script checks disk and memory before launch. It refuses with one plain line when the machine lacks room.
+
+The script switches the hero on the server with `openlock_fpv_hero`. The `archer` value selects `Heroes.Orion`, and `abrams` selects `Heroes.Atlas`. The script waits for the plugin spawn line before each capture.
+
+The reticle convar is `dw_fpv_reticle`, and the overlay keeps `dwv_fpv_reticle` as its host attribute. Both a player and the server can set the convar. The script sets the convar to `centre` and then `lowered` for each hero.
+
+The shell owns only its own UI panels through `UI.Panel.LoadXml`. It has no FPV mount of its own. The FPV overlay therefore uses `UI.Panel.LoadXml` on `openlock-fpv`.
+
+The resource compiler rejected the root panel id in `openlock_fpv.xml`. I removed that id from the root panel. The addon now compiles and packs to a readable VPK.
+
+The script passed its parser check and its refusal check. The refusal exited with code 3 and printed one line. No server, client or match started.
+
+| T-LARK-0004 check | Result |
+|---|---|
+| Parser | pass |
+| Refusal exit | 3 |
+| Refusal stdout | 1 line |
+| Refusal stderr | empty |
+| Plugin build | 0 warnings, 0 errors, v1.3.0 |
+| Addon compile | 5 resources compiled, 0 failed |
+| Addon VPK | 43,946 bytes, 6 files |
+| Hero switch | `openlock_fpv_hero archer`, `openlock_fpv_hero abrams` |
+| Reticle convar | `dw_fpv_reticle` |
+| Host attribute | `dwv_fpv_reticle` |
+| Overlay mount | `UI.Panel.LoadXml` on `openlock-fpv` |
+| Live capture | not run, waiting for machine room |
+
+My scratch cleanup removed `study/fpv/mod/.scratch`. That folder held the old Deadworks v0.6.2 backup and my drafting files. The v0.6.10 release stays recorded with its URL and checksum.
+
+The reference archive `.reference/deadworks-v0.6.2.zip` remains. Rollback to v0.6.2 would need a fresh install. The cleanup cost only that local backup copy.
+
+| Scratch item | Bytes |
+|---|---|
+| Backup v0.6.2 | 26,301,540 |
+| Whole scratch folder | 26,382,797 |
+| Drive C: free before | 34 MB |
+| Drive C: free after | 59 MB |
+
+The capture script builds, but I did not run a live match. The refusal check is the only runtime check so far. Live captures need the machine room in the README table.
+
 ## Open items and limits
 
 - The local live route loaded the plugin but stopped at match spawn on an out-of-memory minidump. An in-game match needs free commit memory and a fresh local client.
 - Panorama files were not mounted in game. The shared module runs in the browser witness and the Node test. In-game proof stays open.
 - We did not run the full installer on this desktop. The game was open, an online match was active, and drive C: had little free space.
+- This pass added the capture script, hero switch, reticle convar and manual mount fallback. The live capture waits for machine room.
 - Shader internals stay unmeasured. Source2Viewer could not decompile the `.vcs` files.
 - Halo claims come from Buffy's summary of the video transcript.

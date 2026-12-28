@@ -5,7 +5,7 @@
 | Source study | `study/fpv/STUDY.md` |
 | Reference mod | GameBanana 762993, CC BY-NC-ND 4.0, study only |
 | Our files | original, no copied asset, code or file |
-| Module version | 1.1.0 |
+| Module version | 1.3.0 |
 
 ## What it does
 
@@ -21,7 +21,7 @@
 
 | Setting | Values | Where | Effect |
 |---|---|---|---|
-| `Reticle` | `centre` (default), `lowered` | plugin config, `openlock_fpv reticle` command, host attribute `dwv_fpv_reticle` | moves reticle, gun anchor and barrel together |
+| `Reticle` | `centre` (default), `lowered` | plugin config, `dw_fpv_reticle` convar, `openlock_fpv reticle` command, host attribute `dwv_fpv_reticle` | moves reticle, gun anchor and barrel together |
 | `Enabled` | `true`, `false` | plugin config, `openlock_fpv on` or `openlock_fpv off` | releases or holds the first-person camera |
 | `FirstPersonDistance` | default `0` | plugin config | camera distance behind the hero |
 | `LerpSeconds` | default `0.18` | plugin config | pull-in time in seconds |
@@ -38,6 +38,10 @@
 | `openlock_fpv reticle lowered` | lowers the reticle and moves the gun to the lowered aim point |
 | `openlock_fpv on` | enables the first-person camera |
 | `openlock_fpv off` | releases the camera to the game |
+| `openlock_fpv_hero archer` | switches the local player to the archer hero on the server |
+| `openlock_fpv_hero abrams` | switches the local player to the tall abrams hero on the server |
+| `dw_fpv_reticle centre` | sets the reticle convar from a player or the server console |
+| `dw_fpv_reticle lowered` | sets lowered mode from a player or the server console |
 
 ## Files
 
@@ -71,6 +75,45 @@ It adds `Game citadel/addons/mods/openlock_fpv` to `gameinfo.gi` SearchPaths as 
 The PowerShell parser accepted `install.ps1` after I added the plugin DLL step. The packer wrote and read back a five-file test VPK. The plugin built with `0` warnings and `0` errors, and the receipt is `evidence/installer-wiring.json`.
 
 We did not run the full installer on this desktop. The game was running, an online match was active, and drive C: had little free space.
+
+## Live capture
+
+The live capture runs with one command. The script checks free disk, commit memory and physical memory first. It refuses with one plain line before it starts a server or a match.
+
+Close Deadlock and Deadworks, and keep Steam open. Free drive C: and commit memory to the levels in the table below. Type this single command in PowerShell from the openlock folder.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/fpv_live_capture.ps1
+```
+
+| Preflight check | Refuse below | Value at check |
+|---|---|---|
+| Drive C: free | 1024 MB | 57 MB |
+| Game drive free | 512 MB | 23 GB |
+| Free commit memory | 6144 MB | 589 MB |
+| Free physical memory | 2048 MB | 2913 MB |
+| Running Deadlock or Deadworks | 0 processes | Deadlock open |
+
+The script builds the plugin DLL and ensures the FPV addon VPK. It compiles and packs the addon when the installed copy is missing or stale.
+
+It copies the VPK under `game/citadel/addons/mods/openlock_fpv` and adds its SearchPaths line. This is the manual fallback until the full `install.ps1` can run.
+
+The script switches the hero on the server with `openlock_fpv_hero`. The `archer` value selects `Heroes.Orion`, and `abrams` selects `Heroes.Atlas`.
+
+It mounts the overlay with `UI.Panel.LoadXml` on `openlock-fpv`. The shell owns only its own UI panels, so it has no FPV mount.
+
+The reticle convar is `dw_fpv_reticle`, and the host attribute stays `dwv_fpv_reticle`. Both a player and the server can set the convar. The script sets the convar to `centre` and then `lowered` for each hero.
+
+The script refuses with exit code 3 and one line on this machine. No server or client starts while preflight fails. The capture itself waits for machine room.
+
+| Output | Path |
+|---|---|
+| Archer centred | `mod/proof/live-archer-centre.png` |
+| Archer lowered | `mod/proof/live-archer-lowered.png` |
+| Abrams centred | `mod/proof/live-abrams-centre.png` |
+| Abrams lowered | `mod/proof/live-abrams-lowered.png` |
+| Receipt | `mod/proof/live-capture.json` |
+| Server log | `mod/proof/live-capture-server.log` |
 
 ## Proof
 
@@ -125,3 +168,31 @@ The plugin camera hold now starts `Maintain` after `LerpSeconds`. The plugin mou
 These plugin changes build, but they did not run in a live match.
 
 One thing to unblock: close Deadlock and free commit memory. Add pagefile headroom on D: or close unused apps. Then run the full `install.ps1` and connect a fresh local client.
+
+### T-LARK-0004 result
+
+The capture script compiles the first-person addon with the Reduced CSDK 13 compiler. The layout root panel no longer carries an id attribute, because the compiler rejects it. The addon now packs to a readable VPK with five compiled resources and one source layout.
+
+The script passed its parser check and its refusal check on this machine. The refusal exited with code 3 and printed one line. No server, client or match started.
+
+| T-LARK-0004 fact | Value |
+|---|---|
+| Script | `study/fpv/tools/fpv_live_capture.ps1` |
+| Refusal result | exit 3, one stdout line, empty stderr |
+| Addon VPK | 43,946 bytes, 6 files |
+| Plugin build | 0 warnings, 0 errors, v1.3.0 |
+| Hero switch | `openlock_fpv_hero archer` then `openlock_fpv_hero abrams` |
+| Hero enum mapping | `Heroes.Orion`, `Heroes.Atlas` |
+| Reticle convar | `dw_fpv_reticle`, host attribute `dwv_fpv_reticle` |
+| Overlay mount | `UI.Panel.LoadXml` on `openlock-fpv`, the shell owns no FPV mount |
+| Scratch removed | `study/fpv/mod/.scratch` |
+| Scratch bytes freed | 26,382,797 bytes |
+| Backup bytes freed | 26,301,540 bytes, 10 files |
+| Cost | old v0.6.2 backup removed, v0.6.10 release recorded, `.reference/deadworks-v0.6.2.zip` remains |
+| Live capture | not run, waiting for machine room |
+
+My scratch cleanup removed `study/fpv/mod/.scratch`. That folder held the old Deadworks v0.6.2 backup and my drafting files. The v0.6.10 release stays recorded with its URL and checksum.
+
+The reference archive `.reference/deadworks-v0.6.2.zip` remains. Rollback to v0.6.2 would need a fresh install.
+
+The capture script builds, but I did not run a live match. The refusal check is the only runtime check so far. Live captures need the machine room described in the Live capture section.
