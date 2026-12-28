@@ -99,19 +99,28 @@ $html = @"
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family stream: $turnId</title>
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
   :root { color-scheme: dark; }
   body { margin: 0; padding: 24px; background: #14161b; color: #e6e8ee; font: 15px/1.45 system-ui, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; }
+  main { max-width: 980px; margin: 0 auto; min-width: 0; }
   h1 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
-  table { border-collapse: collapse; margin: 0 0 18px; }
-  th, td { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; }
-  th { color: #9aa3b2; font-weight: 500; white-space: nowrap; }
+  table { border-collapse: collapse; margin: 0 0 18px; width: 100%; max-width: 100%; table-layout: fixed; }
+  th, td { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+  th { width: 11rem; color: #9aa3b2; font-weight: 500; white-space: normal; }
   .state { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; }
   .ok { background: #1d3b2a; color: #9be9b8; }
   .bad { background: #4a1f1f; color: #f2a3a3; padding: 8px 12px; border-radius: 6px; }
-  img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #2a2f3a; }
-  .cap { margin-top: 6px; color: #9aa3b2; font-size: 13px; }
-  code { color: #cfd6e4; }
+  img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #2a2f3a; }
+  .cap { margin-top: 6px; color: #9aa3b2; font-size: 13px; overflow-wrap: anywhere; }
+  code { color: #cfd6e4; overflow-wrap: anywhere; word-break: break-word; }
+  @media (max-width: 600px) {
+    body { padding: 14px; }
+    h1 { font-size: 18px; }
+    table, tbody, tr, th, td { display: block; width: 100%; }
+    tr { margin: 0 0 10px; }
+    th { padding: 0 0 2px; }
+    td { padding: 0 0 8px; }
+  }
 </style>
 </head>
 <body>

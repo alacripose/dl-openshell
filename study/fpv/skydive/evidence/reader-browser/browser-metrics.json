@@ -1,0 +1,408 @@
+{
+  "phone-390": {
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "metrics": {
+      "title": "Family stream: browser-check",
+      "innerWidth": 390,
+      "clientWidth": 390,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "hasHorizontalOverflow": false,
+      "media600": true,
+      "tableWidth": 362,
+      "tableRight": 376,
+      "image": {
+        "complete": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 1080,
+        "clientWidth": 360,
+        "left": 14,
+        "right": 376
+      },
+      "bodyHeight": 952.5,
+      "rows": [
+        "Who worked Sable",
+        "Turn browser-check",
+        "Time (UTC) 2026-12-28T10:21:42.787Z",
+        "Cursor point 1700, 260 (source: surface)",
+        "Door commit",
+        "Capture untouched logs/stream/captures/browser-check.png",
+        "Hash untouched SHA-256 verified 3b048275aee09bd5…",
+        "Capture with note (read this file) logs/stream/captures/browser-check.annotated.png",
+        "Hash with note SHA-256 verified 62cedcf442d7c25a…"
+      ],
+      "cells": [
+        {
+          "tag": "TH",
+          "text": "Who worked",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "Sable",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Turn",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "browser-check",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Time (UTC)",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "2026-12-28T10:21:42.787Z",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Cursor point",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "1700, 260 (source: surface)",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Door commit",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Capture untouched",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "logs/stream/captures/browser-check.png",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Hash untouched",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "SHA-256 verified 3b048275aee09bd5…",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Capture with note (read this file)",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "logs/stream/captures/browser-check.annotated.png",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TH",
+          "text": "Hash with note",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        },
+        {
+          "tag": "TD",
+          "text": "SHA-256 verified 62cedcf442d7c25a…",
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        }
+      ]
+    },
+    "screenshot": "study/fpv/skydive/evidence/reader-browser/phone-390.png",
+    "bytes": 74433
+  },
+  "desktop-1280": {
+    "viewport": {
+      "width": 1280,
+      "height": 1100
+    },
+    "metrics": {
+      "title": "Family stream: browser-check",
+      "innerWidth": 1280,
+      "clientWidth": 1280,
+      "docScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "hasHorizontalOverflow": false,
+      "media600": false,
+      "tableWidth": 980,
+      "tableRight": 1130,
+      "image": {
+        "complete": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 1080,
+        "clientWidth": 978,
+        "left": 150,
+        "right": 1130
+      },
+      "bodyHeight": 1011.3,
+      "rows": [
+        "Who worked Sable",
+        "Turn browser-check",
+        "Time (UTC) 2026-12-28T10:21:42.787Z",
+        "Cursor point 1700, 260 (source: surface)",
+        "Door commit",
+        "Capture untouched logs/stream/captures/browser-check.png",
+        "Hash untouched SHA-256 verified 3b048275aee09bd5…",
+        "Capture with note (read this file) logs/stream/captures/browser-check.annotated.png",
+        "Hash with note SHA-256 verified 62cedcf442d7c25a…"
+      ],
+      "cells": [
+        {
+          "tag": "TH",
+          "text": "Who worked",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "Sable",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Turn",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "browser-check",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Time (UTC)",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "2026-12-28T10:21:42.787Z",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Cursor point",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "1700, 260 (source: surface)",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Door commit",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Capture untouched",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "logs/stream/captures/browser-check.png",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Hash untouched",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "SHA-256 verified 3b048275aee09bd5…",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Capture with note (read this file)",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "logs/stream/captures/browser-check.annotated.png",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        },
+        {
+          "tag": "TH",
+          "text": "Hash with note",
+          "left": 150,
+          "right": 326,
+          "width": 176,
+          "scrollWidth": 176,
+          "clientWidth": 176
+        },
+        {
+          "tag": "TD",
+          "text": "SHA-256 verified 62cedcf442d7c25a…",
+          "left": 326,
+          "right": 1130,
+          "width": 804,
+          "scrollWidth": 804,
+          "clientWidth": 804
+        }
+      ]
+    },
+    "screenshot": "study/fpv/skydive/evidence/reader-browser/desktop-1280.png",
+    "bytes": 256117
+  }
+}

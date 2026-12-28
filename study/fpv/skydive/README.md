@@ -4,6 +4,8 @@ Skydive turns Lark's local halo-cursor and turn-record scripts into one streamed
 for the family. The shared tool now lives in the office tools at
 `F:/Documents/systems_orchestration_manager/tools/skydive/`. The openlock scripts in
 `study/fpv/skydive/` call the office tools and set the project root to openlock.
+The one-page runbook is at
+`F:/Documents/systems_orchestration_manager/tools/skydive/RUNBOOK.md`.
 
 ## Start the surface
 
