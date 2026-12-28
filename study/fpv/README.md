@@ -214,6 +214,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/stream_reade
 
 The script checks the capture against the record hash and embeds the capture in the page. One file then shows everything. Pass `-Out <file>` to write the page elsewhere.
 
+### What remains
+
+- Bubbles wait on a driver call that sets text above a cursor. They also need a per-session message record on the same stream.
+- The per-agent MCP surface over the lifestream is not built.
+- The Debian side is with Marlowe and Oriel.
+
 | Tool | Job | Reuse |
 |---|---|---|
 | `soul-lens/tools/drive.py` | Moves the real pointer. It focuses the game window and parks the real pointer out of the way. | `drive.py focus`, then `drive.py move <x> <y>`. Set `OPENLOCK_CURSOR_CONTROLLER` to use another copy. |
