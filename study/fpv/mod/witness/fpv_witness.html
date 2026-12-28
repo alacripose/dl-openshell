@@ -328,10 +328,10 @@
     ctx.fillStyle = "#eef5fa";
     ctx.font = "bold 16px Segoe UI, Arial, sans-serif";
     ctx.fillText(caption, 20, H - 66);
-    var metrics = "pose→aim error " + measured.aimErrorDeg.toFixed(6) + "°   ·   gun clearance to aim zone "
-        + measured.gunCentreClearance.toFixed(3) + " view units   ·   gun in aim zone: " + measured.gunInCentre
-        + (measured.wallActive ? "   ·   wall clearance " + measured.wallClearance.toFixed(3) + " (muzzle depth " + measured.muzzleDepth.toFixed(3) + ")" : "")
-        + "   ·   ruler clear: " + Fpv.rulerClear(ruler, measured) + "   ·   eye height " + eyeM.toFixed(2) + " m";
+    var metrics = "aim " + measured.aimErrorDeg.toFixed(6) + "° · gun clear " + measured.gunCentreClearance.toFixed(3)
+        + " · zone " + measured.gunInCentre
+        + (measured.wallActive ? " · wall clear " + measured.wallClearance.toFixed(3) + " (muzzle " + measured.muzzleDepth.toFixed(3) + ")" : "")
+        + " · ruler clear " + Fpv.rulerClear(ruler, measured) + " · eye " + eyeM.toFixed(2) + " m";
     ctx.fillStyle = "#a9c0d3";
     ctx.font = "14px Consolas, Segoe UI, monospace";
     ctx.fillText(metrics, 20, H - 36);

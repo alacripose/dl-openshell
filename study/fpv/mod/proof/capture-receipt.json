@@ -1,6 +1,6 @@
 {
   "schema": "openlock.fpv.capture/1",
-  "capturedAt": "2026-12-28T03:03:30.651Z",
+  "capturedAt": "2026-12-28T03:27:32.485Z",
   "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
   "binary": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "witnessPath": "study/fpv/mod/witness/fpv_witness.html",
@@ -10,8 +10,8 @@
     {
       "state": "before",
       "file": "study/fpv/mod/proof/before.png",
-      "bytes": 114353,
-      "sha256": "e1dfe3ec32bd17dff6e5adc77ab2e4981a9ee672bfdcef2aa32fc2978ddd1a67",
+      "bytes": 111997,
+      "sha256": "45f13a26819d0f63fc709adfa5c4cde0c6e8e256038fccc69c125f72d88be70b",
       "witness": {
         "state": "before",
         "hero": "archer",
@@ -48,8 +48,8 @@
     {
       "state": "after-centre",
       "file": "study/fpv/mod/proof/after-centre.png",
-      "bytes": 115389,
-      "sha256": "182a4a903982263809b1626367b361aa1efd6c6a5a0ecbfcdf50a80827576a5d",
+      "bytes": 113044,
+      "sha256": "546cb6804231fe685b5c5a6528b93622455a8cd6481e8027e39938836158f805",
       "witness": {
         "state": "after-centre",
         "hero": "archer",
@@ -92,8 +92,8 @@
     {
       "state": "after-lowered",
       "file": "study/fpv/mod/proof/after-lowered.png",
-      "bytes": 111743,
-      "sha256": "1ee19885f7a820992e4e5e142bec2f9b2b52ffed2e8626841befef359bd4fd92",
+      "bytes": 109382,
+      "sha256": "163fdff3d9b7208d15ac3f340d8f5012c8270d517ff4dc22445406524a2446c9",
       "witness": {
         "state": "after-lowered",
         "hero": "archer",
@@ -136,8 +136,8 @@
     {
       "state": "after-centre",
       "file": "study/fpv/mod/proof/after-wall.png",
-      "bytes": 126460,
-      "sha256": "26aa22b165713f520ad21030f76f97560d350a5cd303919dd1f5e56fd42e8099",
+      "bytes": 125286,
+      "sha256": "a136781dec8b0027245df32a9b04aafc42e1e4f6333392095c8f2c5b86f518a0",
       "witness": {
         "state": "after-centre",
         "hero": "archer",

@@ -15,7 +15,13 @@
     "vpkReadExit": 0,
     "vpkReadStdout": "2203  panorama/styles/openlock_fpv.css\n    12763  panorama/scripts/openlock_fpv_heights.js\n     2820  panorama/scripts/openlock_fpv_hud.js\n    18367  panorama/scripts/openlock_fpv_viewmodel.js\n      934  panorama/layout/openlock_fpv.xml"
   },
-  "powershellSyntaxCheck": "pass (Parser.ParseFile, no errors)",
-  "fullInstallerRun": "not run: the installed Deadlock client is running, and drive C: had 207 MB free; -BuildOnly still writes dist/openlock_ui and needs the CSDK resourcecompiler output",
-  "pluginBuild": "dotnet build -c Release study/fpv/mod/plugin -> 0 warnings, 0 errors, OpenlockFpv.dll"
+  "powershellSyntaxCheck": "pass (Parser.ParseFile, no errors, after adding plugin DLL automation)",
+  "pluginDllAutomation": {
+    "where": "install.ps1 step 6b (install-client.ps1 delegates to install.ps1)",
+    "action": "dotnet build study/fpv/mod/plugin/OpenlockFpv.csproj -c Release -p:DeadworksDir=<game>/bin/win64, then copy OpenlockFpv.dll to game/bin/win64/managed/plugins/OpenlockFpv.dll",
+    "missingDotnet": "the installer warns and keeps the manual steps in study/fpv/README.md instead of failing",
+    "verified": "PowerShell parser pass; dotnet build -c Release passes with 0 warnings and 0 errors; full installer not run because the game is open and drive C: is full"
+  },
+  "fullInstallerRun": "not run: the installed Deadlock client is running, and drive C: had 137-207 MB free; -BuildOnly still writes dist/openlock_ui and needs the CSDK resourcecompiler output",
+  "pluginBuild": "dotnet build -c Release study/fpv/mod/plugin -> 0 warnings, 0 errors, OpenlockFpv.dll (plugin v1.2.0)"
 }

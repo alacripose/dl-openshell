@@ -1732,6 +1732,36 @@ Write-Host "Mounted citadel/addons/mods from $gameinfo"
 if ($hadBom) { Write-Host 'Removed the UTF-8 BOM the previous install left on gameinfo.gi.' }
 }
 
+# 6b. Build and install the openlock first-person Deadworks plugin DLL. The game must be closed
+#     so the running server does not hold the target file. A machine without dotnet keeps the
+#     manual step in study/fpv/README.md; the warning names it instead of failing the install.
+$fpvPluginProj = Join-Path $repoRoot 'study\fpv\mod\plugin\OpenlockFpv.csproj'
+if (Test-Path -LiteralPath $fpvPluginProj) {
+    $fpvDotnet = $env:OPENLOCK_DOTNET
+    if (-not $fpvDotnet) {
+        $dotnetCommand = Get-Command dotnet -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($dotnetCommand) { $fpvDotnet = $dotnetCommand.Source }
+    }
+    if (-not $fpvDotnet) {
+        Write-Warning 'OpenlockFpv.dll was not built: dotnet was not found. Build study/fpv/mod/plugin/OpenlockFpv.csproj in Release and copy the DLL to game/bin/win64/managed/plugins manually (see study/fpv/README.md).'
+    } else {
+        $fpvDeadworksDir = Join-Path $game 'bin\win64'
+        & $fpvDotnet build $fpvPluginProj -c Release "-p:DeadworksDir=$fpvDeadworksDir"
+        if ($LASTEXITCODE -ne 0) {
+            throw "dotnet build failed for OpenlockFpv.csproj with exit code $LASTEXITCODE."
+        }
+        $fpvPluginOut = Join-Path $repoRoot 'study\fpv\mod\plugin\bin\Release\net10.0\OpenlockFpv.dll'
+        if (-not (Test-Path -LiteralPath $fpvPluginOut)) {
+            throw "dotnet build wrote no OpenlockFpv.dll at $fpvPluginOut."
+        }
+        $fpvPluginTarget = Join-Path $game 'bin\win64\managed\plugins'
+        New-Item -ItemType Directory -Force -Path $fpvPluginTarget | Out-Null
+        $fpvPluginInstalled = Join-Path $fpvPluginTarget 'OpenlockFpv.dll'
+        Copy-Item -LiteralPath $fpvPluginOut -Destination $fpvPluginInstalled -Force
+        Write-Host "Installed OpenlockFpv.dll to $fpvPluginInstalled."
+    }
+}
+
 # 7. Leave the build record the Tools window reads. The next data generation embeds it; this
 #    record is also useful on its own when an install is inspected without launching the client.
 Write-BuildRecord -Stage 'installed' -State 'ok' -VpkBytes $archiveBytes -Resources $compiledCount `

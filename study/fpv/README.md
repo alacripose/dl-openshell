@@ -62,15 +62,15 @@ The script compiles the overlay sources from `study/fpv/mod` with the game's res
 It packs `dist/openlock_fpv/pak01_dir.vpk` and copies it to `game/citadel/addons/mods/openlock_fpv/pak01_dir.vpk`.
 It adds `Game citadel/addons/mods/openlock_fpv` to `gameinfo.gi` SearchPaths as a second entry beside the shell addon.
 
-1. Run `install-client.ps1` from the openlock checkout.
-2. Build the plugin with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj`.
-3. Copy `study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll` into `game/bin/win64/managed/plugins`. The Deadworks server loads this DLL.
-4. Set `Reticle` in the plugin config or run `openlock_fpv reticle lowered` in game.
+1. Run `install-client.ps1` from the openlock checkout. Close the game first.
+2. `install-client.ps1` calls `install.ps1`. That script builds the server plugin with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/bin/win64` and copies `OpenlockFpv.dll` into `game/bin/win64/managed/plugins`.
+3. Manual step on a machine without `dotnet`: build with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/bin/win64`, then copy `study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll` into `game/bin/win64/managed/plugins`. The Deadworks server loads this DLL. The installer warns and keeps this step when `dotnet` is absent.
+4. Start the Deadworks server. Set `Reticle` in the plugin config or run `openlock_fpv reticle lowered` in game.
 5. Remove `OpenlockFpv.dll`, `game/citadel/addons/mods/openlock_fpv`, and its SearchPaths line to uninstall.
 
-Checks that ran: the PowerShell parser accepted `install.ps1`. The packer wrote and read back a five-file test VPK. The receipt is `evidence/installer-wiring.json`.
+The PowerShell parser accepted `install.ps1` after I added the plugin DLL step. The packer wrote and read back a five-file test VPK. The plugin built with `0` warnings and `0` errors, and the receipt is `evidence/installer-wiring.json`.
 
-We did not run the full installer on this desktop. The game was running and drive C: had little free space.
+We did not run the full installer on this desktop. The game was running, an online match was active, and drive C: had little free space.
 
 ## Proof
 
