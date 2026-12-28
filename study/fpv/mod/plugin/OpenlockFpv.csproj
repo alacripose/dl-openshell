@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Openlock.Fpv</RootNamespace>
+    <AssemblyName>OpenlockFpv</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <!-- The Deadworks runtime. Override with -p:DeadworksDir=... when the game is not on D:. -->
+    <DeadworksDir Condition="'$(DeadworksDir)' == ''">D:\SteamLibrary\steamapps\common\Deadlock\game\bin\win64</DeadworksDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reference-only: this project never copies the plugin into the game tree. -->
+    <Reference Include="DeadworksManaged.Api">
+      <HintPath>$(DeadworksDir)\managed\DeadworksManaged.Api.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="DeadworksManaged.Game">
+      <HintPath>$(DeadworksDir)\managed\DeadworksManaged.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

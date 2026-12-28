@@ -1,0 +1,30 @@
+{
+  "agents": {
+    "digest": "blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680",
+    "path": "<repo>/AGENTS.md"
+  },
+  "bytes": 707,
+  "digest": "blake3:04dcaea20e6bec538ffb7ff2208bc5ec479a40a7431f7c3dfc33a5fdf51cb318",
+  "held": true,
+  "path": "<repo>/logs\\authority\\2026-12-28-lark-harness-folder-boundary.jsonl",
+  "receipt": {
+    "claim": "write|<repo>/logs\\authority\\2026-12-28-lark-harness-folder-boundary.jsonl|blake3:04dcaea20e6bec538ffb7ff2208bc5ec479a40a7431f7c3dfc33a5fdf51cb318|T-LARK-0001 agents=blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680@openlock",
+    "proof": "{\"claim\":\"write|<repo>/logs\\\\authority\\\\2026-12-28-lark-harness-folder-boundary.jsonl|blake3:04dcaea20e6bec538ffb7ff2208bc5ec479a40a7431f7c3dfc33a5fdf51cb318|T-LARK-0001 agents=blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680@openlock\",\"digest\":\"a257577d7ecc75cd79fd76fd6cd41f91b732765ab63e15b64b4e8419e4b82f4c\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"1b1cddfa9d5375c6834eb184e26e549b7472189b661b2d53c7d3e45ab79bcf3ecc4b37981229b8a72ed5be3f6cc844182ebed2263ea0e9be124a8e04f2bf7607\",\"240f6005dfd140ec9d53545b11af93fbd6f84e463f0a8c98e0b89d3753b9981b761eafb9dd216239b0a1e4ff5e88925aa3d504c96981a6b9ba84cf688183d406\"]}",
+    "signers": 2,
+    "verified": "a257577d7ecc75cd79fd76fd6cd41f91b732765ab63e15b64b4e8419e4b82f4c signed by 2 distinct keys"
+  },
+  "refusal": null,
+  "ticket": "T-LARK-0001 agents=blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680@openlock"
+}
+{
+  "claim": "write|<repo>/logs\\authority\\2026-12-28-lark-harness-folder-boundary.jsonl|blake3:04dcaea20e6bec538ffb7ff2208bc5ec479a40a7431f7c3dfc33a5fdf51cb318|T-LARK-0001 agents=blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680@openlock",
+  "digest": "a257577d7ecc75cd79fd76fd6cd41f91b732765ab63e15b64b4e8419e4b82f4c",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "1b1cddfa9d5375c6834eb184e26e549b7472189b661b2d53c7d3e45ab79bcf3ecc4b37981229b8a72ed5be3f6cc844182ebed2263ea0e9be124a8e04f2bf7607",
+    "240f6005dfd140ec9d53545b11af93fbd6f84e463f0a8c98e0b89d3753b9981b761eafb9dd216239b0a1e4ff5e88925aa3d504c96981a6b9ba84cf688183d406"
+  ]
+}

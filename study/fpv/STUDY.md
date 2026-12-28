@@ -1,0 +1,258 @@
+# First-person viewmodel study: Halo reticle video and Deadlock mod 762993
+
+| Field | Value |
+|---|---|
+| Author | Lark (she and her) |
+| Date | 2026-12-28 |
+| Ticket | T-LARK-0001, T-LARK-0002 |
+| Mod | GameBanana 762993, "First Person Mod" for Deadlock by ShittyModMaker |
+| Mod licence | CC BY-NC-ND 4.0, read and measured only |
+
+## Sources and licence
+
+The video is "The clever reason why Halo and Destiny LOWER their crosshairs" by Late Night Gaming. Link: `https://youtu.be/HrWDiMa8RoA`. Buffy's summary sits in `openlock-fpv-sources.md`.
+
+The video claim: reticle position and gun animation form one system. Halo: Combat Evolved centred the reticle and raised the gun toward it. Later Halo games lowered the reticle and moved the gun aside.
+
+Halo 5 recentred the reticle but kept lowered-reticle gun animation. The raised gun then blocked the view. Our mod solves that mismatch with one pose solver.
+
+| Source | Value |
+|---|---|
+| Mod archive link | `https://gamebanana.com/dl/1952865` |
+| Archive size | 300,335,227 bytes |
+| Archive md5 | `faa2063b43f8c75cbfe5036f38570a8a` |
+| Entry 1 | `pak01_dir.vpk`, 366,177,632 bytes, 4,632 entries |
+| Entry 2 | `README.txt`, 4,358 bytes |
+| Inventory files | `study/fpv/evidence/archive-inventory.json`, `download-resume.log` |
+
+Our licence rule is strict. We only read the mod and measured it. No asset, code or file from that mod enters our mod.
+
+## What the mod ships
+
+Counts come from `study/fpv/evidence/vpk-summary.json`, `vpk-compare.json` and `vpk-compare.log`. The base listing sits in `study/fpv/evidence/base-vpk-list.log`. We compared mod paths and CRCs against that base listing.
+
+| Kind | In mod | Replaces base path | Added | Notes |
+|---|---|---|---|---|
+| Base listing entries | 159,967 | none | none | `game/citadel/pak01_dir.vpk` entry count |
+| Path totals | 4,632 | 3,601 | 1,031 | 3,600 replaced paths exist in base, three match base CRC |
+| Hero model `.vmdl_c` | 44 | 44 | 0 | under `models/heroes_wip` and `models/heroes_staging` |
+| Animation clip `.vnmclip_c` | 3,657 | 2,765 | 892 | added clips all carry the `fp_` prefix |
+| Animgraph `.vnmgraph_c` | 457 | 454 | 3 | added graphs are the three `viscous_fp_kelvin_*` graphs |
+| Particle `.vpcf_c` | 465 | 337 | 128 | new `fp_` muzzle, tracer and pulse variants |
+| Shader `.vcs` | 3 | 0 | 3 | `dof_pc_50_ps.vcs`, `outline_buffer_pc_50_vs.vcs`, `pbr_pc_50_vs.vcs` |
+| Particle snapshot `.vsnap_c` | 5 | 0 | 5 | under `particles/models/heroes_wip` |
+| Key list `.lst` | 1 | 1 | 0 | `cfg/citadel_keys.lst` |
+
+Raw lists sit in `study/fpv/evidence/vpk-list.log`, `base-vpk-list.log` and `vpk-detail.log`.
+
+## Camera mechanism: first person
+
+The mod edits camera numbers inside every hero `.vmdl_c`. Each file holds a `GameDataList` child with `game_class = "CitadelCameraSettings_t"`. The keys are `m_flCameraSideOffset`, `m_flCameraBackOffset`, `m_flCameraBackOffsetAiming`, `m_flCameraHeightStanding`, `m_flCameraHeightCrouching`, `m_flCameraSideOffsetZiplining`, `m_flCameraHeightOffsetZiplining` and `m_vCameraParrotOffset`.
+
+Archer gives the measured example. Evidence sits in `study/fpv/evidence/vmdl-archer.diff` and `study/fpv/evidence/mod-meta/models/heroes_staging/archer/archer.vmdl`.
+
+| Key | Base game | Mod | Effect |
+|---|---|---|---|
+| `m_flCameraSideOffset` | -32.0 | 0.0 | removes the over-shoulder side offset |
+| `m_flCameraBackOffset` | 103.0 | -8.0 | moves the camera from behind the hero to 8 units before the head |
+| `m_flCameraBackOffsetAiming` | 65.0 | -8.0 | aiming uses the same first-person offset |
+| `m_flCameraHeightStanding` | 80.0 | 78.84 | standing camera at the hero eye pivot |
+| `m_flCameraHeightCrouching` | 50.0 | 53.61 | crouch camera at the crouch pivot |
+| `m_vCameraParrotOffset` | [-10.0, -10.0, 10.0] | [0.0, 0.0, 0.0] | removes the parrot camera offset |
+
+The same vmdl moves four attachment entries. Base archer and mod archer differ as follows.
+
+| Attachment | Base archer origin | Mod archer origin |
+|---|---|---|
+| `standing_pivot` | [0.000011, 0.000023, 80.624977] | [-1.999981, 0.0, 78.841743] |
+| `crouching_pivot` | [0.000008, 0.000015, 53.75] | [-1.999987, 0.0, 53.612385] |
+| `gunaim_00` | [-64.499985, -32.249969, 80.624985] | [6.000019, 0.0, 78.841743] |
+| `gunaim_01` | [17.20002, -32.249939, 155.874954] | [-1.999983, 0.0, 70.841743] |
+| `gunaim_02` | [3.224987, -32.249992, 5.374996] | [-1.999979, 0.0, 86.841743] |
+| `aim`, `root_aim` | [0.000008, 0.000031, 69.084167] | unchanged |
+
+So the first-person camera comes from the hero model camera data. The mod puts the camera at the hero eye pivot with zero side offset. The mod then anchors the gun aim attachments around that new camera point.
+
+## Hero height difference
+
+Each hero carries its own pivot height in its model. Base `standing_pivot` z values differ per hero. Values come from `study/fpv/evidence/base-heroes/heights-raw.json`.
+
+| Hero | Standing pivot z (units) | Eye height (m) | Crouch pivot z (units) | Crouch height (m) |
+|---|---|---|---|---|
+| archer | 80.625 | 1.536 | 53.75 | 1.024 |
+| haze | 86.25 | 1.643 | 57.5 | 1.095 |
+| kelvin | 90.0 | 1.714 | 66.0 | 1.257 |
+| viscous | 90.0 | 1.714 | 72.0 | 1.372 |
+| shiv | 94.952 | 1.809 | 68.64 | 1.308 |
+| bebop | 97.75 | 1.862 | 74.75 | 1.424 |
+| abrams | 103.68 | 1.975 | 71.28 | 1.358 |
+
+A first-person camera at that height moves the horizon and every target silhouette. That is how the player sees the height difference. The mod README states its camera covers 44 heroes, which matches the 44 edited vmdl files.
+
+## Viewmodel mechanism: weapon, offset, rotation, animation, aim point
+
+The mod ships no new weapon models. The game weapon meshes stay on the hero skeleton. The viewmodel comes from animation clips, animgraphs, particles and shaders.
+
+**Clips:** The mod replaces existing clips at the same paths. Decompiled mod archer `weapon_stand_idle.vnmclip` names source `models/heroes_staging/archer/dmx/animation/weapon_stand_idle.dmx`. That clip also gains `m_nStartFrame = 0` and `m_nEndFrame = 89` over base.
+
+The mod adds `fp_*` clips in several families. See the counts table above for the totals. Names include `fp_aim_stand_holliday.vnmclip`, `fp_aim_crouch_holliday.vnmclip`, `fp_dash_<hero>_air_*`, `fp_dash_<hero>_ground_*`, `fp_zip_<hero>_*`, `fp_fall_<hero>_*` and `fp_crouch_reload_*`.
+
+| Added clip name | Copies | Note |
+|---|---|---|
+| `fp_crouch_reload_idle` | 18 | reload idle |
+| `fp_crouch_reload_quick_idle` | 7 | quick reload idle |
+| `fp_aim_stand_<hero>` | 1 per hero | standing aim |
+| `fp_aim_crouch_<hero>` | 1 per hero | crouch aim |
+| name counts | see `study/fpv/evidence/vpk-detail.log` | 1,415 distinct clip names |
+
+**Hook into the animgraph:** The mod replaces 26 `hero_playercontrol.vnmgraph+<hero>.vnmgraph_c` files. The base holliday playercontrol graph holds no clip nodes and no `fp_` names. The mod holliday graph adds a `CNmGraphDocLocalLayerNode` named `Layer 10` and two `CNmGraphDocClipNode` nodes named `fp_crouch_layer`.
+
+Those clip nodes point at `m_clip = "models/heroes_staging/astro/clips/fp_aim_stand_holliday.vnmclip"` and `m_clip = "models/heroes_staging/astro/clips/fp_aim_crouch_holliday.vnmclip"`. A float math node named `weight` drives that layer. The source graph sits at `study/fpv/evidence/mod-graphs/animgraphs/animgraph2/hero/hero_playercontrol.vnmgraph+holliday.vnmgraph`.
+
+The clip nodes sit near the end of that graph file.
+
+In total 24 mod graphs name an `fp_aim` clip. The mod also adds three `viscous_fp_kelvin_*` graphs under `animgraph2/hero/kelvin`.
+
+**Aim point and animation controls:** Per-hero `*_aims.vnmgraph` files replace base graphs. Decompiled archer `archer_aims.vnmgraph` keeps the state machine `AIM_MotionSets` and the shared graph reference `hero_aim.vnmgraph+archer.vnmgraph`. The mod changes three ID comparison values from `out_of_combat` to `fp_unused_relaxed_state`.
+
+Graph documents expose control parameters such as `look_pitch`, `look_heading`, `aim_set`, `camera_mode`, `movement_type`, `crouch_fraction`, `reload_state`, `reload_fraction`, `shoot` and `muzzle`. Evidence: `study/fpv/evidence/graph-archer-aims.diff` and `study/fpv/evidence/mod-meta/animgraphs/animgraph2/hero/archer/archer_aims.vnmgraph`.
+
+**Aim attachments:** The model exposes attachment points `aim`, `crouch_aim`, `gunaim_00`, `gunaim_01`, `gunaim_02`, `root_aim`, `muzzle_fx`, `WeaponIK_L` and `WeaponIK_R`. The mod edits `gunaim_00` to `gunaim_02` as listed above. The mod keeps `muzzle_fx` at `[0, 0, 0]` on bone `muzzle_fx`.
+
+**Muzzle flash and tracers:** The mod adds and replaces particles as the counts table lists above. Examples: `particles/weapon_fx/archer/archer_tracer_fp_line.vpcf_c`, `particles/weapon_fx/astro/astro_tracer_fp_line.vpcf_c`, `particles/weapon_fx/bull/bull_shotgun_tracer_fp_line_0.vpcf_c`, `particles/weapon_fx/bookworm/fp_bookworm_muzzle_flash_book.vpcf_c`, `particles/weapon_fx/fp_sky_kelvin_pulse.vpcf_c` and `particles/abilities/abrams/fp_abrams_ambient_book_glow.vpcf_c`.
+
+The mod README states these particles give first-person muzzle and tracer origins for some heroes. We measured the file list only.
+
+**Shaders:** The mod adds three compiled shaders. Names point at depth of field (`dof_pc_50_ps.vcs`), the outline pass (`outline_buffer_pc_50_vs.vcs`) and the forward PBR vertex shader (`pbr_pc_50_vs.vcs`).
+
+The mod README says one shader hides the own body up close. It also says one shader removes player outlines. A third shader limits aim blur to hands and the gun back on DX11.
+
+Source2Viewer failed to decompile the `.vcs` files here. We record the file names and the author statement as separate facts.
+
+**Key list:** `cfg/citadel_keys.lst` differs from base at two lines only. `HideoutCameraIn` and `HideoutCameraOut` change their `"Action"` from `"citadel_orbit_camera_in"` and `"citadel_orbit_camera_out"` to `"echo"`. Evidence: `study/fpv/evidence/extracted-meta/cfg/citadel_keys.lst` and `study/fpv/evidence/base-meta/cfg/citadel_keys.lst`.
+
+## Game camera API used by our mod
+
+`DeadworksManaged.Api.xml` in the game managed folder exposes the camera to a Deadworks plugin. `CCitadelPlayerController.Camera` returns a `PlayerCamera`. `CameraSetting` has fields `Distance`, `Fov`, `Target`, `VerticalOffset` and `HorizontalOffset`.
+
+`PlayerCamera` offers `Lerp`, `LerpDistance`, `LerpFov`, `LerpTarget`, `Maintain` and `Clear`. `DefaultContext` and `DefaultPriority` belong to the plugin.
+
+`CCitadelPlayerController.SetCameraAngles` turns the view. `CCitadelPlayerPawn.EyePosition` and `CameraAngles` read the eye and view.
+
+## The video lesson applied to our mod
+
+The video shows one failure mode: a reticle setting and a gun pose designed for different reticles. Our mod ties them together in one solver.
+
+| Rule | Behaviour |
+|---|---|
+| Reticle sets the aim point | `centre` gives view `(0, 0)`, `lowered` gives view `(0, -0.36)` |
+| Pose follows the aim point | the solve sets anchor, barrel angle and muzzle from grip to aim point |
+| Animation never fights the aim | animation offsets the grip, then the same solve re-points the barrel |
+| Centred reticle clears the centre | anchor at `(0.72, -0.56)`, gun low and right |
+| Lowered reticle moves the gun | anchor at `(0.80, -0.60)`, barrel drops to the lowered aim point |
+| Height stays visible | eye and crouch ruler on the far left, values from real hero pivots |
+
+Measured numbers sit in `study/fpv/evidence/fpv-node-test.json` and `study/fpv/mod/proof/capture-receipt.json`.
+
+| State | Clearance to aim zone | Gun overlaps aim zone | Pose to aim error |
+|---|---|---|---|
+| Before, raised gun | 0.000 | true | below 0.000001 degrees |
+| After, reticle centred | 0.232 | false | below 0.000001 degrees |
+| After, reticle lowered | 0.343 | false | below 0.000001 degrees |
+
+## Evidence index
+
+| Evidence | Path |
+|---|---|
+| Archive inventory | `study/fpv/evidence/archive-inventory.json` |
+| Mod VPK summary | `study/fpv/evidence/vpk-summary.json` |
+| Mod VPK entry log | `study/fpv/evidence/vpk-list.log` |
+| Base VPK entry log | `study/fpv/evidence/base-vpk-list.log` |
+| Replace versus add comparison | `study/fpv/evidence/vpk-compare.json`, `vpk-compare.log` |
+| VPK detail log | `study/fpv/evidence/vpk-detail.log` |
+| Archer vmdl diff | `study/fpv/evidence/vmdl-archer.diff` |
+| Base hero pivot heights | `study/fpv/evidence/base-heroes/heights-raw.json` |
+| Decompiled mod graphs | `study/fpv/evidence/mod-graphs/`, holliday playercontrol clip nodes at lines 15520 to 16030 |
+| Archer aims graph diff | `study/fpv/evidence/graph-archer-aims.diff` |
+| Base and mod metadata dumps | `study/fpv/evidence/base-meta/`, `mod-meta/` |
+| Node test receipt | `study/fpv/evidence/fpv-node-test.json` |
+| Height summary | `study/fpv/evidence/base-heroes/heights-summary.json` |
+| Installer wiring receipt | `study/fpv/evidence/installer-wiring.json` |
+| Proof captures and receipt | `study/fpv/mod/proof/` |
+| Live route refusal | `study/fpv/mod/proof/live-proof.json`, `live-server.log` |
+
+## T-LARK-0002: heights, wall limit, installer, live route
+
+The words for this pass come from the family prose writers in prose-fundamentals. `family_prose_gate.py --root study/fpv` reports pass with 0 findings.
+
+### Hero heights
+
+The base game VPK holds 44 hero `.vmdl_c` files. We decompiled each with Source2Viewer-CLI using `-o -`, so only the `.vmdl` text reached stdout. Every model holds both `standing_pivot` and `crouching_pivot`, including warden.
+
+| Measure | Value |
+|---|---|
+| Hero models measured | 44 |
+| Failures | 0 |
+| Missing pivots | 0 |
+| Lowest eye height | 1.3602 m |
+| Highest eye height | 2.0955 m |
+| Warden eye height | 1.8517 m |
+| Warden crouch height | 1.4814 m |
+| Receipt | `study/fpv/evidence/base-heroes/heights-summary.json` |
+
+### Wall limit
+
+The gun sits on a view plane one depth unit ahead of the camera. A close wall retracts the grip along the aim line. The solve re-aims the barrel at the reticle, and aim clearance can only grow.
+
+| Measure | Value |
+|---|---|
+| Gun plane depth | 1.0 |
+| Wall margin | 0.08 |
+| View retract per depth unit | 0.40 |
+| Max retract depth | 0.58 |
+| Test wall depths | 0.9, 0.8, 0.72, 0.6, 0.5 |
+| Worst wall pose aim error | 1.27e-14 degrees |
+| Lowest wall clearance | 0.08 |
+| Node checks | 138, 0 failed |
+| Witness wall capture | `mod/proof/after-wall.png` at wall 0.72 |
+| Capture muzzle depth | 0.640 |
+| Capture wall clearance | 0.080 |
+| Capture aim clearance | 0.376 |
+
+### Installer wiring
+
+`install.ps1` now compiles the FPV overlay as its own client addon VPK. It packs `dist/openlock_fpv/pak01_dir.vpk` from the compiled resources and the source layout.
+
+The script copies the archive to `game/citadel/addons/mods/openlock_fpv/pak01_dir.vpk`. It adds `Game citadel/addons/mods/openlock_fpv` to SearchPaths. The plugin DLL stays a separate server install in `game/bin/win64/managed/plugins`.
+
+| Check | Result |
+|---|---|
+| PowerShell parser on `install.ps1` | pass |
+| Test VPK pack and read back | 5 files, 37,343 bytes |
+| `dotnet build -c Release` | 0 warnings, 0 errors |
+| Full installer run | did not run, game open, drive C: free space |
+| Free drive C: space | 207 MB |
+| Receipt | `study/fpv/evidence/installer-wiring.json` |
+
+### Live route
+
+The local dedicated server refused at the `deadworks.exe` bootstrap, before plugin load. The server log sits in `study/fpv/mod/proof/live-server.log` and the receipt sits in `study/fpv/mod/proof/live-proof.json`. No match started, the plugin did not load, and no in-game capture ran.
+
+| Refusal fact | Value |
+|---|---|
+| Refusal point | `deadworks.exe` bootstrap before plugin load |
+| Code | `unsupported-deadlock-build-6965` |
+| Reported Deadlock build | 6965 |
+| Missing signatures | `CCitadelGameRules::BuildGameSessionManifest`, `CCitadelPlayerPawn::AbilityThink`, `CCitadelPlayerPawn::SellItem`, `CitadelAbilityVData::CanImbueAbility` |
+| Match reached | false |
+| Plugin load observed | false |
+
+Open item: upgrade Deadworks to a release that supports the installed Deadlock build. Then run one match and capture the centred and lowered reticle states.
+
+## Open items and limits
+
+- The local live route refused at the Deadworks bootstrap on the installed Deadlock build. The plugin compiles against `DeadworksManaged.Api.dll`, but no match loaded it.
+- Panorama files were not mounted in game. The shared module runs in the browser witness and the Node test. In-game proof stays open.
+- We did not run the full installer on this desktop. The game was open and drive C: had little free space.
+- Shader internals stay unmeasured. Source2Viewer could not decompile the `.vcs` files.
+- Halo claims come from Buffy's summary of the video transcript.

@@ -1,0 +1,14 @@
+{
+  "schema": "openlock.fpv.heights-summary/1",
+  "heroes": 44,
+  "failed": [],
+  "missingPivots": [],
+  "warden": {
+    "eyeHeightM": 1.8517,
+    "crouchHeightM": 1.4813
+  },
+  "minEyeM": 1.3602,
+  "maxEyeM": 2.0955,
+  "tool": "Source2Viewer-CLI -o - per hero vmdl from the base game VPK",
+  "evidence": "study/fpv/evidence/base-heroes/heights-raw.json"
+}

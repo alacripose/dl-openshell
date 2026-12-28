@@ -1,0 +1,30 @@
+{
+  "agents": {
+    "digest": "blake3:2304d724c50ae0b30cc0ab10b38efa515f8cd306c4c37872f710d9472deba296",
+    "path": "F:\\Documents\\systems_orchestration_manager\\AGENTS.md"
+  },
+  "bytes": 234,
+  "digest": "blake3:f7af4c380011460129383f1bc61ca74550250e04b1f698306be10c1df779241c",
+  "held": true,
+  "path": "F:\\Documents\\systems_orchestration_manager\\logs\\authority\\2026-12-28-lark-name-row.jsonl",
+  "receipt": {
+    "claim": "write|F:\\Documents\\systems_orchestration_manager\\logs\\authority\\2026-12-28-lark-name-row.jsonl|blake3:f7af4c380011460129383f1bc61ca74550250e04b1f698306be10c1df779241c|T-LARK-0001 agents=blake3:2304d724c50ae0b30cc0ab10b38efa515f8cd306c4c37872f710d9472deba296@systems_orchestration_manager",
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\systems_orchestration_manager\\\\logs\\\\authority\\\\2026-12-28-lark-name-row.jsonl|blake3:f7af4c380011460129383f1bc61ca74550250e04b1f698306be10c1df779241c|T-LARK-0001 agents=blake3:2304d724c50ae0b30cc0ab10b38efa515f8cd306c4c37872f710d9472deba296@systems_orchestration_manager\",\"digest\":\"6be3fa74028de4ff4a084a9fc3f387df5d3e85ea89a75d20b458ea5a17a3a007\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"0bb1d6aa00f9572f9928444ce07d9e4efc4189cf989c7ce9f10205ab3cc4f1cedb3a2673ad9bf09a92037497ece8710d9a6a74128619bf3c6abbcbc8d10b3301\",\"27d869f2a8230ecef852d58fa416bca76bb5a297b6731d4271e268bf287baa73f785fa944e02b5214084a35ef825a80f23012e02241c9a288b5958fbb719140d\"]}",
+    "signers": 2,
+    "verified": "6be3fa74028de4ff4a084a9fc3f387df5d3e85ea89a75d20b458ea5a17a3a007 signed by 2 distinct keys"
+  },
+  "refusal": null,
+  "ticket": "T-LARK-0001 agents=blake3:2304d724c50ae0b30cc0ab10b38efa515f8cd306c4c37872f710d9472deba296@systems_orchestration_manager"
+}
+{
+  "claim": "write|F:\\Documents\\systems_orchestration_manager\\logs\\authority\\2026-12-28-lark-name-row.jsonl|blake3:f7af4c380011460129383f1bc61ca74550250e04b1f698306be10c1df779241c|T-LARK-0001 agents=blake3:2304d724c50ae0b30cc0ab10b38efa515f8cd306c4c37872f710d9472deba296@systems_orchestration_manager",
+  "digest": "6be3fa74028de4ff4a084a9fc3f387df5d3e85ea89a75d20b458ea5a17a3a007",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "0bb1d6aa00f9572f9928444ce07d9e4efc4189cf989c7ce9f10205ab3cc4f1cedb3a2673ad9bf09a92037497ece8710d9a6a74128619bf3c6abbcbc8d10b3301",
+    "27d869f2a8230ecef852d58fa416bca76bb5a297b6731d4271e268bf287baa73f785fa944e02b5214084a35ef825a80f23012e02241c9a288b5958fbb719140d"
+  ]
+}

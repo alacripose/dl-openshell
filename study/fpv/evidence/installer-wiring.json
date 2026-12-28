@@ -1,0 +1,21 @@
+{
+  "schema": "openlock.fpv.installer-wiring/1",
+  "installer": "install.ps1 (install-client.ps1 shim)",
+  "fpvAddonName": "openlock_fpv",
+  "source": "study/fpv/mod",
+  "packerCommand": "tools/pack_vpk.py dist/openlock_fpv dist/openlock_fpv/pak01_dir.vpk",
+  "installPath": "game/citadel/addons/mods/openlock_fpv/pak01_dir.vpk",
+  "searchPathEntry": "Game citadel/addons/mods/openlock_fpv",
+  "packTest": {
+    "exit": 0,
+    "stdout": "packed 5 file(s), 37343 bytes at <repo>/study/fpv/mod/.scratch/fpv-vpk/pak01_dir.vpk",
+    "bytes": 37343,
+    "sha256": "506490a74614be0380b9dc20d86690f9567bb9eb6bd1676b09438401f9a93940",
+    "entries": 5,
+    "vpkReadExit": 0,
+    "vpkReadStdout": "2203  panorama/styles/openlock_fpv.css\n    12763  panorama/scripts/openlock_fpv_heights.js\n     2820  panorama/scripts/openlock_fpv_hud.js\n    18367  panorama/scripts/openlock_fpv_viewmodel.js\n      934  panorama/layout/openlock_fpv.xml"
+  },
+  "powershellSyntaxCheck": "pass (Parser.ParseFile, no errors)",
+  "fullInstallerRun": "not run: the installed Deadlock client is running, and drive C: had 207 MB free; -BuildOnly still writes dist/openlock_ui and needs the CSDK resourcecompiler output",
+  "pluginBuild": "dotnet build -c Release study/fpv/mod/plugin -> 0 warnings, 0 errors, OpenlockFpv.dll"
+}

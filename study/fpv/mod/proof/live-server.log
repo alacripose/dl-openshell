@@ -1,0 +1,2 @@
+[2026-12-27 20:05:27.445] [bootstrap] [CRT] Failed to load data: Failed to find signatures: CCitadelGameRules::BuildGameSessionManifest, CCitadelPlayerPawn::AbilityThink, CCitadelPlayerPawn::SellItem, CitadelAbilityVData::CanImbueAbility
+[2026-12-27 20:05:27.459] [bootstrap] [CRT] Deadlock build 6965 is not supported by this version of Deadworks (4 of its signatures were not found). The game has most likely been updated: install a newer Deadworks release.

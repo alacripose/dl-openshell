@@ -1,0 +1,48 @@
+{
+  "schema": "lark.fpv.archive-inventory/1",
+  "archive": "first-person-2026-12-25.zip",
+  "bytes": 300335227,
+  "sha256": "d8cdde0f8e7f8b36994409f902eaf1aa34b5b46f8ad67ef3b4103c8892d33c41",
+  "entries": 2,
+  "files": 2,
+  "dirs": 0,
+  "uncompressed_bytes": 366181990,
+  "top_level": {
+    "pak01_dir.vpk": 1,
+    "README.txt": 1
+  },
+  "second_level": {
+    "pak01_dir.vpk": 1,
+    "README.txt": 1
+  },
+  "by_extension": {
+    ".vpk": {
+      "count": 1,
+      "bytes": 366177632
+    },
+    ".txt": {
+      "count": 1,
+      "bytes": 4358
+    }
+  },
+  "rows": [
+    {
+      "name": "pak01_dir.vpk",
+      "size": 366177632,
+      "compressed": 300332938,
+      "crc32": "bc02c067",
+      "modified": "2026-12-25T11:30:08",
+      "is_dir": false,
+      "ext": ".vpk"
+    },
+    {
+      "name": "README.txt",
+      "size": 4358,
+      "compressed": 2069,
+      "crc32": "c6d64822",
+      "modified": "2026-12-25T11:30:08",
+      "is_dir": false,
+      "ext": ".txt"
+    }
+  ]
+}

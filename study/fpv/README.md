@@ -1,0 +1,103 @@
+# openlock first-person viewmodel
+
+| Field | Value |
+|---|---|
+| Source study | `study/fpv/STUDY.md` |
+| Reference mod | GameBanana 762993, CC BY-NC-ND 4.0, study only |
+| Our files | original, no copied asset, code or file |
+| Module version | 1.1.0 |
+
+## What it does
+
+- The camera holds first person at the hero eye height. Each hero uses the pivot height from its game model.
+- The reticle setting picks the aim point. The gun pose solves its anchor, rotation and muzzle from that aim point.
+- Animation moves the grip. The same solve re-points the barrel at the reticle on every frame.
+- A centred reticle keeps the gun low and right, clear of the centre and the target.
+- A lowered reticle drops the reticle, gun anchor and barrel to the lowered aim point together.
+- A wall limit retracts the gun grip along the aim line when a wall is close. The muzzle stays in front of the wall and the barrel still aims at the reticle.
+- A height ruler on the far left shows hero eye height and crouch height in metres. Its values come from base game hero vmdl pivots for all 44 hero models.
+
+## Settings
+
+| Setting | Values | Where | Effect |
+|---|---|---|---|
+| `Reticle` | `centre` (default), `lowered` | plugin config, `openlock_fpv reticle` command, host attribute `dwv_fpv_reticle` | moves reticle, gun anchor and barrel together |
+| `Enabled` | `true`, `false` | plugin config, `openlock_fpv on` or `openlock_fpv off` | releases or holds the first-person camera |
+| `FirstPersonDistance` | default `0` | plugin config | camera distance behind the hero |
+| `LerpSeconds` | default `0.18` | plugin config | pull-in time in seconds |
+| `HoldSeconds` | default `0.5` | plugin config | camera hold renewal time in seconds |
+| `LoweredSideOffset` | default `-8` | plugin config | sideways camera shift in lowered mode |
+| hero | hero id, for example `archer` | host attribute `dwv_fpv_hero` | selects the ruler record |
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `openlock_fpv status` | shows enabled state, reticle setting and held player count |
+| `openlock_fpv reticle centre` | centres the reticle and moves the gun low right |
+| `openlock_fpv reticle lowered` | lowers the reticle and moves the gun to the lowered aim point |
+| `openlock_fpv on` | enables the first-person camera |
+| `openlock_fpv off` | releases the camera to the game |
+
+## Files
+
+| File | Role |
+|---|---|
+| `mod/panorama/scripts/openlock_fpv_viewmodel.js` | shared ES5 geometry model for reticle, gun solve, animation, clearance and ruler |
+| `mod/panorama/scripts/openlock_fpv_hud.js` | Panorama glue that reads host attributes and places reticle, gun and ruler |
+| `mod/panorama/layout/openlock_fpv.xml` | overlay layout |
+| `mod/panorama/styles/openlock_fpv.css` | overlay styles |
+| `mod/plugin/OpenlockFpvPlugin.cs` | Deadworks plugin entry and `openlock_fpv` command |
+| `mod/plugin/OpenlockFpvCamera.cs` | holds `CameraSetting.Distance`, `VerticalOffset` and `HorizontalOffset` |
+| `mod/plugin/OpenlockFpvHeroTable.cs` | eye and crouch heights in game units |
+| `mod/data/hero-heights.json` | measured hero eye and crouch heights in metres |
+| <a href="mod/witness/fpv_witness.html">local witness page</a> | local browser witness that draws the model |
+| `mod/proof/` | before, after-centre, after-lowered and after-wall captures plus receipt |
+
+## Install
+
+`install-client.ps1` calls `install.ps1`. That script builds the first-person overlay as its own client addon VPK.
+The script compiles the overlay sources from `study/fpv/mod` with the game's resource compiler.
+
+It packs `dist/openlock_fpv/pak01_dir.vpk` and copies it to `game/citadel/addons/mods/openlock_fpv/pak01_dir.vpk`.
+It adds `Game citadel/addons/mods/openlock_fpv` to `gameinfo.gi` SearchPaths as a second entry beside the shell addon.
+
+1. Run `install-client.ps1` from the openlock checkout.
+2. Build the plugin with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj`.
+3. Copy `study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll` into `game/bin/win64/managed/plugins`. The Deadworks server loads this DLL.
+4. Set `Reticle` in the plugin config or run `openlock_fpv reticle lowered` in game.
+5. Remove `OpenlockFpv.dll`, `game/citadel/addons/mods/openlock_fpv`, and its SearchPaths line to uninstall.
+
+Checks that ran: the PowerShell parser accepted `install.ps1`. The packer wrote and read back a five-file test VPK. The receipt is `evidence/installer-wiring.json`.
+
+We did not run the full installer on this desktop. The game was running and drive C: had little free space.
+
+## Proof
+
+The three captures share one hero, one shot position and first person on. The hero is archer. The target is a 1.80 m enemy at 4.0 m on the lane.
+
+| Proof fact | Value |
+|---|---|
+| Canvas size | 1280 by 800 |
+| Hero | archer |
+| Reticle modes | centred and lowered |
+| Wall limit state | wall depth 0.72 |
+| Witness page | <a href="mod/witness/fpv_witness.html">local witness page</a> |
+
+| Image | Line |
+|---|---|
+| `mod/proof/before.png` | Before: reticle centred and the old raised gun covers the aim zone, clearance 0.000 |
+| `mod/proof/after-centre.png` | After, reticle centred: gun sits low right, clearance 0.232, target and ruler clear |
+| `mod/proof/after-lowered.png` | After, reticle lowered: reticle, gun and barrel drop together, clearance 0.343 |
+| `mod/proof/after-wall.png` | Wall limit: grip retracts along the aim line, wall clearance 0.080, aim clearance 0.376 |
+
+The witness is the visual surface. The Node test in `study/fpv/tools/fpv_test.js` passes all checks against the same module.
+The receipt is `evidence/fpv-node-test.json`.
+
+## Live match attempt
+
+The local dedicated server refused to boot with our plugin at the `deadworks.exe` bootstrap, before plugin load. It reported an unsupported Deadlock build and missed four signatures. The log is `mod/proof/live-server.log` and the receipt is `mod/proof/live-proof.json`.
+
+No match started, the plugin did not load, and no in-game capture ran.
+
+Open item: upgrade Deadworks to a release that supports the installed Deadlock build. Then run one match and capture the centred and lowered reticle states.

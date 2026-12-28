@@ -1,0 +1,20 @@
+<root>
+    <styles>
+        <include src="file://{resources}/styles/openlock_fpv.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/openlock_fpv_viewmodel.js" />
+        <include src="file://{resources}/scripts/openlock_fpv_heights.js" />
+        <include src="file://{resources}/scripts/openlock_fpv_hud.js" />
+    </scripts>
+    <Panel class="OpenlockFpvRoot" id="OpenlockFpvRoot">
+        <Panel class="OpenlockFpvRuler" id="OpenlockFpvRuler">
+            <Label class="OpenlockFpvRulerLabel" id="OpenlockFpvRulerLabel" text="eye height" />
+        </Panel>
+        <Panel class="OpenlockFpvReticle" id="OpenlockFpvReticle" />
+        <Panel class="OpenlockFpvGun" id="OpenlockFpvGun">
+            <Panel class="OpenlockFpvMuzzle" id="OpenlockFpvMuzzle" />
+        </Panel>
+        <Label class="OpenlockFpvMode" id="OpenlockFpvMode" text="first person · reticle centred" />
+    </Panel>
+</root>
