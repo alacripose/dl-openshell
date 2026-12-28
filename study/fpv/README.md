@@ -142,7 +142,9 @@ Any agent moves its cursor over the MCP surface to what it reads or acts on. It 
 
 The glide moves the arrow along a path from the old point to the new point. It does not jump. `glide_duration_ms` sets the glide time, and the script sets it to just under one second.
 
-When the agent is quiet, the loop moves the cursor on its own. It calls `get_session` for `idle_seconds`. After 8 seconds of quiet, the loop glides the cursor around the resting spot on a small circuit.
+When the agent is quiet, the loop moves the cursor on its own. It calls `get_session` for `idle_seconds`.
+
+After 8 seconds of quiet, the loop glides the cursor on a small circuit. It centres on the agent's last point when the driver reports that point. When the driver reports none, the circuit centres on the resting spot.
 
 That circuit is the idle flow. It keeps the cursor moving while the agent is quiet, so the cursor never looks frozen. When the agent moves again, the loop stops the idle flow and leaves the cursor to the agent.
 
@@ -158,9 +160,25 @@ The next stage Ala named is a Skydive-style cursor stream over the MCP surface. 
 
 It will cross freely between the Debian and Windows machines. This loop is the first step: one local session and one overlay on this machine.
 
-Ala also wants each cursor to show a message bubble above it, that the other cursors read. The local driver 0.28.2 has no bubble tool and no shared message channel. This loop does not build bubbles yet.
+Ala also wants each cursor to show a message bubble above it, that the other cursors read. The local driver 0.28.2 has no bubble tool yet. This loop does not build bubbles yet.
 
-Bubbles need a driver call that sets text above a session cursor. They also need a shared stream where other cursors read that text.
+A bubble will wait on a driver call that sets text above a session cursor. The message text will travel as a separate per-session message record on the shared stream. Other cursors will read that record.
+
+### Turn record
+
+The shared stream lives in `logs/stream` inside the openlock folder. It holds one record per turn and the capture that goes with it.
+
+After each door turn, run this command. It takes one desktop capture and writes one record. The record carries the capture, the agent's cursor point and the agent's name.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
+```
+
+The loop writes each point it moves the cursor to into `logs/stream/cursor/<session>.json`. The turn record takes the cursor point from the driver when the driver reports one. When the driver reports none, it takes the point from that cursor file.
+
+Pass `-X` and `-Y` to set the point directly, for example after the agent moved the cursor itself.
+
+The record lands in `logs/stream/turns/<turn>.json` and adds one line to `logs/stream/stream.jsonl`. The capture is a PNG in `logs/stream/captures`. To read the last record back and check the capture hash, run the same file with `-Read latest`.
 
 | Tool | Job | Reuse |
 |---|---|---|

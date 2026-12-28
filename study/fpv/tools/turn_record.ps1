@@ -1,0 +1,176 @@
+param(
+    [string]$Session = 'Lark',
+    [string]$Turn = '',
+    [Nullable[int]]$X = $null,
+    [Nullable[int]]$Y = $null,
+    [string]$StreamDir = '',
+    [string]$Read = ''
+)
+
+# Turn record: one desktop capture plus the agent's cursor point and name, as one record on the
+# shared stream.
+#
+# Publish mode (default):
+#   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
+#   1. takes one desktop capture with cua-driver get_desktop_state,
+#   2. finds the cursor point:
+#        - -X and -Y when given (the agent moved its own cursor there),
+#        - the driver's reported position when it reports one,
+#        - the cursor point the halo loop last wrote to logs/stream/cursor/<Session>.json,
+#        - the resting spot (1700, 260) as the last fallback,
+#   3. writes logs/stream/captures/<turn>.png, logs/stream/turns/<turn>.json and appends one line
+#      to logs/stream/stream.jsonl.
+#
+# Read mode:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Read latest
+#   reads the last record back from the stream, checks the capture file and its SHA-256 hash, and
+#   prints the record with verified true or false.
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+if (-not $StreamDir) { $StreamDir = Join-Path $repoRoot 'logs\stream' }
+$driver = Join-Path $env:LOCALAPPDATA 'Programs\Cua\cua-driver\bin\cua-driver.exe'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+function Get-Sha256 {
+    param([string]$Path)
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+function Get-DriverJson {
+    param([string]$Tool, [string]$Json)
+    try {
+        $out = ($Json | & $driver call $Tool 2>&1 | Out-String)
+        return ($out | ConvertFrom-Json)
+    } catch {
+        return $null
+    }
+}
+
+function Get-TurnRecordPath {
+    param([string]$TurnId)
+    return (Join-Path $StreamDir ('turns\' + ($TurnId -replace '[^A-Za-z0-9._-]', '-') + '.json'))
+}
+
+if ($Read) {
+    $streamFile = Join-Path $StreamDir 'stream.jsonl'
+    $record = $null
+    $source = ''
+    try {
+        if ($Read -eq 'latest') {
+            $line = Get-Content -LiteralPath $streamFile -Tail 1 -ErrorAction Stop
+            $record = $line | ConvertFrom-Json
+            $source = 'logs/stream/stream.jsonl'
+        } else {
+            $recPath = Get-TurnRecordPath $Read
+            $record = Get-Content -LiteralPath $recPath -Raw -ErrorAction Stop | ConvertFrom-Json
+            $source = 'logs/stream/turns/' + ($Read -replace '[^A-Za-z0-9._-]', '-') + '.json'
+        }
+    } catch {
+        [ordered]@{ read_back = $true; verified = $false; error = $_.Exception.Message } | ConvertTo-Json -Depth 6
+        exit 2
+    }
+    $capPath = Join-Path $repoRoot ([string]$record.capture.file -replace '/', '\')
+    $exists = Test-Path -LiteralPath $capPath
+    $actual = ''
+    if ($exists) { $actual = Get-Sha256 $capPath }
+    $match = ($exists -and $actual -eq [string]$record.capture.sha256)
+    $out = [ordered]@{
+        read_back = $true
+        record_file = $source
+        verified = $match
+        verify = [ordered]@{
+            capture_exists = $exists
+            capture_sha256 = $actual
+            sha256_match = $match
+        }
+        record = $record
+    }
+    $out | ConvertTo-Json -Depth 8
+    if ($match) { exit 0 } else { exit 2 }
+}
+
+if (-not (Test-Path -LiteralPath $driver)) {
+    [ordered]@{ error = "cua-driver not found at $driver" } | ConvertTo-Json
+    exit 1
+}
+
+New-Item -ItemType Directory -Force -Path (Join-Path $StreamDir 'turns') | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $StreamDir 'captures') | Out-Null
+
+$turnId = if ($Turn) { ($Turn -replace '[^A-Za-z0-9._-]', '-') } else { 'turn-' + (Get-Date).ToString('yyyyMMdd-HHmmss') }
+
+$scr = Get-DriverJson 'get_screen_size' '{}'
+$sw = 1920
+$sh = 1080
+if ($scr -and $scr.width) { $sw = [int]$scr.width; $sh = [int]$scr.height }
+
+$px = $null
+$py = $null
+$src = ''
+if ($null -ne $X -and $null -ne $Y) {
+    $px = [int]$X
+    $py = [int]$Y
+    $src = 'arg'
+}
+if ($null -eq $px) {
+    $cs = Get-DriverJson 'get_agent_cursor_state' ('{"session":"' + $Session + '"}')
+    if ($cs -and $null -ne $cs.position -and $null -ne $cs.position.x -and $null -ne $cs.position.y) {
+        $px = [int]$cs.position.x
+        $py = [int]$cs.position.y
+        $src = 'driver'
+    }
+}
+if ($null -eq $px) {
+    $cf = Join-Path $StreamDir ('cursor\' + $Session + '.json')
+    if (Test-Path -LiteralPath $cf) {
+        try {
+            $cj = Get-Content -LiteralPath $cf -Raw | ConvertFrom-Json
+            if ($null -ne $cj.x -and $null -ne $cj.y) {
+                $px = [int]$cj.x
+                $py = [int]$cj.y
+                $src = 'loop'
+            }
+        } catch { }
+    }
+}
+if ($null -eq $px) {
+    $px = 1700
+    $py = 260
+    $src = 'resting'
+}
+
+$capName = $turnId + '.png'
+$capPath = Join-Path $StreamDir ('captures\' + $capName)
+& $driver call get_desktop_state '{}' --screenshot-out-file $capPath 2>&1 | Out-Null
+if (-not (Test-Path -LiteralPath $capPath)) {
+    [ordered]@{ error = 'desktop capture failed'; capture = ('logs/stream/captures/' + $capName) } | ConvertTo-Json
+    exit 1
+}
+
+Add-Type -AssemblyName System.Drawing
+$img = [System.Drawing.Image]::FromFile($capPath)
+$cw = [int]$img.Width
+$ch = [int]$img.Height
+$img.Dispose()
+
+$rec = [ordered]@{
+    schema = 'openlock.turn-record/1'
+    stream = 'family-screen'
+    turn = $turnId
+    at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+    session = $Session
+    agent = $Session
+    cursor = [ordered]@{ x = $px; y = $py; source = $src }
+    screen = [ordered]@{ width = $sw; height = $sh; capture_width = $cw; capture_height = $ch }
+    capture = [ordered]@{
+        file = ('logs/stream/captures/' + $capName)
+        sha256 = (Get-Sha256 $capPath)
+        bytes = (Get-Item -LiteralPath $capPath).Length
+    }
+    producer = 'study/fpv/tools/turn_record.ps1'
+}
+$json = $rec | ConvertTo-Json -Depth 8
+[System.IO.File]::WriteAllText((Get-TurnRecordPath $turnId), $json, $utf8)
+[System.IO.File]::AppendAllText((Join-Path $StreamDir 'stream.jsonl'), (($rec | ConvertTo-Json -Depth 8 -Compress) + "`n"), $utf8)
+$json
+exit 0

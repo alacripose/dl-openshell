@@ -22,12 +22,15 @@ param(
 #   2. places the cursor at the resting spot (X, Y) in screen pixels,
 #   3. leaves the cursor to the agent while the agent moves it (get_session idle_seconds stays low),
 #   4. runs the idle flow when the agent is quiet: after IdleAfterSeconds of quiet it glides the
-#      cursor around the resting spot on a small circuit, so the cursor never looks frozen.
-#      Each circuit point is smoothed with an exponential weighted average
-#          y = a * y_prev + (1 - a) * x,  a = SmoothAlpha
+#      cursor on a small circuit. The circuit centres on the agent's last point when the driver
+#      reports that point (get_agent_cursor_state position). When the driver reports no point,
+#      the circuit centres on the resting spot. Each circuit point is smoothed with an
+#      exponential weighted average  y = a * y_prev + (1 - a) * x,  a = SmoothAlpha,
 #      so the newest point stays in charge and early jitter drops out with no stored history,
 #   5. re-places the cursor at the resting spot only when the driver says it is hidden
 #      (get_session cursor_visible is false), and revives the session every KeepAliveSeconds.
+#   6. writes each point it moves the cursor to into logs/stream/cursor/<Session>.json, so a
+#      turn record can name the agent's cursor point.
 # The driver hides an idle cursor after one minute and caps idle_hide_ms at one minute. The
 # session also expires after a few minutes without activity. That is why the loop checks in.
 #
@@ -36,6 +39,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $driver = Join-Path $env:LOCALAPPDATA 'Programs\Cua\cua-driver\bin\cua-driver.exe'
 if (-not (Test-Path -LiteralPath $driver)) { throw "cua-driver not found at $driver; set the Cua install path" }
+
+$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+$streamDir = Join-Path $repoRoot 'logs\stream'
+$cursorDir = Join-Path $streamDir 'cursor'
 
 function Call-Cua {
     param([string]$Tool, [string]$Json)
@@ -64,12 +71,43 @@ function Get-HaloSession {
     return $info
 }
 
-function Move-Halo {
-    param([int]$ToX, [int]$ToY)
-    Call-Cua 'move_cursor' ('{"session":"' + $Session + '","x":' + $ToX + ',"y":' + $ToY + '}') | Out-Null
+function Get-HaloCenter {
+    # The agent's last point when the driver reports it, else the resting spot.
+    $r = Call-Cua 'get_agent_cursor_state' ('{"session":"' + $Session + '"}')
+    try {
+        $j = $r.text | ConvertFrom-Json
+        if ($null -ne $j.position -and $null -ne $j.position.x -and $null -ne $j.position.y) {
+            return @{ x = [int]$j.position.x; y = [int]$j.position.y }
+        }
+    } catch { }
+    return @{ x = $X; y = $Y }
 }
 
-# Idle flow circuit around the resting spot: eight points on a circle of radius 70 pixels.
+function Write-CursorPoint {
+    param([int]$Px, [int]$Py, [string]$Source)
+    try {
+        if (-not (Test-Path -LiteralPath $cursorDir)) { New-Item -ItemType Directory -Force -Path $cursorDir | Out-Null }
+        $rec = [ordered]@{
+            schema = 'openlock.cursor-point/1'
+            stream = 'family-screen'
+            session = $Session
+            x = $Px
+            y = $Py
+            source = $Source
+            at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+        }
+        $path = Join-Path $cursorDir ($Session + '.json')
+        [System.IO.File]::WriteAllText($path, ($rec | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+}
+
+function Move-Halo {
+    param([int]$ToX, [int]$ToY, [string]$Source = 'loop')
+    Call-Cua 'move_cursor' ('{"session":"' + $Session + '","x":' + $ToX + ',"y":' + $ToY + '}') | Out-Null
+    Write-CursorPoint $ToX $ToY $Source
+}
+
+# Idle flow circuit: eight points on a circle of radius 70 pixels around the centre.
 $offsets = @(
     @(0, -70), @(50, -50), @(70, 0), @(50, 50),
     @(0, 70), @(-50, 50), @(-70, 0), @(-50, -50)
@@ -80,13 +118,14 @@ $smoothY = [double]$Y
 $ownMoveEnd = $null
 
 function Step-IdleFlow {
+    $c = Get-HaloCenter
     $script:wp = ($script:wp + 1) % $offsets.Count
-    $rawX = [math]::Min($screenW - $edge, [math]::Max($edge, $X + $offsets[$script:wp][0]))
-    $rawY = [math]::Min($screenH - $edge, [math]::Max($edge, $Y + $offsets[$script:wp][1]))
+    $rawX = [math]::Min($screenW - $edge, [math]::Max($edge, $c.x + $offsets[$script:wp][0]))
+    $rawY = [math]::Min($screenH - $edge, [math]::Max($edge, $c.y + $offsets[$script:wp][1]))
     # Exponential weighted average: newest point in charge, jitter dropped, no stored history.
     $script:smoothX = $SmoothAlpha * $script:smoothX + (1 - $SmoothAlpha) * $rawX
     $script:smoothY = $SmoothAlpha * $script:smoothY + (1 - $SmoothAlpha) * $rawY
-    Move-Halo ([int][math]::Round($script:smoothX)) ([int][math]::Round($script:smoothY))
+    Move-Halo ([int][math]::Round($script:smoothX)) ([int][math]::Round($script:smoothY)) 'idle-flow'
     $script:ownMoveEnd = Get-Date
 }
 
@@ -100,7 +139,7 @@ try {
 $edge = 40
 
 Set-Halo
-Move-Halo $X $Y
+Move-Halo $X $Y 'resting'
 $ownMoveEnd = Get-Date
 $nextRevive = (Get-Date).AddSeconds($KeepAliveSeconds)
 
@@ -118,7 +157,7 @@ while ($true) {
         continue
     }
     if (-not $s.visible) {
-        Move-Halo $X $Y
+        Move-Halo $X $Y 'wake'
         $smoothX = [double]$X
         $smoothY = [double]$Y
         $wp = 0
