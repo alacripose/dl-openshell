@@ -42,14 +42,31 @@ try {
     exit 2
 }
 
-$capPath = Join-Path $repoRoot ([string]$record.capture.file -replace '/', '\')
+$rawFile = [string]$record.capture.file
+$annFile = ''
+if ($record.capture_annotated) { $annFile = [string]$record.capture_annotated.file }
+$annPath = ''
+$annExists = $false
+if ($annFile) {
+    $annPath = Join-Path $repoRoot ($annFile -replace '/', '\')
+    $annExists = Test-Path -LiteralPath $annPath
+}
+$usingAnnotated = ($annExists -eq $true)
+$capRel = $rawFile
+$capPath = Join-Path $repoRoot ($rawFile -replace '/', '\')
+$expectedHash = [string]$record.capture.sha256
+if ($usingAnnotated) {
+    $capRel = $annFile
+    $capPath = $annPath
+    $expectedHash = [string]$record.capture_annotated.sha256
+}
 $capExists = Test-Path -LiteralPath $capPath
 $actual = ''
 $match = $false
 $b64 = ''
 if ($capExists) {
     $actual = (Get-FileHash -LiteralPath $capPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    $match = ($actual -eq [string]$record.capture.sha256)
+    $match = ($actual -eq $expectedHash)
     if ($match) { $b64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($capPath)) }
 }
 
@@ -62,8 +79,12 @@ $cursorY = [string]$record.cursor.y
 $cursorSource = [string]$record.cursor.source
 $doorHead = ''
 if ($record.door) { $doorHead = [string]$record.door.head }
-$shortHash = ([string]$record.capture.sha256)
+$shortHash = $expectedHash
 if ($shortHash.Length -gt 16) { $shortHash = $shortHash.Substring(0, 16) }
+$untouchedRow = ''
+if ($usingAnnotated) {
+    $untouchedRow = '  <tr><th>Untouched kept beside</th><td><code>' + (HtmlEncode $rawFile) + '</code></td></tr>' + "`n"
+}
 
 $imgHtml = '<p class="bad">Capture is missing or its hash does not match the record.</p>'
 if ($match) {
@@ -102,11 +123,11 @@ $html = @"
   <tr><th>Time (UTC)</th><td><code>$(HtmlEncode $at)</code></td></tr>
   <tr><th>Cursor point</th><td><code>$(HtmlEncode $cursorX), $(HtmlEncode $cursorY)</code> (source: $(HtmlEncode $cursorSource))</td></tr>
   <tr><th>Door commit</th><td><code>$(HtmlEncode $doorHead)</code></td></tr>
-  <tr><th>Capture</th><td><code>$(HtmlEncode ([string]$record.capture.file))</code></td></tr>
+  <tr><th>Capture</th><td><code>$(HtmlEncode $capRel)</code></td></tr>
   <tr><th>Capture hash</th><td><span class="state $(if ($match) { 'ok' } else { 'bad' })">$(if ($match) { 'SHA-256 verified' } else { 'hash not verified' })</span> <code>$(HtmlEncode $shortHash)&hellip;</code></td></tr>
-</table>
+${untouchedRow}</table>
 $imgHtml
-<p class="cap">Capture embedded from the record capture file. Screen $(HtmlEncode ([string]$record.screen.capture_width)) x $(HtmlEncode ([string]$record.screen.capture_height)).</p>
+<p class="cap">$(if ($usingAnnotated) { 'Reader image: the annotated capture.' } else { 'Reader image: the untouched capture; no annotated file exists for this turn.' }) Screen $(HtmlEncode ([string]$record.screen.capture_width)) x $(HtmlEncode ([string]$record.screen.capture_height)).</p>
 </main>
 </body>
 </html>
@@ -115,13 +136,23 @@ $imgHtml
 $outDir = Split-Path -Parent $Out
 if ($outDir -and -not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
 [System.IO.File]::WriteAllText($Out, $html, $utf8)
+$defaultOut = Join-Path $StreamDir 'latest-turn.html'
+if ([System.IO.Path]::GetFullPath($Out) -eq [System.IO.Path]::GetFullPath($defaultOut)) {
+    $pagesDir = Join-Path $StreamDir 'turn-pages'
+    if (-not (Test-Path -LiteralPath $pagesDir)) { New-Item -ItemType Directory -Force -Path $pagesDir | Out-Null }
+    $safeTurn = ($turnId -replace '[^A-Za-z0-9._-]', '-')
+    [System.IO.File]::WriteAllText((Join-Path $pagesDir ($safeTurn + '.html')), $html, $utf8)
+    $pages = @(Get-ChildItem -LiteralPath $pagesDir -Filter '*.html' | Sort-Object LastWriteTimeUtc -Descending)
+    $pages | Select-Object -Skip 10 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
+}
 
 Write-Output ("reader=" + $Out)
 Write-Output ("turn=" + $turnId)
 Write-Output ("who=" + $who)
 Write-Output ("at=" + $at)
 Write-Output ("cursor=" + $cursorX + "," + $cursorY + " (" + $cursorSource + ")")
-Write-Output ("capture=" + [string]$record.capture.file)
+Write-Output ("capture=" + $capRel)
+Write-Output ("annotated=" + $usingAnnotated)
 Write-Output ("capture_sha256=" + $actual)
 Write-Output ("verified=" + $match)
 if ($match) { exit 0 } else { exit 2 }
