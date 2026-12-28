@@ -420,5 +420,9 @@
       "reader-final-check"
     ],
     "annotated_image_loads": true
+  },
+  "superseded_by": {
+    "file": "tools/skydive/evidence/reader-freeze-proof.json",
+    "reason": "Saved pages are frozen snapshots now; later publishes never rewrite older kept pages. The earlier older-page nav/hash rewriting and hash-prefix upgrade were removed on Buffy's next instruction."
   }
 }

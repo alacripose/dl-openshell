@@ -1,0 +1,163 @@
+{
+  "schema": "family.skydive-reader-freeze-proof/1",
+  "at": "2026-12-28T11:13:23.526Z",
+  "piece": "Freeze saved pages and prove one publish changes nothing older",
+  "behavior": "latest-turn.html changes on each publish and links the current saved pages (up to ten). Each turn-pages/<turn>.html snapshot is written once with links to the kept pages at that time and is never rewritten on later publishes. Older pages beyond ten are removed by the existing rotation.",
+  "publish": {
+    "project": "openlock",
+    "agent": "Sable",
+    "turn": "freeze-check",
+    "cursor": {
+      "x": 1300,
+      "y": 420,
+      "source": "surface"
+    },
+    "capture_sha256": "f8a55329075bd5ee28eb0a0aede5b549e1279c0a4804eb4d4c621f0daca99f66",
+    "annotated_capture_sha256": "e71af998860e265cdfdd3020cde105f196992cf840d7f034cbec385e62e682b7",
+    "turn_read": {
+      "held": true,
+      "verified": true,
+      "sha256_match": true,
+      "annotated_match": true
+    },
+    "kept_page_count_before": 5,
+    "kept_page_count_after": 6,
+    "pages_added": [
+      "freeze-check.html"
+    ],
+    "old_pages_checked": [
+      {
+        "page": "logs/stream/turn-pages/capture-note-bubble.html",
+        "sha256_before": "d80760361aa572cc53ac0508278a666f4d9d669e79ab43483d32dc963ae30475",
+        "sha256_after": "d80760361aa572cc53ac0508278a666f4d9d669e79ab43483d32dc963ae30475",
+        "mtime_before": 1798451851671,
+        "mtime_after": 1798451851671,
+        "unchanged": true
+      },
+      {
+        "page": "logs/stream/turn-pages/capture-note-empty.html",
+        "sha256_before": "6ec06741df477bfb8b4cc78e065877686b6b70a6870ad8328715233d494784fb",
+        "sha256_after": "6ec06741df477bfb8b4cc78e065877686b6b70a6870ad8328715233d494784fb",
+        "mtime_before": 1798451851696,
+        "mtime_after": 1798451851696,
+        "unchanged": true
+      },
+      {
+        "page": "logs/stream/turn-pages/door-053c7a561601.html",
+        "sha256_before": "92a7ed5337399c7177c8c0f11f0dd006363665f67216d2aff3d3a5618d145307",
+        "sha256_after": "92a7ed5337399c7177c8c0f11f0dd006363665f67216d2aff3d3a5618d145307",
+        "mtime_before": 1798455989845,
+        "mtime_after": 1798455989845,
+        "unchanged": true
+      },
+      {
+        "page": "logs/stream/turn-pages/door-932c522856a8.html",
+        "sha256_before": "df0286d0b73b760bfcd5b7ec7d91d361c7cb359bed3d1768f9741653c77f3637",
+        "sha256_after": "df0286d0b73b760bfcd5b7ec7d91d361c7cb359bed3d1768f9741653c77f3637",
+        "mtime_before": 1798452637732,
+        "mtime_after": 1798452637732,
+        "unchanged": true
+      },
+      {
+        "page": "logs/stream/turn-pages/door-9fd001f45472.html",
+        "sha256_before": "dc4b1d735332ce493330a42ca1317cb39258ce4206ec97cbf0da0049c9dc455c",
+        "sha256_after": "dc4b1d735332ce493330a42ca1317cb39258ce4206ec97cbf0da0049c9dc455c",
+        "mtime_before": 1798453919645,
+        "mtime_after": 1798453919645,
+        "unchanged": true
+      }
+    ],
+    "old_pages_changed": [],
+    "old_pages_unchanged": true,
+    "new_page": {
+      "page": "logs/stream/turn-pages/freeze-check.html",
+      "sha256": "02fba94eea5cf8477aafb9c646206617b7b5e5763081adfbb89e8d02996264f6",
+      "nav_links": [
+        {
+          "href": "freeze-check.html",
+          "current": true,
+          "text": "freeze-check"
+        },
+        {
+          "href": "door-053c7a561601.html",
+          "current": false,
+          "text": "door-053c7a561601"
+        },
+        {
+          "href": "door-9fd001f45472.html",
+          "current": false,
+          "text": "door-9fd001f45472"
+        },
+        {
+          "href": "door-932c522856a8.html",
+          "current": false,
+          "text": "door-932c522856a8"
+        },
+        {
+          "href": "capture-note-empty.html",
+          "current": false,
+          "text": "capture-note-empty"
+        },
+        {
+          "href": "capture-note-bubble.html",
+          "current": false,
+          "text": "capture-note-bubble"
+        }
+      ],
+      "current_page_marked": [
+        "freeze-check"
+      ]
+    },
+    "latest_page": {
+      "page": "logs/stream/latest-turn.html",
+      "title": "Family stream: freeze-check",
+      "full_64_character_hashes": 2,
+      "nav_links": [
+        {
+          "href": "turn-pages/freeze-check.html",
+          "current": false,
+          "text": "freeze-check"
+        },
+        {
+          "href": "turn-pages/door-053c7a561601.html",
+          "current": false,
+          "text": "door-053c7a561601"
+        },
+        {
+          "href": "turn-pages/door-9fd001f45472.html",
+          "current": false,
+          "text": "door-9fd001f45472"
+        },
+        {
+          "href": "turn-pages/door-932c522856a8.html",
+          "current": false,
+          "text": "door-932c522856a8"
+        },
+        {
+          "href": "turn-pages/capture-note-empty.html",
+          "current": false,
+          "text": "capture-note-empty"
+        },
+        {
+          "href": "turn-pages/capture-note-bubble.html",
+          "current": false,
+          "text": "capture-note-bubble"
+        }
+      ]
+    }
+  },
+  "fallback_reader_check": {
+    "script": "study/fpv/tools/stream_reader.ps1",
+    "method": "temp repo copy with two older saved pages, one publish (reader-final-check), bytes and mtime compared",
+    "old_pages_unchanged": true,
+    "old_pages_checked": 2,
+    "new_page_written": true,
+    "full_64_character_hash_shown": true
+  },
+  "checks": {
+    "old_pages_same_bytes_and_mtime": true,
+    "new_snapshot_links_kept_pages_and_marks_itself": true,
+    "latest_links_current_kept_pages": true,
+    "latest_shows_two_full_hashes": true
+  }
+}

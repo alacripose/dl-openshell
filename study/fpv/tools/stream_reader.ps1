@@ -188,12 +188,14 @@ if ([System.IO.Path]::GetFullPath($Out) -eq [System.IO.Path]::GetFullPath($defau
     $pagesDir = Join-Path $StreamDir 'turn-pages'
     if (-not (Test-Path -LiteralPath $pagesDir)) { New-Item -ItemType Directory -Force -Path $pagesDir | Out-Null }
     $safeTurn = ($turnId -replace '[^A-Za-z0-9._-]', '-')
-    [System.IO.File]::WriteAllText((Join-Path $pagesDir ($safeTurn + '.html')), $html, $utf8)
+    $newPage = Join-Path $pagesDir ($safeTurn + '.html')
+    [System.IO.File]::WriteAllText($newPage, $html, $utf8)
     $pages = @(Get-ChildItem -LiteralPath $pagesDir -Filter '*.html' | Sort-Object LastWriteTimeUtc -Descending)
     $pages | Select-Object -Skip 10 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
     $keptPages = @($pages | Select-Object -First 10)
     $names = @($keptPages | ForEach-Object { $_.Name })
-    foreach ($pg in $keptPages) { Update-NavFile -File $pg.FullName -Names $names -CurrentName $pg.Name -Prefix '' }
+    # Saved pages are snapshots. Update only the new page and the current latest page.
+    Update-NavFile -File $newPage -Names $names -CurrentName ($safeTurn + '.html') -Prefix ''
     Update-NavFile -File $Out -Names $names -CurrentName '' -Prefix 'turn-pages/'
 }
 
