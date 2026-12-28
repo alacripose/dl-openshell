@@ -219,6 +219,8 @@ The script checks the capture against the record hash and embeds the capture in 
 - Bubbles wait on a driver call that sets text above a cursor. They also need a per-session message record on the same stream.
 - The per-agent MCP surface over the lifestream is not built.
 - The Debian side is with Marlowe and Oriel.
+- A newcomer needs three scripts: `halo_cursor.ps1`, `turn_record.ps1` and `stream_reader.ps1`. All three sit in `study/fpv/tools`.
+- The git hook runs the record after every commit by a civilian name.
 
 | Tool | Job | Reuse |
 |---|---|---|
