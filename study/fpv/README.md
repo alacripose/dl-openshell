@@ -170,7 +170,13 @@ The shared stream lives in `logs/stream` inside the openlock folder. It holds on
 
 A door turn writes the record by itself. After every commit, the git post-commit hook calls one script with the commit author's name as the session. The script takes one desktop capture, the cursor point and the agent's name.
 
+The hook records only when the commit author is a known civilian name. The roster sits in `study/fpv/tools/civilian-names.txt`, one name per line, so a new civilian is a one-line change. A commit by Ala or a plain tool writes no record and prints nothing.
+
 The script writes the record and the page in the same call. It checks the capture hash and stops with a loud refusal and a non-zero exit on a mismatch.
+
+When the screen capture fails, the script stops with one loud stderr line and exit 4. The hook relays that line as `TURN RECORD SKIPPED` and the commit stands.
+
+The ticket comes from `DEVKIT_TICKET` when the door sets that variable. When it is empty or absent, `door.ticket` carries the commit head. The record never invents a ticket.
 
 The same one call runs by hand or from a loop:
 

@@ -1,0 +1,23 @@
+# Known civilian names for the openlock turn record.
+# One name per line. A new civilian is a one-line change to this file.
+# The git post-commit hook records a turn only when the commit author matches a name here.
+# The names come from the family roster copy at study/fpv/roster-draft.json.
+Verity
+Tamsin
+Quill
+Juniper
+Ruan
+Ember
+Mira
+Alden
+Maren
+Clover
+Juno
+Perrin
+Sable
+Marlowe
+Oriel
+Hesper
+Nell
+Buffy
+Lark

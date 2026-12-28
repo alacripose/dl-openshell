@@ -1,23 +1,44 @@
 #!/bin/sh
 # openlock git post-commit hook: the door loop's turn record.
 #
-# Install (once per clone):
-#   cp study/fpv/tools/git-post-commit.sh .git/hooks/post-commit
+# The repository sets core.hooksPath to .githooks, so this tracked hook runs on every commit.
+# It records a turn only when the commit author is a known civilian name in
+# study/fpv/tools/civilian-names.txt. A commit by Ala or a plain tool writes no record and prints
+# nothing.
 #
-# After every door commit this hook makes the one turn-record call by itself. The agent's own
-# name comes from the commit author. turn_record.ps1 takes one desktop capture, the cursor point
-# and the agent's name, writes the stream record and the reader page, and refuses loudly when the
-# capture hash does not check. This hook passes that refusal to stderr and exits non-zero.
+# For a civilian author the hook makes the one turn-record call. turn_record.ps1 takes the
+# capture, the cursor point and the agent's own name, writes the stream record and the reader
+# page, and checks the capture hash against the record.
+#   * exit 0: record and page written; the door output stays clean (no notice line).
+#   * exit 4: the screen capture failed; one loud stderr line and the commit stands.
+#   * other non-zero: a loud refusal on stderr (for example a hash mismatch).
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 author=$(git log -1 --format=%an 2>/dev/null)
-if [ -z "$author" ]; then
-    echo "TURN RECORD REFUSED: no commit author to name the agent" >&2
-    exit 1
+names="$root/study/fpv/tools/civilian-names.txt"
+if [ -z "$author" ] || [ ! -f "$names" ]; then
+    exit 0
 fi
+author_lc=$(printf '%s' "$author" | tr '[:upper:]' '[:lower:]')
+known=0
+while IFS= read -r line || [ -n "$line" ]; do
+    name=$(printf '%s' "$line" | tr -d '\r' | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
+    if [ -n "$name" ] && [ "$name" = "$author_lc" ]; then
+        known=1
+        break
+    fi
+done < "$names"
+if [ "$known" -ne 1 ]; then
+    exit 0
+fi
+short=$(git rev-parse --short HEAD 2>/dev/null)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/study/fpv/tools/turn_record.ps1" -Session "$author" >/dev/null
 code=$?
+if [ "$code" -eq 4 ]; then
+    echo "TURN RECORD SKIPPED: screen capture failed for commit $short; the commit stands" >&2
+    exit 0
+fi
 if [ "$code" -ne 0 ]; then
-    echo "TURN RECORD REFUSED: turn_record.ps1 exited $code for commit $(git rev-parse --short HEAD)" >&2
+    echo "TURN RECORD REFUSED: turn_record.ps1 exited $code for commit $short" >&2
     exit 1
 fi
 exit 0

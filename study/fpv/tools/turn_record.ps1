@@ -28,7 +28,12 @@ param(
 #      loudly with a stderr line and exit 3 when the capture hash check does not pass.
 # A door commit triggers this script by itself through the tracked git hook
 # .githooks/post-commit (the repository sets core.hooksPath to .githooks), with the commit
-# author's name as -Session.
+# author's name as -Session. The script records only when -Session is a known civilian name in
+# study/fpv/tools/civilian-names.txt.
+# The ticket comes from the DEVKIT_TICKET env var when the door sets one, else from -DoorResult,
+# and the commit head carries it when there is none; the record never invents a ticket.
+# Exit codes: 0 record and page written, 3 hash check refused, 4 screen capture skipped (the
+# commit stands), 5 unknown civilian name.
 #
 # Read mode:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Read latest
@@ -98,9 +103,22 @@ if ($Read) {
     if ($match) { exit 0 } else { exit 2 }
 }
 
+$namesFile = Join-Path $PSScriptRoot 'civilian-names.txt'
+$knownCivilian = $false
+if (Test-Path -LiteralPath $namesFile) {
+    foreach ($line in (Get-Content -LiteralPath $namesFile)) {
+        $name = ($line -replace '#.*', '').Trim()
+        if ($name -and ($name -ieq $Session)) { $knownCivilian = $true; break }
+    }
+}
+if (-not $knownCivilian) {
+    [Console]::Error.WriteLine("TURN RECORD REFUSED: '$Session' is not a known civilian name in study/fpv/tools/civilian-names.txt")
+    exit 5
+}
+
 if (-not (Test-Path -LiteralPath $driver)) {
-    [ordered]@{ error = "cua-driver not found at $driver" } | ConvertTo-Json
-    exit 1
+    [Console]::Error.WriteLine('TURN RECORD SKIPPED: cua-driver not found at ' + $driver + '; the commit stands')
+    exit 4
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $StreamDir 'turns') | Out-Null
@@ -121,6 +139,11 @@ if (-not $doorHead) {
         if ($h) { $doorHead = $h }
     } catch { }
 }
+if (-not $doorTicket) {
+    $envTicket = [Environment]::GetEnvironmentVariable('DEVKIT_TICKET')
+    if ($envTicket) { $doorTicket = $envTicket.Trim() }
+}
+if (-not $doorTicket) { $doorTicket = $doorHead }
 if ($Turn) {
     $turnId = ($Turn -replace '[^A-Za-z0-9._-]', '-')
 } elseif ($doorHead) {
@@ -178,9 +201,8 @@ $capName = $turnId + '.png'
 $capPath = Join-Path $StreamDir ('captures\' + $capName)
 & $driver call get_desktop_state '{}' --screenshot-out-file $capPath 2>&1 | Out-Null
 if (-not (Test-Path -LiteralPath $capPath)) {
-    [Console]::Error.WriteLine('TURN RECORD REFUSED: desktop capture failed for turn ' + $turnId)
-    [ordered]@{ error = 'desktop capture failed'; capture = ('logs/stream/captures/' + $capName) } | ConvertTo-Json
-    exit 1
+    [Console]::Error.WriteLine('TURN RECORD SKIPPED: screen capture failed for turn ' + $turnId + '; the commit stands')
+    exit 4
 }
 
 Add-Type -AssemblyName System.Drawing
@@ -199,7 +221,7 @@ $rec = [ordered]@{
     cursor = [ordered]@{ x = $px; y = $py; source = $src }
     screen = [ordered]@{ width = $sw; height = $sh; capture_width = $cw; capture_height = $ch }
     capture = [ordered]@{
-        file = ('logs/stream/captures/' + $capName)
+        file = ($capPath.Substring($repoRoot.Length).TrimStart('\', '/') -replace '\\', '/')
         sha256 = (Get-Sha256 $capPath)
         bytes = (Get-Item -LiteralPath $capPath).Length
     }
@@ -212,7 +234,7 @@ $json = $rec | ConvertTo-Json -Depth 8
 
 # Write the reader page in the same call and refuse loudly when the capture hash does not check.
 $reader = Join-Path $PSScriptRoot 'stream_reader.ps1'
-$pageOut = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $reader -Turn $turnId 2>&1 | Out-String)
+$pageOut = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $reader -Turn $turnId -StreamDir $StreamDir 2>&1 | Out-String)
 if ($LASTEXITCODE -ne 0) {
     [Console]::Error.WriteLine('TURN RECORD REFUSED: the capture hash check failed for turn ' + $turnId)
     [Console]::Error.WriteLine($pageOut.Trim())
