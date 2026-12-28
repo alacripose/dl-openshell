@@ -172,7 +172,7 @@ A door turn writes the record by itself. After every commit, the git post-commit
 
 The hook records only when the commit author is a known civilian name. The names come from the family roster file at `F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json`. Set `OPENLOCK_FAMILY_ROSTER` to read another copy.
 
-When the roster fails to load, the hook falls back to `study/fpv/tools/civilian-names.txt`. The roster wins when both exist, so a new civilian flows in without editing the list.
+When the roster fails to load, the hook falls back to `study/fpv/tools/civilian-names.txt`. The roster wins when both exist, so a new civilian flows in without editing the list. The hook passes the author to `-CheckName` first, so a skip never opens the driver.
 
 A commit by Ala or a plain tool writes no record and prints nothing.
 

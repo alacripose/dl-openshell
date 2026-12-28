@@ -5,7 +5,8 @@ param(
     [Nullable[int]]$X = $null,
     [Nullable[int]]$Y = $null,
     [string]$StreamDir = '',
-    [string]$Read = ''
+    [string]$Read = '',
+    [string]$CheckName = ''
 )
 
 # Turn record: one desktop capture plus the agent's cursor point and name, as one record on the
@@ -37,6 +38,12 @@ param(
 # Exit codes: 0 record and page written, 3 hash check refused, 4 screen capture skipped (the
 # commit stands), 5 unknown civilian name.
 #
+# Check mode:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -CheckName Lark
+#   answers whether the name is a known civilian without opening the driver or touching the
+#   stream. It prints civilian=true and exits 0 on a match; it prints civilian=false and exits 1
+#   otherwise. The post-commit hook calls this first, so a skip never opens the driver.
+#
 # Read mode:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Read latest
 #   reads the last record back from the stream, checks the capture file and its SHA-256 hash, and
@@ -65,6 +72,44 @@ function Get-DriverJson {
 function Get-TurnRecordPath {
     param([string]$TurnId)
     return (Join-Path $StreamDir ('turns\' + ($TurnId -replace '[^A-Za-z0-9._-]', '-') + '.json'))
+}
+
+function Get-CivilianNameInfo {
+    $rosterFile = $env:OPENLOCK_FAMILY_ROSTER
+    if (-not $rosterFile) { $rosterFile = 'F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json' }
+    $names = @()
+    if (Test-Path -LiteralPath $rosterFile) {
+        try {
+            $rj = Get-Content -LiteralPath $rosterFile -Raw -ErrorAction Stop | ConvertFrom-Json
+            if ($rj -and $rj.members) {
+                foreach ($m in $rj.members) {
+                    $n = ([string]$m.name).Trim()
+                    if ($n) { $names += $n }
+                }
+            }
+        } catch { $names = @() }
+    }
+    if ($names.Count -gt 0) {
+        return @{ Names = $names; Source = ('the family roster at ' + $rosterFile) }
+    }
+    $namesFile = Join-Path $PSScriptRoot 'civilian-names.txt'
+    $fallback = @()
+    if (Test-Path -LiteralPath $namesFile) {
+        foreach ($line in (Get-Content -LiteralPath $namesFile)) {
+            $name = ($line -replace '#.*', '').Trim()
+            if ($name) { $fallback += $name }
+        }
+    }
+    return @{ Names = $fallback; Source = 'study/fpv/tools/civilian-names.txt' }
+}
+
+if ($CheckName) {
+    $info = Get-CivilianNameInfo
+    $found = $false
+    foreach ($n in $info.Names) {
+        if ($n -ieq $CheckName.Trim()) { $found = $true; break }
+    }
+    if ($found) { 'civilian=true'; exit 0 } else { 'civilian=false'; exit 1 }
 }
 
 if ($Read) {
@@ -105,37 +150,13 @@ if ($Read) {
     if ($match) { exit 0 } else { exit 2 }
 }
 
-$rosterFile = $env:OPENLOCK_FAMILY_ROSTER
-if (-not $rosterFile) { $rosterFile = 'F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json' }
-$rosterNames = @()
-if (Test-Path -LiteralPath $rosterFile) {
-    try {
-        $rj = Get-Content -LiteralPath $rosterFile -Raw -ErrorAction Stop | ConvertFrom-Json
-        if ($rj -and $rj.members) {
-            foreach ($m in $rj.members) {
-                $n = ([string]$m.name).Trim()
-                if ($n) { $rosterNames += $n }
-            }
-        }
-    } catch { $rosterNames = @() }
-}
-$nameSource = 'the family roster at ' + $rosterFile
-if ($rosterNames.Count -eq 0) {
-    $namesFile = Join-Path $PSScriptRoot 'civilian-names.txt'
-    $nameSource = 'study/fpv/tools/civilian-names.txt'
-    if (Test-Path -LiteralPath $namesFile) {
-        foreach ($line in (Get-Content -LiteralPath $namesFile)) {
-            $name = ($line -replace '#.*', '').Trim()
-            if ($name) { $rosterNames += $name }
-        }
-    }
-}
+$info = Get-CivilianNameInfo
 $knownCivilian = $false
-foreach ($name in $rosterNames) {
+foreach ($name in $info.Names) {
     if ($name -ieq $Session) { $knownCivilian = $true; break }
 }
 if (-not $knownCivilian) {
-    [Console]::Error.WriteLine("TURN RECORD REFUSED: '$Session' is not a known civilian name in $nameSource")
+    [Console]::Error.WriteLine("TURN RECORD REFUSED: '$Session' is not a known civilian name in " + $info.Source)
     exit 5
 }
 

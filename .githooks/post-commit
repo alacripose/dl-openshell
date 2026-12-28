@@ -2,11 +2,11 @@
 # openlock git post-commit hook: the door loop's turn record.
 #
 # The repository sets core.hooksPath to .githooks, so this tracked hook runs on every commit.
-# It records a turn only when the commit author is a known civilian name. The names come from the
-# family roster file (OPENLOCK_FAMILY_ROSTER overrides the default office roster). When that roster
-# fails to load, the hook falls back to study/fpv/tools/civilian-names.txt. The roster wins when
-# both exist, so a new civilian flows in without editing the list. A commit by Ala or a plain tool
-# writes no record and prints nothing.
+# The hook first asks turn_record.ps1 -CheckName <author> whether the commit author is a known
+# civilian name. That check reads the family roster (OPENLOCK_FAMILY_ROSTER overrides the default
+# office roster) and falls back to study/fpv/tools/civilian-names.txt when the roster fails to
+# load; the roster wins when both exist. The check never opens the driver. A non-civilian author
+# (Ala, a plain tool) exits here with no record and no output.
 #
 # For a civilian author the hook makes the one turn-record call. turn_record.ps1 takes the
 # capture, the cursor point and the agent's own name, writes the stream record and the reader
@@ -19,31 +19,7 @@ author=$(git log -1 --format=%an 2>/dev/null)
 if [ -z "$author" ]; then
     exit 0
 fi
-author_lc=$(printf '%s' "$author" | tr '[:upper:]' '[:lower:]')
-known=0
-roster="${OPENLOCK_FAMILY_ROSTER:-F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json}"
-roster=$(printf '%s' "$roster" | sed 's/\\/\//g')
-roster_names=""
-if [ -f "$roster" ]; then
-    roster_names=$(sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$roster" 2>/dev/null)
-fi
-if [ -n "$roster_names" ]; then
-    if printf '%s\n' "$roster_names" | tr '[:upper:]' '[:lower:]' | grep -F -x -q "$author_lc"; then
-        known=1
-    fi
-else
-    names="$root/study/fpv/tools/civilian-names.txt"
-    if [ -f "$names" ]; then
-        while IFS= read -r line || [ -n "$line" ]; do
-            name=$(printf '%s' "$line" | tr -d '\r' | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
-            if [ -n "$name" ] && [ "$name" = "$author_lc" ]; then
-                known=1
-                break
-            fi
-        done < "$names"
-    fi
-fi
-if [ "$known" -ne 1 ]; then
+if ! powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/study/fpv/tools/turn_record.ps1" -CheckName "$author" >/dev/null 2>&1; then
     exit 0
 fi
 short=$(git rev-parse --short HEAD 2>/dev/null)
