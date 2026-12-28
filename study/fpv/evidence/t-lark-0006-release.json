@@ -37,11 +37,38 @@
     "installTreeTouched": false,
     "bugFix": "BuildOnly now skips the Live mount check while a client runs and gameinfo.gi has no addon mount"
   },
+  "installerRebuild": {
+    "ticket": "T-LARK-0009",
+    "date": "2026-12-28",
+    "sourceCommit": "3c406d29e32df9a54e99d55288922197558aad47",
+    "command": "install.ps1 -DeadlockRoot <game> -SdkRoot <Reduced_CSDK_13> -Python <python> -BuildOnly -NoUi -NoRefresh -NoParity",
+    "exitCode": 0,
+    "addonCompile": "5 compiled, 0 failed, 0 skipped",
+    "shellCompile": "27 compiled, 0 failed, 0 skipped",
+    "packerOutput": "packed 6 file(s), 47538 bytes at <repo>/dist/openlock_fpv/pak01_dir.vpk",
+    "shellVpk": {
+      "path": "dist/openlock_ui/pak01_dir.vpk",
+      "bytes": 2791835,
+      "sha256": "79405dd20081d3db9008b7af80b5c87a4e70e039785d6f36576c79c64dd35f1e",
+      "previousBytes": 2791879
+    },
+    "installTreeTouched": false
+  },
   "addonVpk": {
     "path": "dist/openlock_fpv/pak01_dir.vpk",
     "bytes": 44558,
     "files": 6,
     "sha256": "092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d"
+  },
+  "addonVpkRebuild": {
+    "ticket": "T-LARK-0009",
+    "date": "2026-12-28",
+    "path": "dist/openlock_fpv/pak01_dir.vpk",
+    "bytes": 47538,
+    "files": 6,
+    "sha256": "feb92e4852de12ecb27506cc42eb7349956bed00fefa20469033f5130e498b6e",
+    "previousBytes": 44558,
+    "previousSha256": "092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d"
   },
   "files": [
     {
@@ -75,6 +102,38 @@
       "sha256": "fbff9cce6c0e243a3378914f3497a60f5eba07c3b0de4c4fa4bf5d6664302e7d"
     }
   ],
+  "filesRebuild": [
+    {
+      "path": "panorama/layout/openlock_fpv.vxml_c",
+      "bytes": 1803,
+      "sha256": "188c98a848f08c41f5e9982c3e58b84e509220ef621b834a89585c79307badca"
+    },
+    {
+      "path": "panorama/layout/openlock_fpv.xml",
+      "bytes": 974,
+      "sha256": "fab5ee495836c53e24bc03cb7422802b58e9ee1f376ad281be6469a6dd014f46"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_heights.vjs_c",
+      "bytes": 16591,
+      "sha256": "587f3cc8ea1dd69ee072b7edea1cb12d478785c34ee25738ba45062afb62b64b"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_hud.vjs_c",
+      "bytes": 4162,
+      "sha256": "3fe2490182cae75ac1b76a6e87c7c7ea225be6355568f05fab1b12b5067a85b4"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_viewmodel.vjs_c",
+      "bytes": 19215,
+      "sha256": "48bac751bcf83fb8cd1b59769d440a7094843016eae08c40a234e68c338b61f8"
+    },
+    {
+      "path": "panorama/styles/openlock_fpv.vcss_c",
+      "bytes": 4475,
+      "sha256": "fbff9cce6c0e243a3378914f3497a60f5eba07c3b0de4c4fa4bf5d6664302e7d"
+    }
+  ],
   "plugin": {
     "path": "study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll",
     "bytes": 17920,
@@ -85,6 +144,22 @@
     "warnings": 0,
     "errors": 0,
     "installed": false
+  },
+  "pluginRebuild": {
+    "ticket": "T-LARK-0009",
+    "date": "2026-12-28",
+    "path": "study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll",
+    "bytes": 17920,
+    "sha256": "7adf5b32c4791409c76e7503f184d92296247b801ae0ff28e88a5654c4ed3a36",
+    "assemblyVersion": "1.3.0.0",
+    "productVersion": "1.3.0+3c406d29e32df9a54e99d55288922197558aad47",
+    "projectVersion": "1.3.0",
+    "buildCommand": "dotnet build --no-restore -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/game/bin/win64 --nologo -v minimal",
+    "warnings": 0,
+    "errors": 0,
+    "installed": false,
+    "previousBytes": 17920,
+    "previousSha256": "86cea0d8ae56ed88494943c1e3b7927cfca6d0fa9162f10db8c6f73fd756c4be"
   },
   "releaseNote": "study/fpv/RELEASE.md",
   "rollback": "study/fpv/RELEASE.md#rollback-line",

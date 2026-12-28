@@ -6,6 +6,7 @@
 | Reference mod | GameBanana 762993, CC BY-NC-ND 4.0, study only |
 | Our files | original, no copied asset, code or file |
 | Module version | 1.3.0 |
+| Start here page | `study/fpv/FOR-ALA.md` |
 | Release note | `study/fpv/RELEASE.md` |
 
 ## What it does
