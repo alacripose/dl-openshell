@@ -1,0 +1,20 @@
+{
+  "held": true,
+  "tool": "cursor_move",
+  "agent": "Perrin",
+  "host": "windows",
+  "cursor": {
+    "x": 700,
+    "y": 650
+  },
+  "smoothed": {
+    "x": 625,
+    "y": 631.25
+  },
+  "smoothing": {
+    "method": "sample-weighted-average-with-decay",
+    "decay": 0.6,
+    "history_stored": false
+  },
+  "at": "2026-12-28T09:07:55.749Z"
+}

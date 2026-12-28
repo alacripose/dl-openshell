@@ -1,0 +1,30 @@
+{
+  "held": true,
+  "tool": "stream_read",
+  "streams": [
+    {
+      "agent": "Sable",
+      "host": "windows",
+      "cursor": {
+        "x": 1700,
+        "y": 260
+      },
+      "connected": true,
+      "stream": "logs/stream/agents/Sable.jsonl",
+      "events": 16
+    },
+    {
+      "agent": "Perrin",
+      "host": "windows",
+      "cursor": {
+        "x": 500,
+        "y": 600
+      },
+      "connected": true,
+      "stream": "logs/stream/agents/Perrin.jsonl",
+      "events": 4
+    }
+  ],
+  "count": 2,
+  "detail": "one stream per connected agent; pass agent to read its events"
+}

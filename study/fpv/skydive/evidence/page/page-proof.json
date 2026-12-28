@@ -1,0 +1,52 @@
+{
+  "producer": "Sable <sable@family>, skydive shared page and cursor smoothing for openlock",
+  "ticket": "T-SABLE-0067",
+  "date": "2026-12-28",
+  "page_url": "https://127.0.0.1:8943/",
+  "smoothing": {
+    "method": "sample-weighted-average-with-decay",
+    "decay": 0.6,
+    "history_stored": false,
+    "formula": "sum = sum * decay + sample; weight = weight * decay + 1; smoothed = sum / weight",
+    "sample_calculation": {
+      "Sable": [
+        { "raw": [1700, 260], "smoothed": [1700, 260] },
+        { "raw": [1500, 400], "smoothed": [1575, 347.5] },
+        { "raw": [1600, 450], "smoothed": [1587.76, 399.8] },
+        { "raw": [1000, 200], "smoothed": [1317.65, 307.98] }
+      ],
+      "Perrin": [
+        { "raw": [500, 600], "smoothed": [500, 600] },
+        { "raw": [700, 650], "smoothed": [625, 631.25] }
+      ]
+    }
+  },
+  "calls": [
+    { "file": "01-start-sable.err", "tool": "cursor_start", "agent": "Sable", "result": "frame verified; session started" },
+    { "file": "02-start-perrin.err", "tool": "cursor_start", "agent": "Perrin", "result": "frame verified; session started" },
+    { "file": "03-connected-streams.json", "tool": "stream_read", "result": "count 2, Sable and Perrin both connected true" },
+    { "file": "04-sable-move1.json", "tool": "cursor_move", "agent": "Sable", "result": "raw 1500,400; smoothed 1575,347.5" },
+    { "file": "05-sable-move2.json", "tool": "cursor_move", "agent": "Sable", "result": "raw 1600,450; smoothed 1587.76,399.8" },
+    { "file": "06-perrin-move1.json", "tool": "cursor_move", "agent": "Perrin", "result": "raw 700,650; smoothed 625,631.25" },
+    { "file": "07-bubble-show.json", "tool": "bubble_show", "agent": "Sable", "result": "bubble Sable to Perrin: the shared page is live.; ttl 300 s" },
+    { "file": "08-perrin-bubble-read.json", "tool": "bubble_read", "result": "Perrin read the Sable bubble text; count 2 because an earlier attempt at 09:06:50Z left the same message active with a restored copy" },
+    { "file": "09-page-state.json", "tool": "GET /state over TLS", "result": "openlock.skydive-page/1, at 09:07:56.379Z, connected_count 2; Sable raw 1600,450 smoothed 1587.76,399.8 at 82.696%,37.018% with bubble; Perrin raw 700,650 smoothed 625,631.25 at 32.552%,58.449%" },
+    { "file": "10-page.html", "tool": "GET / over TLS", "result": "HTML holds data-agent Sable, data-agent Perrin, the bubble text, latest-capture, /state polling, connected-count and stage" },
+    { "file": "12-sable-move3.json", "tool": "cursor_move", "agent": "Sable", "result": "raw 1000,200; smoothed 1317.65,307.98" },
+    { "file": "13-state-after-move.json", "tool": "GET /state over TLS", "result": "live update without restart: Sable smoothed 1587.76,399.8 to 1317.65,307.98, connected_count still 2" }
+  ],
+  "latest_capture_readback": {
+    "turn": "door-9410bf497707",
+    "url": "/capture/latest?turn=door-9410bf497707",
+    "http": 200,
+    "bytes": 1588143,
+    "sha256_matches_record": true,
+    "sha256": "2466679170ed77c8623dee56460f3ec6e3ff6564f154489f4de9cbda30e6080f"
+  },
+  "sigterm": {
+    "probe_file": "14-sigterm-probe.txt",
+    "handler": "process.on('SIGTERM', () => shutdown('signal-sigterm')) is in surface.mjs",
+    "observed_on_windows": "process.kill(4820, 'SIGTERM') stopped the surface (probe exit 6 ECONNREFUSED); the handler did not run and no shutdown row was written; surface-life-excerpt.jsonl shows the start row only",
+    "reason": "Windows has no POSIX SIGTERM delivery; Node terminates the target process directly. The SIGTERM row can only be proven on a host that delivers the signal."
+  }
+}

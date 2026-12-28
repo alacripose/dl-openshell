@@ -35,6 +35,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import tls from 'node:tls';
+import https from 'node:https';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -61,7 +62,13 @@ const KEY_A = process.env.SKYDIVE_KEY_A || 'F:/Documents/civilians/keys/release-
 const KEY_B = process.env.SKYDIVE_KEY_B || 'F:/Documents/civilians/keys/release-b.key';
 const HOST = process.env.SKYDIVE_HOST || '127.0.0.1';
 const PORT = Number(process.env.SKYDIVE_PORT || 8942);
+const PAGE_PORT = Number(process.env.SKYDIVE_PAGE_PORT || 8943);
 const SURFACE_HOST = 'windows';
+const SMOOTH_DECAY = (() => {
+    const d = Number(process.env.SKYDIVE_SMOOTH_DECAY ?? 0.6);
+    return Number.isFinite(d) && d >= 0 && d < 1 ? d : 0.6;
+})();
+const PAGE_URL = `https://${HOST}:${PAGE_PORT}/`;
 const QUIET_STOP_SECONDS = Number(process.env.SKYDIVE_QUIET_STOP_SECONDS || 120);
 const IDLE_STOP_SECONDS = Number(process.env.SKYDIVE_IDLE_STOP_SECONDS || 30);
 const PID_FILE = path.join(STREAM_DIR, 'surface.pid');
@@ -158,8 +165,25 @@ const CIVILIAN_SET = new Set(CIVILIANS.names.map((n) => n.toLowerCase()));
 
 const connected = new Map();
 let bubbles = [];
+let latestCapture = null;
 let lastActivity = Date.now();
 let shuttingDown = false;
+
+// Cursor smoothing: a sample-weighted average with a decay factor and no stored history.
+// Per agent we keep only the decayed weighted sums and total weight:
+//   sum_new = sum_old * decay + sample,  weight_new = weight_old * decay + 1
+//   smoothed = sum_new / weight_new
+// Older samples fall away by decay per new sample; no point array is kept.
+function addSmoothSample(sm, x, y) {
+    sm.sumX = sm.sumX * SMOOTH_DECAY + x;
+    sm.sumY = sm.sumY * SMOOTH_DECAY + y;
+    sm.weight = sm.weight * SMOOTH_DECAY + 1;
+    return { x: sm.sumX / sm.weight, y: sm.sumY / sm.weight };
+}
+function smoothingInfo() {
+    return { method: 'sample-weighted-average-with-decay', decay: SMOOTH_DECAY, history_stored: false };
+}
+function round2(n) { return Math.round(n * 100) / 100; }
 
 function driverCall(tool, arg, opts = {}) {
     if (!fs.existsSync(DRIVER)) {
@@ -289,76 +313,200 @@ function escapeHtml(s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// The surface page carries what the driver cannot draw: each connected agent's cursor point,
-// the agent's name below it, and the active bubble above it.
-function renderSurfacePage() {
+// The shared page state: what every reader sees, on this host or another.
+function buildPageState() {
     const now = Date.now();
     const activeBubbles = bubbles.filter((b) => Date.parse(b.expires_at) > now);
-    const maxBubble = new Map();
+    const latestFor = new Map();
     for (const b of activeBubbles) {
-        const prev = maxBubble.get(b.agent);
-        if (!prev || Date.parse(b.at) >= Date.parse(prev.at)) maxBubble.set(b.agent, b);
+        const prev = latestFor.get(b.agent);
+        if (!prev || Date.parse(b.at) >= Date.parse(prev.at)) latestFor.set(b.agent, b);
     }
-    const cursors = [];
-    for (const c of connected.values()) {
-        const left = ((c.x / SCREEN.width) * 100).toFixed(2);
-        const top = ((c.y / SCREEN.height) * 100).toFixed(2);
-        const bubble = maxBubble.get(c.agent);
-        const bubbleHtml = bubble
-            ? `<div class="bubble" style="left:${left}%;top:${top}%">${escapeHtml(bubble.text)}</div>`
+    const cursors = [...connected.values()].map((c) => {
+        const bubble = latestFor.get(c.agent) || null;
+        const sx = c.smoothed ? c.smoothed.x : c.x;
+        const sy = c.smoothed ? c.smoothed.y : c.y;
+        return {
+            agent: c.agent,
+            host: c.host,
+            raw: { x: c.x, y: c.y },
+            smoothed: { x: round2(sx), y: round2(sy) },
+            left_pct: +((sx / SCREEN.width) * 100).toFixed(3),
+            top_pct: +((sy / SCREEN.height) * 100).toFixed(3),
+            connected_at: c.connected_at,
+            bubble: bubble ? { id: bubble.id, text: bubble.text, at: bubble.at, expires_at: bubble.expires_at, ttl_seconds: bubble.ttl_seconds, cursor: bubble.cursor } : null,
+        };
+    });
+    const cap = latestCapture ? {
+        turn: latestCapture.turn,
+        at: latestCapture.at,
+        agent: latestCapture.agent,
+        cursor: latestCapture.cursor,
+        file: latestCapture.capture.file,
+        sha256: latestCapture.capture.sha256,
+        bytes: latestCapture.capture.bytes,
+        url: `/capture/latest?turn=${encodeURIComponent(latestCapture.turn)}`,
+    } : null;
+    return {
+        schema: 'openlock.skydive-page/1',
+        at: isoNow(),
+        host: SURFACE_HOST,
+        screen: { width: SCREEN.width, height: SCREEN.height },
+        smoothing: smoothingInfo(),
+        page_url: PAGE_URL,
+        connected_count: cursors.length,
+        cursors,
+        bubbles: activeBubbles,
+        latest_capture: cap,
+    };
+}
+
+function cursorNodes(state) {
+    if (!state.cursors.length) return '<p class="note" style="padding:12px">No connected cursors.</p>';
+    return state.cursors.map((c) => {
+        const bubble = c.bubble
+            ? `<div class="bubble" data-agent="${escapeHtml(c.agent)}">${escapeHtml(c.bubble.text)}</div>`
             : '';
-        cursors.push(`<div class="cursor" style="left:${left}%;top:${top}%">
+        return `<div class="cursor" data-agent="${escapeHtml(c.agent)}" style="left:${c.left_pct}%;top:${c.top_pct}%">
   <div class="dot"></div>
   <div class="arrow"></div>
   <div class="label">${escapeHtml(c.agent)}</div>
-</div>${bubbleHtml}`);
-    }
-    const streams = CIVILIANS.names.length ? connected.size : 0;
-    const page = `<!doctype html>
+  ${bubble}
+</div>`;
+    }).join('\n');
+}
+
+function buildSurfaceHtml(state) {
+    const initial = JSON.stringify(state).replace(/</g, '\\u003c');
+    const captureHtml = state.latest_capture
+        ? `<img id="latest-capture" data-turn="${escapeHtml(state.latest_capture.turn)}" src="${escapeHtml(state.latest_capture.url)}" alt="Latest desktop capture from ${escapeHtml(state.latest_capture.agent)}">`
+        : '<img id="latest-capture" data-turn="" alt="Latest desktop capture" style="display:none">';
+    const captureCaption = state.latest_capture
+        ? `Last capture <code>${escapeHtml(state.latest_capture.turn)}</code> by <strong>${escapeHtml(state.latest_capture.agent)}</strong> at ${escapeHtml(state.latest_capture.at)} &mdash; cursor ${escapeHtml(JSON.stringify(state.latest_capture.cursor))}`
+        : 'No turn capture published yet.';
+    const listHtml = state.cursors.length
+        ? state.cursors.map((c) => `<li><code>${escapeHtml(c.agent)}</code> raw ${c.raw.x}, ${c.raw.y}; smoothed ${c.smoothed.x}, ${c.smoothed.y} at ${c.left_pct}%, ${c.top_pct}% on ${escapeHtml(c.host)}</li>`).join('\n')
+        : '<li>none</li>';
+    const bubbleHtml = state.bubbles.length
+        ? state.bubbles.map((b) => `<li><strong>${escapeHtml(b.agent)}</strong>: ${escapeHtml(b.text)} <span class="note">(expires ${escapeHtml(b.expires_at)})</span></li>`).join('\n')
+        : '<li>none</li>';
+    return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skydive surface</title>
+<title>Skydive shared surface</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; padding: 20px; background: #12141a; color: #e6e8ee; font: 14px/1.4 system-ui, sans-serif; }
   main { max-width: 1100px; margin: 0 auto; }
-  h1 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+  h1 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
   p.note { color: #9aa3b2; margin: 0 0 12px; }
-  .stage { position: relative; width: 100%; aspect-ratio: ${SCREEN.width} / ${SCREEN.height}; background: #1a1d25; border: 1px solid #2a2f3a; border-radius: 8px; overflow: hidden; }
+  #status { color: #8fe3a8; font-weight: 600; }
+  .stage { position: relative; width: 100%; aspect-ratio: ${state.screen.width} / ${state.screen.height}; background: #1a1d25; border: 1px solid #2a2f3a; border-radius: 8px; overflow: hidden; }
   .cursor { position: absolute; width: 0; height: 0; }
   .arrow { position: absolute; left: -4px; top: -4px; width: 0; height: 0; border-left: 9px solid #ff5dc8; border-bottom: 9px solid transparent; transform: rotate(-15deg); filter: drop-shadow(0 0 2px #000); }
   .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #ff5dc8; }
   .label { position: absolute; left: 8px; top: 8px; white-space: nowrap; font-weight: 600; color: #ffd4f1; background: rgba(18,20,26,.78); padding: 1px 5px; border-radius: 4px; }
-  .bubble { position: absolute; transform: translate(-50%, calc(-100% - 14px)); max-width: 260px; padding: 5px 9px; border-radius: 10px; background: #f4f7ff; color: #12141a; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,.45); white-space: pre-wrap; }
+  .bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 14px)); max-width: 260px; padding: 5px 9px; border-radius: 10px; background: #f4f7ff; color: #12141a; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,.45); white-space: pre-wrap; }
   .bubble:after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border-width: 5px 5px 0 5px; border-style: solid; border-color: #f4f7ff transparent transparent transparent; }
   h2 { font-size: 14px; margin: 18px 0 6px; color: #9aa3b2; font-weight: 600; }
   code { color: #cfd6e4; }
   ul { margin: 0; padding-left: 18px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid #2a2f3a; border-radius: 8px; display: block; }
+  figcaption { color: #9aa3b2; margin-top: 6px; }
 </style>
 </head>
 <body>
 <main>
-<h1>Skydive surface</h1>
-<p class="note">Bubbles live on the surface because cua-driver 0.28.2 has no bubble call. A future driver call plugs in at <code>driverShowBubble</code> in <code>study/fpv/skydive/surface.mjs</code>.</p>
-<div class="stage">
-${cursors.join('\n') || '<p class="note" style="padding:12px">No connected cursors.</p>'}
+<h1>Skydive shared surface</h1>
+<p class="note">Live page for every connected agent. Cursors, names, bubbles and the latest capture update while agents work. <span id="status">connecting</span> &mdash; updated <span id="updated-at">${escapeHtml(state.at)}</span></p>
+<div id="stage" class="stage">
+${cursorNodes(state)}
 </div>
-<h2>Connected streams (${connected.size})</h2>
-<ul>
-${[...connected.values()].map((c) => `<li><code>${escapeHtml(c.agent)}</code> at ${c.x}, ${c.y} on ${escapeHtml(c.host)} &mdash; <code>logs/stream/agents/${escapeHtml(c.agent)}.jsonl</code></li>`).join('\n') || '<li>none</li>'}
+<h2>Latest capture</h2>
+<figure>
+${captureHtml}
+<figcaption id="capture-caption">${captureCaption}</figcaption>
+</figure>
+<h2>Connected cursors (<span id="connected-count">${state.connected_count}</span>)</h2>
+<ul id="cursor-list">
+${listHtml}
 </ul>
-<h2>Active bubbles (${activeBubbles.length})</h2>
-<ul>
-${activeBubbles.map((b) => `<li><strong>${escapeHtml(b.agent)}</strong>: ${escapeHtml(b.text)} <span class="note">(expires ${escapeHtml(b.expires_at)})</span></li>`).join('\n') || '<li>none</li>'}
+<p class="note">Smoothing: <code>${escapeHtml(state.smoothing.method)}</code>, decay <code>${state.smoothing.decay}</code>, no stored history. Bubbles live on the surface because cua-driver 0.28.2 has no bubble call; the seam is <code>driverShowBubble</code> in <code>study/fpv/skydive/surface.mjs</code>.</p>
+<h2>Active bubbles (<span id="bubble-count">${state.bubbles.length}</span>)</h2>
+<ul id="bubble-list">
+${bubbleHtml}
 </ul>
 </main>
+<script>
+window.__SKYDIVE_INITIAL__ = ${initial};
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function render(state) {
+    var stage = document.getElementById('stage');
+    if (!state.cursors.length) {
+      stage.innerHTML = '<p class="note" style="padding:12px">No connected cursors.</p>';
+    } else {
+      stage.innerHTML = state.cursors.map(function (c) {
+        var bubble = c.bubble ? '<div class="bubble" data-agent="' + esc(c.agent) + '">' + esc(c.bubble.text) + '</div>' : '';
+        return '<div class="cursor" data-agent="' + esc(c.agent) + '" style="left:' + c.left_pct + '%;top:' + c.top_pct + '%">' +
+          '<div class="dot"></div><div class="arrow"></div><div class="label">' + esc(c.agent) + '</div>' + bubble + '</div>';
+      }).join('');
+    }
+    document.getElementById('connected-count').textContent = state.connected_count;
+    document.getElementById('bubble-count').textContent = state.bubbles.length;
+    document.getElementById('cursor-list').innerHTML = state.cursors.length ? state.cursors.map(function (c) {
+      return '<li><code>' + esc(c.agent) + '</code> raw ' + c.raw.x + ', ' + c.raw.y + '; smoothed ' + c.smoothed.x + ', ' + c.smoothed.y + ' at ' + c.left_pct + '%, ' + c.top_pct + '% on ' + esc(c.host) + '</li>';
+    }).join('') : '<li>none</li>';
+    document.getElementById('bubble-list').innerHTML = state.bubbles.length ? state.bubbles.map(function (b) {
+      return '<li><strong>' + esc(b.agent) + '</strong>: ' + esc(b.text) + ' <span class="note">(expires ' + esc(b.expires_at) + ')</span></li>';
+    }).join('') : '<li>none</li>';
+    var img = document.getElementById('latest-capture');
+    var cap = state.latest_capture;
+    if (cap) {
+      if (img.dataset.turn !== cap.turn) { img.src = cap.url; img.dataset.turn = cap.turn; }
+      img.style.display = 'block';
+      document.getElementById('capture-caption').innerHTML = 'Last capture <code>' + esc(cap.turn) + '</code> by <strong>' + esc(cap.agent) + '</strong> at ' + esc(cap.at) + ' &mdash; cursor ' + esc(JSON.stringify(cap.cursor));
+    } else {
+      img.style.display = 'none';
+      document.getElementById('capture-caption').textContent = 'No turn capture published yet.';
+    }
+    document.getElementById('updated-at').textContent = state.at;
+    document.getElementById('status').textContent = 'live';
+  }
+  render(window.__SKYDIVE_INITIAL__);
+  setInterval(function () {
+    fetch('/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('state'); return r.json(); }).then(render).catch(function () {
+      document.getElementById('status').textContent = 'reconnecting';
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>
 `;
+}
+
+function renderSurfacePage() {
+    const state = buildPageState();
+    const page = buildSurfaceHtml(state);
     writeAtomic(PAGE_FILE, page);
     return page;
+}
+
+function loadLatestCapture() {
+    try {
+        if (!fs.existsSync(STREAM_FILE)) return null;
+        const lines = fs.readFileSync(STREAM_FILE, 'utf8').split('\n').filter((l) => l.trim());
+        if (!lines.length) return null;
+        const rec = JSON.parse(lines[lines.length - 1]);
+        if (!rec.capture || !rec.capture.file) return null;
+        const file = path.join(REPO, String(rec.capture.file).replace(/\//g, path.sep));
+        if (!fs.existsSync(file)) return null;
+        return { turn: rec.turn, at: rec.at, agent: rec.agent, cursor: rec.cursor, capture: rec.capture, file };
+    } catch { return null; }
 }
 
 // The single seam for a driver bubble call. cua-driver 0.28.2 list-tools has no call that
@@ -415,7 +563,16 @@ function toolCursorStart(a) {
         const r = driverCall(tool, arg);
         if (!r.ok) return refuse('driver-call-failed', `${tool}: ${(r.err || r.text || 'driver refused').slice(0, 240)}`);
     }
-    connected.set(agent, { agent, host: SURFACE_HOST, x, y, connected_at: isoNow(), last_move_at: Date.now() });
+    connected.set(agent, {
+        agent,
+        host: SURFACE_HOST,
+        x,
+        y,
+        smoothed: { x, y },
+        smooth: { sumX: x, sumY: y, weight: 1 },
+        connected_at: isoNow(),
+        last_move_at: Date.now(),
+    });
     appendCursorPoint(agent, x, y, 'surface-resting');
     appendEvent(agent, 'connected', { cursor: { x, y }, source: 'surface-resting' });
     renderSurfacePage();
@@ -426,6 +583,9 @@ function toolCursorStart(a) {
         host: SURFACE_HOST,
         session: agent,
         cursor: { x, y },
+        smoothed: { x, y },
+        smoothing: smoothingInfo(),
+        page_url: PAGE_URL,
         stream: `logs/stream/agents/${agent}.jsonl`,
         life: { quiet_release_seconds: QUIET_STOP_SECONDS, idle_stop_seconds: IDLE_STOP_SECONDS, stops_when_no_agent_connected: true },
         driver: {
@@ -452,10 +612,20 @@ function toolCursorMove(a) {
     const r = driverCall('move_cursor', { session: agent, x, y });
     if (!r.ok) return refuse('driver-call-failed', `move_cursor: ${(r.err || r.text || 'driver refused').slice(0, 240)}`);
     c.x = x; c.y = y; c.last_move_at = Date.now();
+    c.smoothed = addSmoothSample(c.smooth, x, y);
     appendCursorPoint(agent, x, y, 'surface');
     appendEvent(agent, 'cursor', { cursor: { x, y }, source: 'surface' });
     renderSurfacePage();
-    return { held: true, tool: 'cursor_move', agent, host: c.host, cursor: { x, y }, at: isoNow() };
+    return {
+        held: true,
+        tool: 'cursor_move',
+        agent,
+        host: c.host,
+        cursor: { x, y },
+        smoothed: { x: round2(c.smoothed.x), y: round2(c.smoothed.y) },
+        smoothing: smoothingInfo(),
+        at: isoNow(),
+    };
 }
 
 function toolBubbleShow(a) {
@@ -497,6 +667,7 @@ function toolBubbleShow(a) {
             stored: true,
             rendered: true,
             page: 'logs/stream/skydive.html',
+            page_url: PAGE_URL,
             read_by: 'bubble_read',
             seam: 'driverShowBubble',
         },
@@ -628,6 +799,7 @@ function toolTurnPublish(a) {
     if (rr.status !== 0) {
         return refuse('capture-hash-check-failed', `stream_reader.ps1 exited ${rr.status}: ${((rr.stderr || rr.stdout) || '').trim().slice(0, 300)}`);
     }
+    latestCapture = { turn, at: rec.at, agent, cursor: rec.cursor, capture: rec.capture, file: capPath };
     appendEvent(agent, 'turn', {
         turn,
         record_file: `logs/stream/turns/${turn}.json`,
@@ -842,6 +1014,7 @@ fs.mkdirSync(AGENTS_DIR, { recursive: true });
 fs.mkdirSync(TURNS_DIR, { recursive: true });
 fs.mkdirSync(CAPTURES_DIR, { recursive: true });
 bubbles = loadBubblesFromStream();
+latestCapture = loadLatestCapture();
 refreshScreen();
 renderSurfacePage();
 
@@ -899,6 +1072,64 @@ const server = tls.createServer({
 server.on('tlsClientError', (err) => log(`refused family-key-absent: ${err.code || err.message}`));
 server.on('error', (err) => { log(`server error ${err.code || err.message}`); process.exit(1); });
 
+// Shared live page over TLS on its own port with the same family server certificate. It is
+// read by any civilian on another host or phone that trusts the family CA; the MCP client
+// certificate gate stays on the MCP port above. Page requests do not count as agent work.
+const pageSockets = new Set();
+const pageServer = https.createServer({
+    key: fs.readFileSync(KEY),
+    cert: fs.readFileSync(CERT),
+    minVersion: 'TLSv1.2',
+}, (req, res) => {
+    try {
+        const url = new URL(req.url || '/', `https://${req.headers.host || `${HOST}:${PAGE_PORT}`}`);
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+            res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('method-not-allowed\n');
+            return;
+        }
+        if (url.pathname === '/' || url.pathname === '/skydive.html') {
+            const html = renderSurfacePage();
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(req.method === 'HEAD' ? undefined : html);
+            return;
+        }
+        if (url.pathname === '/state') {
+            const body = JSON.stringify(buildPageState());
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(req.method === 'HEAD' ? undefined : body);
+            return;
+        }
+        if (url.pathname === '/capture/latest') {
+            let stat = null;
+            if (latestCapture && latestCapture.file && fs.existsSync(latestCapture.file)) {
+                try { stat = fs.statSync(latestCapture.file); } catch { stat = null; }
+            }
+            if (!stat) {
+                res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+                res.end('capture-absent\n');
+                return;
+            }
+            res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': stat.size, 'Cache-Control': 'no-store, max-age=0' });
+            if (req.method === 'HEAD') res.end();
+            else fs.createReadStream(latestCapture.file).pipe(res);
+            return;
+        }
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('not-found\n');
+    } catch (e) {
+        log(`page request failed: ${e.message}`);
+        try { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('page-error\n'); } catch {}
+    }
+});
+pageServer.on('secureConnection', (socket) => {
+    pageSockets.add(socket);
+    socket.on('close', () => pageSockets.delete(socket));
+});
+pageServer.on('tlsClientError', (err) => log(`page tls refused: ${err.code || err.message}`));
+pageServer.on('error', (err) => { log(`page server error ${err.code || err.message}`); process.exit(1); });
+pageServer.listen(PAGE_PORT, HOST, () => log(`shared page on https://${HOST}:${PAGE_PORT}/ (tls; family CA; live state at /state; latest capture at /capture/latest)`));
+
 // Clean shutdown: release any remaining cursor sessions, destroy open sockets, remove the
 // pid file and record one shutdown row. The stream files stay untouched on disk.
 function shutdown(reason) {
@@ -925,7 +1156,9 @@ function shutdown(reason) {
         quiet_stop_seconds: QUIET_STOP_SECONDS,
     });
     for (const s of sockets) { try { s.destroy(); } catch {} }
-    server.close(() => process.exit(0));
+    for (const s of pageSockets) { try { s.destroy(); } catch {} }
+    server.close();
+    pageServer.close();
     // Do not hang on a lingering handle after the close request.
     setTimeout(() => process.exit(0), 1500).unref();
 }
@@ -935,12 +1168,15 @@ server.listen(PORT, HOST, () => {
     lifeRow('start', {
         host: HOST,
         port: PORT,
+        page_port: PAGE_PORT,
         surface_host: SURFACE_HOST,
         restored_bubbles: bubbles.length,
+        restored_capture: latestCapture ? latestCapture.turn : null,
+        smooth_decay: SMOOTH_DECAY,
         quiet_stop_seconds: QUIET_STOP_SECONDS,
         idle_stop_seconds: IDLE_STOP_SECONDS,
     });
-    log(`surface on ${HOST}:${PORT} (tls; family certificate required; signed frames; stream dir logs/stream; host ${SURFACE_HOST}; idle stop ${IDLE_STOP_SECONDS}s; quiet release ${QUIET_STOP_SECONDS}s; restored bubbles ${bubbles.length})`);
+    log(`surface on ${HOST}:${PORT} (tls; family certificate required; signed frames; stream dir logs/stream; host ${SURFACE_HOST}; page ${PAGE_URL}; smooth decay ${SMOOTH_DECAY}; idle stop ${IDLE_STOP_SECONDS}s; quiet release ${QUIET_STOP_SECONDS}s; restored bubbles ${bubbles.length})`);
 });
 
 const timer = setInterval(() => {

@@ -1,0 +1,20 @@
+{
+  "held": true,
+  "tool": "cursor_move",
+  "agent": "Sable",
+  "host": "windows",
+  "cursor": {
+    "x": 1500,
+    "y": 400
+  },
+  "smoothed": {
+    "x": 1575,
+    "y": 347.5
+  },
+  "smoothing": {
+    "method": "sample-weighted-average-with-decay",
+    "decay": 0.6,
+    "history_stored": false
+  },
+  "at": "2026-12-28T09:07:52.396Z"
+}

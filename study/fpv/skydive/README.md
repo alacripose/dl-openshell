@@ -19,7 +19,8 @@ request when no agent is connected. Environment overrides:
 `SKYDIVE_HOST`, `SKYDIVE_PORT`, `SKYDIVE_TLS_CERT/KEY/CA`, `SKYDIVE_KEY_A/B`,
 `SKYDIVE_DOOR`, `OPENLOCK_HALO_DRIVER`, `SKYDIVE_STREAM_DIR`, `OPENLOCK_FAMILY_ROSTER`,
 `SKYDIVE_QUIET_STOP_SECONDS`, `SKYDIVE_IDLE_STOP_SECONDS`, `SKYDIVE_GLIDE_MS`,
-`SKYDIVE_FRAME_TTL_MS`, `SKYDIVE_AUTOSTART` (`0` turns on-demand start off for a stop probe),
+`SKYDIVE_FRAME_TTL_MS`, `SKYDIVE_PAGE_PORT` (default 8943), `SKYDIVE_SMOOTH_DECAY`
+(default 0.6), `SKYDIVE_AUTOSTART` (`0` turns on-demand start off for a stop probe),
 `SKYDIVE_START_TIMEOUT_MS`.
 
 ## Life cycle
@@ -41,6 +42,11 @@ shutdown row to `logs/stream/surface-life.jsonl` (`openlock.skydive-life/1`).
 shutdown. Every start reads active bubbles back from `logs/stream/agents/*.jsonl`, so a
 restart still serves an unexpired bubble with `restored:true`. A stop probe with
 `SKYDIVE_AUTOSTART=0` gets `ECONNREFUSED` and exit code 6.
+- **Signals.** On a host that delivers POSIX signals, `SIGTERM` and `SIGINT` call the same
+clean shutdown and write a shutdown row with reason `signal-sigterm` or `signal-sigint`. On
+this Windows host `process.kill(pid, 'SIGTERM')` terminates the process immediately and the
+handler does not run, so a Windows stop is the idle window or a cursor release; a stale
+`surface.pid` is overwritten on the next start.
 
 Transport is TLS only, using the family desk certificate (`office keys/certs/desktop.pem`)
 and the family CA (`ca.pem`). The server requires an authorized family client certificate
@@ -104,6 +110,30 @@ Quiet release: the surface re-enables nothing and moves nothing by itself. After
 no `cursor_move` from an agent it disables the cursor, ends its driver session and appends a
 `released` event.
 
+## Shared live page
+
+The shared page is served over TLS on `https://127.0.0.1:8943/` by default (same family
+server certificate; `SKYDIVE_PAGE_PORT` overrides the port). Any civilian on another host or
+on the phone that trusts the family CA reads the same page. It shows every connected
+agent's cursor with the agent's name under it, the active bubble above it, and the latest
+capture from `logs/stream/stream.jsonl`; it updates live while agents work.
+
+- `GET /` returns the page. The initial state is rendered into the HTML, and the page polls
+`GET /state` every 500 ms and redraws cursors, names, bubbles and the latest capture.
+- `GET /state` returns `openlock.skydive-page/1` JSON with `screen`, `smoothing`, `cursors`
+(raw and smoothed points, percentages), `bubbles` and `latest_capture`.
+- `GET /capture/latest` returns the latest capture PNG with `Cache-Control: no-store`.
+- Page reads do not count as agent work, so a reader does not keep the surface alive.
+- `logs/stream/skydive.html` keeps a snapshot of the same page.
+
+Cursor smoothing is a sample-weighted average with a decay factor and no stored history.
+Each connected agent keeps only decayed weighted sums and a total weight:
+`sum = sum * decay + sample`, `weight = weight * decay + 1`, `smoothed = sum / weight`.
+Older samples fall away by `decay` (default 0.6, `SKYDIVE_SMOOTH_DECAY`); no point array is
+kept. `cursor_start` starts the average at the resting point and each `cursor_move` adds
+one sample; replies and the page state carry the raw point, the smoothed point and the
+smoothing shape.
+
 ## Bubbles: driver gap and seam
 
 `cua-driver` 0.28.2 `list-tools` has no call that sets bubble text above a cursor; the only
@@ -129,6 +159,16 @@ for a civilian author publishes the record over the surface with
 `client.mjs turn-publish`. When the surface is unreachable (exit 6) it falls back to the
 local `turn_record.ps1` so a commit never loses its record.
 
+## Door gate notes for openlock commits
+
+Two openlock pre-commit gates bit this work and are recorded here for the next reader:
+
+- The secrets gate runs `tools/secrets_gate.py` through `python` on PATH. If `python`
+resolves only to the WindowsApps stub, every door commit fails with
+`secrets gate: no python on PATH`. Put a working Python 3.12 on PATH for the commit.
+- The same gate refuses committed JSON with a Windows home path (`home-path-windows`), for
+example a tool path under a user profile. Redact home paths in evidence before committing.
+
 ## Proof
 
 `study/fpv/skydive/evidence/` holds the real call outputs from the first proof run
@@ -138,3 +178,9 @@ local `turn_record.ps1` so a commit never loses its record.
 cold probe, on-demand start, move, bubble, quiet release, self-stop, restart with restored
 bubble and stream readback, and second self-stop. It also holds `surface-life.jsonl`, the
 surface log excerpt and `life-proof.json`.
+
+`study/fpv/skydive/evidence/page/` holds the real call outputs from the shared-page proof:
+two connected agents, both cursors and smoothed points, a bubble read by the other agent,
+the live HTTPS state, page HTML and latest capture readback, and the `SIGTERM` attempt.
+The latest capture PNG itself stays in untracked `logs/stream/captures/`; its bytes and
+SHA-256 match are recorded in `page-proof.json`.

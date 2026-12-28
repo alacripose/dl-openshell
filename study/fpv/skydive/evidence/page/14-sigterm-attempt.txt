@@ -1,0 +1,10 @@
+SIGTERM stop attempt, 2026-12-28 on the Windows host
+
+Surface pid from logs/stream/surface.pid: 4820 (node.exe, listening on 127.0.0.1:8942 and 127.0.0.1:8943)
+surface-life rows before: 9
+Sent SIGTERM with Node: process.kill(4820, 'SIGTERM')
+Result: process exited immediately; probe with SKYDIVE_AUTOSTART=0 got ECONNREFUSED and exit 6.
+surface-life rows after: 9 (no shutdown row was written).
+logs/stream/surface.pid remained until cleaned by hand.
+
+Cause: Windows does not deliver POSIX SIGTERM to a native Node process; process.kill terminates it directly, so process.on('SIGTERM') does not run. The handler is in surface.mjs and calls shutdown('signal-sigterm') on a host that delivers POSIX signals.
