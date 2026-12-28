@@ -148,19 +148,13 @@ Any agent moves its cursor over the MCP surface to what it reads or acts on. It 
 
 The glide moves the arrow along a path from the old point to the new point. It does not jump. `glide_duration_ms` sets the glide time, and the script sets it to just under one second.
 
-When the agent is quiet, the loop moves the cursor on its own. It calls `get_session` for `idle_seconds`.
+The loop runs only while an agent works. It reads `get_session` for `idle_seconds`, which counts the time since the last cursor move. When no agent move has come for two minutes, the loop stops and releases the cursor.
 
-After 8 seconds of quiet, the loop glides the cursor on a small circuit. It centres on the agent's last point when the driver reports that point. When the driver reports none, the circuit centres on the resting spot.
+It does not start again by itself. Stop the loop with Ctrl+C in its window.
 
-That circuit is the idle flow. It keeps the cursor moving while the agent is quiet, so the cursor never looks frozen. When the agent moves again, the loop stops the idle flow and leaves the cursor to the agent.
+While the agent works quietly, the cursor stays still and keeps the theme's resting look. The loop runs no idle circuit, because a cursor move plays the theme's action animation.
 
-The idle flow smooths its points with an exponential weighted average. Each step mixes the newest point and the previous smoothed point, three tenths new to seven tenths old. The newest point stays in charge, early jitter drops out, and the loop needs no stored history.
-
-The driver hides an idle cursor after one minute, and it caps `idle_hide_ms` at one minute. The loop revives the session every 20 seconds. A session expires after a few minutes without activity.
-
-It asks the driver whether the cursor is visible. It re-places the cursor at the resting spot only when the cursor is hidden. When the cursor is visible, the keepalive leaves it alone.
-
-Stop the loop with Ctrl+C in its window.
+The driver hides an idle cursor after one minute. The loop does not wake it with a move.
 
 The next stage Ala named is a Skydive-style cursor stream over the MCP surface. That stream will carry one cursor per connected agent.
 
