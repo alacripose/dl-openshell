@@ -3,6 +3,7 @@
         <include src="file://{resources}/styles/openlock_fpv.css" />
     </styles>
     <scripts>
+        <include src="s2r://panorama/scripts/dw_addon.js" />
         <include src="file://{resources}/scripts/openlock_fpv_viewmodel.js" />
         <include src="file://{resources}/scripts/openlock_fpv_heights.js" />
         <include src="file://{resources}/scripts/openlock_fpv_hud.js" />

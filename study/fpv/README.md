@@ -98,11 +98,15 @@ The script builds the plugin DLL and ensures the FPV addon VPK. It compiles and 
 
 It copies the VPK under `game/citadel/addons/mods/openlock_fpv` and adds its SearchPaths line. This is the manual fallback until the full `install.ps1` can run.
 
+It also prepares the Deadworks client bootstrap copy and its SearchPaths lines when they are missing. The overlay cannot reach Ready without that bootstrap.
+
 The script switches the hero on the server with `openlock_fpv_hero`. The `archer` value selects `Heroes.Orion`, and `abrams` selects `Heroes.Atlas`.
 
 It mounts the overlay with `UI.Panel.LoadXml` on `openlock-fpv`. The shell owns only its own UI panels, so it has no FPV mount.
 
-The reticle convar is `dw_fpv_reticle`, and the host attribute stays `dwv_fpv_reticle`. Both a player and the server can set the convar. The script sets the convar to `centre` and then `lowered` for each hero.
+The reticle reads the host attribute `dwv_fpv_reticle`. The convar `dw_fpv_reticle` feeds that attribute through the server plugin. The script sets the convar on the server console, and Deadworks also lets a client set it.
+
+The script starts the server with `-nomaster` and records whether it sent the one `steam://connect` retry. The receipt records the native client width and height for each capture.
 
 The script refuses with exit code 3 and one line on this machine. No server or client starts while preflight fails. The capture itself waits for machine room.
 
@@ -196,3 +200,42 @@ My scratch cleanup removed `study/fpv/mod/.scratch`. That folder held the old De
 The reference archive `.reference/deadworks-v0.6.2.zip` remains. Rollback to v0.6.2 would need a fresh install.
 
 The capture script builds, but I did not run a live match. The refusal check is the only runtime check so far. Live captures need the machine room described in the Live capture section.
+
+### T-LARK-0005 preflight
+
+The preflight receipt sits in the evidence folder. It checks the facts the capture script depends on against the game files and the family sources.
+
+| Preflight item | Value |
+|---|---|
+| Preflight receipt | `evidence/t-lark-0005-preflight.json` |
+
+| Preflight fact | Source | Script verdict |
+|---|---|---|
+| Archer is `Heroes.Orion`, game hero id 17 | Game `scripts/heroes.vdata_c`, family extraction lines 31591 and 31601 | right |
+| Abrams is `Heroes.Atlas`, game hero id 6 | Game `scripts/heroes.vdata_c`, family extraction lines 10224 and 10234 | right |
+| Reticle reads `dwv_fpv_reticle` | `openlock_fpv_hud.js` line 30 | right, wording clarified |
+| Reticle convar is `dw_fpv_reticle` | `OpenlockFpvPlugin.cs` lines 32-44 | right |
+| Panel is `openlock-fpv` with `openlock_fpv.xml` | Plugin lines 13-14, shell files mount their own panels | right |
+| Ready needs `dw_addon.js` and `DWAddon.register` | Deadworks UI docs, shell `openlock_server_mount.js` | wrong, fixed |
+| Client bootstrap needs `deadworks_mods` mount | Deadworks content docs, launcher backup, game files | wrong, fixed |
+| Ready signal is `overlay addon state=Ready` | Plugin lines 114-124 | right after fix |
+| Port is `27067` | Server docs and `deadworks.jsonc` has no port key | right |
+| Server flag `-nomaster` | Deadworks content discovery docs | wrong, fixed |
+| Native client size in receipt | `OpenlockCapture.CaptureClient` | right |
+| `steam://connect` retry recorded | Script retry branch | wrong, fixed |
+
+The game had the Deadworks client bootstrap VPK only in `deadworks_mods_off`, with no SearchPaths line. The FPV overlay also lacked the runtime addon handshake, so it could not reach Ready. The script now prepares the bootstrap mount and the layout registers through `DWAddon`.
+
+The layout now includes `s2r://panorama/scripts/dw_addon.js` and the HUD script calls `DWAddon.register`. The server now launches with `-nomaster`. The receipt now records `steamRetryUsed`.
+
+| T-LARK-0005 check | Result |
+|---|---|
+| Parser | pass |
+| Node syntax | pass |
+| Refusal | exit 3, one stdout line, empty stderr |
+| Node test | 138 checks, 0 failed |
+| Addon compile | 5 resources compiled, 0 failed |
+| Addon VPK | 44,558 bytes, 6 files |
+| Live capture | not run, waiting for machine room |
+
+The live capture is still unrun. No match started. The Ready handshake and the `+connect` path stay open until Ala runs the script with room.

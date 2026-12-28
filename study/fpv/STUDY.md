@@ -344,6 +344,48 @@ The reference archive `.reference/deadworks-v0.6.2.zip` remains. Rollback to v0.
 
 The capture script builds, but I did not run a live match. The refusal check is the only runtime check so far. Live captures need the machine room in the README table.
 
+## T-LARK-0005: preflight receipt
+
+The preflight receipt sits in the evidence folder. It checks each fact the capture script depends on against the game and the family sources. No match started during this pass.
+
+| Preflight item | Value |
+|---|---|
+| Preflight receipt | `study/fpv/evidence/t-lark-0005-preflight.json` |
+
+The game hero table confirms the mapping. The archive contains `scripts/heroes.vdata_c`. The decompiled family copy at `deadlock-model-forge/artifacts/live-roster/scripts/heroes.vdata` lists `hero_orion` with id 17 and model `models/heroes_staging/archer/archer.vmdl`.
+
+It lists `hero_atlas` with id 6 and model `models/heroes_wip/abrams/abrams.vmdl`. The Deadworks enum docs give `Orion` as 17 and `Atlas` as 6. The script mapping is right.
+
+The reticle does not read the convar directly. The overlay script reads the host attribute `dwv_fpv_reticle`. The server plugin sends that attribute from `fpv_reticle`, which follows convar `dw_fpv_reticle`.
+
+The script sets the convar from the server console. Deadworks also lets a client set it because the convar is not server-only.
+
+The shell mounts only its own panels. `ShellMount` owns `openlock-shell` with `openlock_shell_server.xml`, and `AbilityHudHide` owns `openlock-hud` with `openlock_hud.xml`. The FPV plugin mounts `openlock-fpv` with `UI.Panel.LoadXml` and `file://{resources}/layout/openlock_fpv.xml`.
+
+Two blockers were wrong in the script and the overlay. First, the Deadworks client bootstrap sat unused in `game/citadel/deadworks_mods_off` and `gameinfo.gi` had no mount line. The UI needs that bootstrap before any panel can mount.
+
+Second, `openlock_fpv.xml` lacked the `dw_addon.js` include and the HUD script never called `DWAddon.register`. Without that call the addon stays Loaded and never reaches Ready.
+
+The script now copies the bootstrap VPK from `deadworks_mods_off` when the mounted copy is missing. It adds `Game citadel/deadworks_mods` and `addonroot citadel/deadworks_addons` to `gameinfo.gi` SearchPaths. The layout now includes `s2r://panorama/scripts/dw_addon.js` and the HUD script calls `DWAddon.register`.
+
+The script also launches the server with `-nomaster`. Deadworks docs say `-nomaster` keeps the server off Steam and stops content advertising. The manual addon mount does not need advertising.
+
+The receipt now records `steamRetryUsed` for the one `steam://connect` retry.
+
+| T-LARK-0005 check | Result |
+|---|---|
+| Parser | pass |
+| Node syntax | pass |
+| Refusal | exit 3, one stdout line, empty stderr |
+| Node test | 138 checks, 0 failed |
+| Addon compile | 5 resources compiled, 0 failed |
+| Addon VPK | 44,558 bytes, 6 files, sha256 `092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d` |
+| Live capture | not run, waiting for machine room |
+
+The preflight leaves these open items. The live run did not happen. The bootstrap copy comes from Deadworks launcher version 8.
+
+A launcher update may replace it. The preflight has not observed the Ready handshake or the `+connect` path in game. The script edits `gameinfo.gi` only on the live run and keeps `game/citadel/gameinfo.gi.pre-openlock-fpv` as its backup.
+
 ## Open items and limits
 
 - The local live route loaded the plugin but stopped at match spawn on an out-of-memory minidump. An in-game match needs free commit memory and a fresh local client.

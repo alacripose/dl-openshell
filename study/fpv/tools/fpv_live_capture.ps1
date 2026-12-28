@@ -6,14 +6,16 @@
 # 1. Checks free disk, free commit memory and free physical memory first. If anything is short,
 #    it prints one plain refusal line and exits before it starts a server or a match.
 # 2. Builds and copies the FPV plugin DLL when dotnet is present.
-# 3. Uses the installed FPV addon when it is current; otherwise compiles and packs it with the
+# 3. Mounts the Deadworks client bootstrap VPK when it is missing, and adds the SearchPaths lines
+#    for the bootstrap and the FPV addon. The bootstrap source is the game's own copy.
+# 4. Uses the installed FPV addon when it is current; otherwise compiles and packs it with the
 #    resource compiler and tools/pack_vpk.py, installs the VPK under
 #    game/citadel/addons/mods/openlock_fpv, and adds its SearchPaths line. This is the manual
 #    fallback until the full install.ps1 can run.
-# 4. Starts deadworks.exe, switches the hero on the server with openlock_fpv_hero, launches
-#    deadlock.exe and connects it to 127.0.0.1:27067, waits for UI.Panel.LoadXml on openlock-fpv
-#    to report Ready, sets dw_fpv_reticle centre then lowered for archer and for abrams, captures
-#    the game client area at each state, and stops the client and server.
+# 5. Starts deadworks.exe with -nomaster, switches the hero on the server with openlock_fpv_hero,
+#    launches deadlock.exe and connects it to 127.0.0.1:27067, waits for UI.Panel.LoadXml on
+#    openlock-fpv to report Ready, sets dw_fpv_reticle centre then lowered for archer and abrams,
+#    captures the native game client area at each state, and stops the client and server.
 #
 # Logs and captures stay in study/fpv/mod/proof. No temp path is used.
 [CmdletBinding()]
@@ -49,6 +51,9 @@ $proofDir = Join-Path $repoRoot 'study\fpv\mod\proof'
 $serverLog = Join-Path $proofDir 'live-capture-server.log'
 $receiptPath = Join-Path $proofDir 'live-capture.json'
 $clientLog = Join-Path $gameRoot 'game\citadel\console.log'
+$bootstrapDir = Join-Path $gameRoot 'game\citadel\deadworks_mods'
+$bootstrapVpk = Join-Path $bootstrapDir 'pak01_dir.vpk'
+$bootstrapOffVpk = Join-Path $gameRoot 'game\citadel\deadworks_mods_off\pak01_dir.vpk'
 
 function Get-FreeDiskMB {
     param([string]$DriveLetter)
@@ -124,6 +129,9 @@ function Get-Preflight {
     if (-not (Test-Path -LiteralPath $gameinfo)) {
         $reasons.Add("gameinfo.gi is missing at $gameinfo")
     }
+    if (-not (Test-Path -LiteralPath $bootstrapVpk) -and -not (Test-Path -LiteralPath $bootstrapOffVpk)) {
+        $reasons.Add("the Deadworks client bootstrap VPK is missing at $bootstrapVpk")
+    }
 
     return @{ data = $data; line = ($reasons -join '; ') }
 }
@@ -146,6 +154,11 @@ $receipt = [ordered]@{
     heroSwitch = 'openlock_fpv_hero archer|abrams -> CCitadelPlayerController.SelectHero(Heroes.Orion|Heroes.Atlas)'
     reticle = 'dw_fpv_reticle client convar; host attribute dwv_fpv_reticle remains the overlay attribute'
     mount = 'manual FPV addon VPK under game/citadel/addons/mods/openlock_fpv plus SearchPaths entry; UI.Panel.LoadXml on panel openlock-fpv with file://{resources}/layout/openlock_fpv.xml'
+    clientBootstrap = 'game/citadel/deadworks_mods/pak01_dir.vpk'
+    clientBootstrapSource = ''
+    clientBootstrapCopied = $false
+    gameinfoBackup = 'game/citadel/gameinfo.gi.pre-openlock-fpv'
+    steamRetryUsed = $false
     serverCommand = ''
     commands = @()
     addonMountLine = ''
@@ -435,6 +448,18 @@ function Ensure-FpvAddon {
     return $builtHash
 }
 
+function Ensure-ClientBootstrap {
+    if (Test-Path -LiteralPath $bootstrapVpk) {
+        return @{ path = $bootstrapVpk; source = 'game/citadel/deadworks_mods/pak01_dir.vpk'; copied = $false }
+    }
+    if (-not (Test-Path -LiteralPath $bootstrapOffVpk)) {
+        throw "the Deadworks client bootstrap VPK is missing at $bootstrapVpk and $bootstrapOffVpk"
+    }
+    New-Item -ItemType Directory -Force -Path $bootstrapDir | Out-Null
+    Copy-Item -LiteralPath $bootstrapOffVpk -Destination $bootstrapVpk -Force
+    return @{ path = $bootstrapVpk; source = 'game/citadel/deadworks_mods_off/pak01_dir.vpk'; copied = $true }
+}
+
 function Ensure-AddonSearchPath {
     if (-not (Test-Path -LiteralPath $gameinfo)) { throw "gameinfo.gi is missing at $gameinfo" }
     $bytes = [System.IO.File]::ReadAllBytes($gameinfo)
@@ -444,48 +469,73 @@ function Ensure-AddonSearchPath {
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($line in ($text -split "`r?`n")) { $lines.Add($line) }
 
-    $hasEntry = $false
-    foreach ($line in $lines) {
-        if ($line -match '^\s*Game\s+citadel/addons/mods/openlock_fpv\s*$') { $hasEntry = $true; break }
+    $searchAt = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\s*SearchPaths\s*$') { $searchAt = $i; break }
     }
-    if (-not $hasEntry) {
+    if ($searchAt -lt 0) { throw "Could not find a SearchPaths block in '$gameinfo'." }
+    $braceAt = -1
+    for ($i = $searchAt + 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\s*\{\s*$') { $braceAt = $i; break }
+        if ($lines[$i] -match '^\s*\}\s*$') { break }
+    }
+    if ($braceAt -lt 0) { throw "Could not find the opening brace of SearchPaths in '$gameinfo'." }
+
+    $changed = $false
+    $deadworksEntries = @(
+        @{ Pattern = '^\s*Game\s+citadel/deadworks_mods\s*$'; Line = "`t`t`tGame`t`tcitadel/deadworks_mods" },
+        @{ Pattern = '^\s*addonroot\s+citadel/deadworks_addons\s*$'; Line = "`t`t`taddonroot`t`tcitadel/deadworks_addons" }
+    )
+    $insertAt = $braceAt + 1
+    foreach ($entry in $deadworksEntries) {
+        $exists = $false
+        foreach ($line in $lines) { if ($line -match $entry.Pattern) { $exists = $true; break } }
+        if (-not $exists) {
+            $lines.Insert($insertAt, $entry.Line)
+            $insertAt++
+            $changed = $true
+        }
+    }
+
+    $hasFpv = $false
+    foreach ($line in $lines) {
+        if ($line -match '^\s*Game\s+citadel/addons/mods/openlock_fpv\s*$') { $hasFpv = $true; break }
+    }
+    if (-not $hasFpv) {
+        $fpvAt = -1
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^\s*Game\s+citadel/addons\s*$') { $fpvAt = $i + 1; break }
+        }
+        if ($fpvAt -lt 0) { $fpvAt = $braceAt + 1 }
+        $lines.Insert($fpvAt, "`t`t`tGame`t`tcitadel/addons/mods/openlock_fpv")
+        $changed = $true
+    }
+
+    $configEntries = @(
+        @{ Key = 'Mod'; Path = 'citadel' },
+        @{ Key = 'Write'; Path = 'citadel' },
+        @{ Key = 'Mod'; Path = 'core' },
+        @{ Key = 'Write'; Path = 'core' }
+    )
+    $configAt = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\s*Game\s+citadel/addons/mods/openlock_fpv\s*$') { $configAt = $i + 1; break }
+    }
+    if ($configAt -lt 0) { $configAt = $braceAt + 1 }
+    foreach ($config in $configEntries) {
+        $pattern = '^\s*' + [regex]::Escape($config.Key) + '\s+' + [regex]::Escape($config.Path) + '\s*$'
+        $exists = $false
+        foreach ($line in $lines) { if ($line -match $pattern) { $exists = $true; break } }
+        if (-not $exists) {
+            $lines.Insert($configAt, "`t`t`t$($config.Key)`t`t$($config.Path)")
+            $configAt++
+            $changed = $true
+        }
+    }
+
+    if ($changed) {
         $backup = "$gameinfo.pre-openlock-fpv"
         if (-not (Test-Path -LiteralPath $backup)) { Copy-Item -LiteralPath $gameinfo -Destination $backup -Force }
-        $insertAt = -1
-        for ($i = 0; $i -lt $lines.Count; $i++) {
-            if ($lines[$i] -match '^\s*Game\s+citadel/addons\s*$') { $insertAt = $i + 1; break }
-        }
-        if ($insertAt -lt 0) {
-            $searchAt = -1
-            for ($i = 0; $i -lt $lines.Count; $i++) {
-                if ($lines[$i] -match '^\s*SearchPaths\s*$') { $searchAt = $i; break }
-            }
-            if ($searchAt -lt 0) { throw "Could not find a SearchPaths block in '$gameinfo'." }
-            $braceAt = -1
-            for ($i = $searchAt + 1; $i -lt $lines.Count; $i++) {
-                if ($lines[$i] -match '^\s*\{\s*$') { $braceAt = $i; break }
-                if ($lines[$i] -match '^\s*\}\s*$') { break }
-            }
-            if ($braceAt -lt 0) { throw "Could not find the opening brace of SearchPaths in '$gameinfo'." }
-            $insertAt = $braceAt + 1
-        }
-        $lines.Insert($insertAt, "`t`t`tGame`t`tcitadel/addons/mods/openlock_fpv")
-
-        $configEntries = @(
-            @{ Key = 'Mod'; Path = 'citadel' },
-            @{ Key = 'Write'; Path = 'citadel' },
-            @{ Key = 'Mod'; Path = 'core' },
-            @{ Key = 'Write'; Path = 'core' }
-        )
-        foreach ($config in $configEntries) {
-            $pattern = '^\s*' + [regex]::Escape($config.Key) + '\s+' + [regex]::Escape($config.Path) + '\s*$'
-            $exists = $false
-            foreach ($line in $lines) { if ($line -match $pattern) { $exists = $true; break } }
-            if (-not $exists) {
-                $insertAt++
-                $lines.Insert($insertAt, "`t`t`t$($config.Key)`t`t$($config.Path)")
-            }
-        }
         [System.IO.File]::WriteAllText($gameinfo, (($lines -join "`r`n").TrimEnd() + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
     }
 
@@ -684,12 +734,15 @@ try {
     $addonHash = Ensure-FpvAddon -Python $python
     $receipt.addonVpk = 'game/citadel/addons/mods/openlock_fpv/pak01_dir.vpk'
     $receipt.addonVpkSha256 = $addonHash.ToLowerInvariant()
+    $bootstrap = Ensure-ClientBootstrap
+    $receipt.clientBootstrapSource = $bootstrap.source
+    $receipt.clientBootstrapCopied = [bool]$bootstrap.copied
     Ensure-AddonSearchPath | Out-Null
 
     Install-ServerProcessType
     Install-CaptureType
 
-    $serverArgs = "-dedicated -console -dev -insecure -allow_no_lobby_connect " +
+    $serverArgs = "-dedicated -console -dev -insecure -allow_no_lobby_connect -nomaster " +
         "+tv_citadel_auto_record 0 +spec_replay_enable 0 +tv_enable 0 " +
         "+citadel_upload_replay_enabled 0 +hostport $Port +map dl_midtown"
     $receipt.serverCommand = "deadworks.exe $serverArgs"
@@ -730,6 +783,7 @@ try {
             try { Start-Process "steam://connect/127.0.0.1:$Port" -ErrorAction Stop | Out-Null } catch { }
             $receipt.commands += "steam://connect/127.0.0.1:$Port"
             $steamAttempted = $true
+            $receipt.steamRetryUsed = $true
         }
         Start-Sleep -Milliseconds 500
     }

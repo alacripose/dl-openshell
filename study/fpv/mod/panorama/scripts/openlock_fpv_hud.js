@@ -55,6 +55,20 @@
         if (modeLabel) modeLabel.text = "first person · reticle " + mode;
     }
 
-    apply();
-    if ($.Schedule) $.Schedule(0.1, function poll() { apply(); $.Schedule(0.1, poll); });
+    function start() {
+        apply();
+        if ($.Schedule) $.Schedule(0.1, function poll() { apply(); $.Schedule(0.1, poll); });
+    }
+
+    // The Deadworks bootstrap reports the addon Ready only after the runtime addon
+    // registers through DWAddon. Polling dw_addon.js's plain DW.registerPanel entry
+    // never reaches Ready.
+    if (typeof DWAddon !== "undefined" && DWAddon && typeof DWAddon.register === "function") {
+        DWAddon.register({
+            init: function () { start(); },
+            render: function () { apply(); }
+        });
+    } else {
+        start();
+    }
 })();
