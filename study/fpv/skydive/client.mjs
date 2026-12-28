@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import tls from 'node:tls';
 import crypto from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -105,6 +105,65 @@ function rpc(method, params) {
     });
 }
 
+// Start the surface on demand when it is not running. The child is detached and inherits
+// this environment, so test or port settings carry over. Its log goes to
+// logs/stream/surface.log, never into the reply.
+function startSurface() {
+    const surface = path.join(HERE, 'surface.mjs');
+    const logDir = path.join(REPO, 'logs', 'stream');
+    fs.mkdirSync(logDir, { recursive: true });
+    const logPath = path.join(logDir, 'surface.log');
+    const fd = fs.openSync(logPath, 'a');
+    try {
+        const child = spawn(process.execPath, [surface], {
+            cwd: REPO,
+            detached: true,
+            stdio: ['ignore', fd, fd],
+            windowsHide: true,
+            env: process.env,
+        });
+        child.unref();
+    } finally {
+        try { fs.closeSync(fd); } catch {}
+    }
+}
+function isConnectFailure(e) {
+    if (!e || e.kind !== 'connect') return false;
+    const code = e.code || '';
+    if (['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND', 'EPIPE'].includes(code)) return true;
+    return /surface-timeout/.test(String(e.message || ''));
+}
+
+// One request with on-demand start: if the surface is not up, start it from cold, wait for
+// it to answer, then send the request again. SKYDIVE_AUTOSTART=0 (or
+// SKYDIVE_NO_AUTOSTART=1) turns this off so a probe can see an intentional stop.
+async function rpcWithAutostart(method, params) {
+    const autostart = process.env.SKYDIVE_AUTOSTART !== '0' && process.env.SKYDIVE_NO_AUTOSTART !== '1';
+    if (!autostart) return rpc(method, params);
+    try {
+        return await rpc(method, params);
+    } catch (e) {
+        if (!isConnectFailure(e)) throw e;
+        console.error(`skydive client: surface unreachable (${e.code || e.message}); starting it`);
+        startSurface();
+        const timeoutMs = Number(process.env.SKYDIVE_START_TIMEOUT_MS || 15000);
+        const deadline = Date.now() + timeoutMs;
+        let wait = 100;
+        let lastError = e;
+        while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, wait));
+            wait = Math.min(400, wait + 100);
+            try {
+                return await rpc(method, params);
+            } catch (e2) {
+                if (!isConnectFailure(e2)) throw e2;
+                lastError = e2;
+            }
+        }
+        throw lastError;
+    }
+}
+
 function parseArgs(argv) {
     const out = { _: [] };
     for (let i = 0; i < argv.length; i++) {
@@ -133,9 +192,9 @@ async function main() {
     let frame;
     try {
         if (mode === 'tools') {
-            frame = await rpc('tools/list', {});
+            frame = await rpcWithAutostart('tools/list', {});
         } else if (mode === 'init') {
-            frame = await rpc('initialize', { protocolVersion: '2025-06-18' });
+            frame = await rpcWithAutostart('initialize', { protocolVersion: '2025-06-18' });
         } else if (mode === 'call') {
             const name = args._[1];
             if (!name) { console.error('call needs a tool name'); process.exit(2); }
@@ -143,7 +202,7 @@ async function main() {
             if (args._[2] !== undefined) {
                 try { argumentsObj = JSON.parse(args._[2]); } catch (e) { console.error('arguments are not JSON: ' + e.message); process.exit(2); }
             }
-            frame = await rpc('tools/call', { name, arguments: argumentsObj });
+            frame = await rpcWithAutostart('tools/call', { name, arguments: argumentsObj });
         } else if (mode === 'turn-publish') {
             const argumentsObj = { agent: args.agent || '' };
             if (args.head !== undefined) argumentsObj.door_head = String(args.head);
@@ -151,7 +210,7 @@ async function main() {
             if (args.turn !== undefined) argumentsObj.turn = String(args.turn);
             if (args.x !== undefined) argumentsObj.x = Number(args.x);
             if (args.y !== undefined) argumentsObj.y = Number(args.y);
-            frame = await rpc('tools/call', { name: 'turn_publish', arguments: argumentsObj });
+            frame = await rpcWithAutostart('tools/call', { name: 'turn_publish', arguments: argumentsObj });
         } else {
             console.error('unknown mode: ' + mode);
             process.exit(2);

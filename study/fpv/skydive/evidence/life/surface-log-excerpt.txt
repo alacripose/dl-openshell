@@ -1,0 +1,11 @@
+skydive: surface on 127.0.0.1:8942 (tls; family certificate required; signed frames; stream dir logs/stream; host windows; idle stop 3s; quiet release 5s; restored bubbles 0)
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: released Sable: no agent move for 5s
+skydive: shutting down: idle-no-agent-working
+skydive: surface on 127.0.0.1:8942 (tls; family certificate required; signed frames; stream dir logs/stream; host windows; idle stop 3s; quiet release 5s; restored bubbles 1)
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: peer connected 127.0.0.1 cert=family-desk-client
+skydive: shutting down: idle-no-agent-working

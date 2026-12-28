@@ -22,6 +22,15 @@
 // Marlowe and Oriel; a Debian-side surface attaches through its own host name and the same
 // stream schema, and nothing here reaches for it.
 //
+// Life: the surface runs while any agent is connected and working, and stops itself when
+// none are. The client starts the surface on demand when the first agent connects or the
+// door loop calls it. After QUIET_STOP_SECONDS with no agent move, an agent's cursor is
+// released; when no agent is connected and IDLE_STOP_SECONDS pass with no request, the
+// surface shuts down cleanly, removes its pid file, writes a shutdown row to
+// logs/stream/surface-life.jsonl and leaves every event on disk. Bubbles are restored from
+// the agent streams on start, so a restart reads back the active bubbles that have not
+// expired.
+//
 // Run: node study/fpv/skydive/surface.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,6 +63,9 @@ const HOST = process.env.SKYDIVE_HOST || '127.0.0.1';
 const PORT = Number(process.env.SKYDIVE_PORT || 8942);
 const SURFACE_HOST = 'windows';
 const QUIET_STOP_SECONDS = Number(process.env.SKYDIVE_QUIET_STOP_SECONDS || 120);
+const IDLE_STOP_SECONDS = Number(process.env.SKYDIVE_IDLE_STOP_SECONDS || 30);
+const PID_FILE = path.join(STREAM_DIR, 'surface.pid');
+const LIFE_FILE = path.join(STREAM_DIR, 'surface-life.jsonl');
 const GLIDE_MS = Number(process.env.SKYDIVE_GLIDE_MS || 900);
 const FRAME_TTL_MS = Number(process.env.SKYDIVE_FRAME_TTL_MS || 30000);
 const REST_X = 1700;
@@ -146,6 +158,8 @@ const CIVILIAN_SET = new Set(CIVILIANS.names.map((n) => n.toLowerCase()));
 
 const connected = new Map();
 let bubbles = [];
+let lastActivity = Date.now();
+let shuttingDown = false;
 
 function driverCall(tool, arg, opts = {}) {
     if (!fs.existsSync(DRIVER)) {
@@ -223,6 +237,50 @@ function lastCursorFor(agent) {
         } catch {}
     }
     return null;
+}
+
+// Restore active bubbles from the agent streams. Each bubble is already an event, so a
+// restart reads back every bubble whose TTL has not passed.
+function loadBubblesFromStream() {
+    const found = new Map();
+    if (!fs.existsSync(AGENTS_DIR)) return [];
+    for (const name of fs.readdirSync(AGENTS_DIR)) {
+        if (!name.endsWith('.jsonl')) continue;
+        let text;
+        try { text = fs.readFileSync(path.join(AGENTS_DIR, name), 'utf8'); } catch { continue; }
+        for (const line of text.split('\n')) {
+            if (!line.trim()) continue;
+            let ev;
+            try { ev = JSON.parse(line); } catch { continue; }
+            if (ev.kind !== 'bubble' || !ev.bubble || !ev.bubble.text || !ev.bubble.expires_at) continue;
+            const b = ev.bubble;
+            found.set(String(b.id || `${String(ev.agent).toLowerCase()}-${ev.seq}`), {
+                id: String(b.id || `${String(ev.agent).toLowerCase()}-${ev.seq}`),
+                agent: ev.agent,
+                host: ev.host || SURFACE_HOST,
+                text: b.text,
+                at: ev.at,
+                ttl_seconds: b.ttl_seconds,
+                expires_at: b.expires_at,
+                cursor: b.cursor || null,
+                restored: true,
+            });
+        }
+    }
+    const now = Date.now();
+    return [...found.values()]
+        .filter((b) => Date.parse(b.expires_at) > now)
+        .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+function lifeRow(action, payload = {}) {
+    appendLine(LIFE_FILE, JSON.stringify({
+        schema: 'openlock.skydive-life/1',
+        at: isoNow(),
+        action,
+        pid: process.pid,
+        ...payload,
+    }));
 }
 
 function escapeHtml(s) {
@@ -369,6 +427,7 @@ function toolCursorStart(a) {
         session: agent,
         cursor: { x, y },
         stream: `logs/stream/agents/${agent}.jsonl`,
+        life: { quiet_release_seconds: QUIET_STOP_SECONDS, idle_stop_seconds: IDLE_STOP_SECONDS, stops_when_no_agent_connected: true },
         driver: {
             path: DRIVER,
             version: '0.28.2',
@@ -733,6 +792,7 @@ function callTool(name, arg) {
 }
 
 function handleRequest(req) {
+    lastActivity = Date.now();
     const id = req && Object.prototype.hasOwnProperty.call(req, 'id') ? req.id : null;
     if (!req || typeof req !== 'object' || req.stream !== true) {
         return {
@@ -781,6 +841,7 @@ function handleRequest(req) {
 fs.mkdirSync(AGENTS_DIR, { recursive: true });
 fs.mkdirSync(TURNS_DIR, { recursive: true });
 fs.mkdirSync(CAPTURES_DIR, { recursive: true });
+bubbles = loadBubblesFromStream();
 refreshScreen();
 renderSurfacePage();
 
@@ -791,6 +852,7 @@ for (const [label, file] of [['cert', CERT], ['key', KEY], ['ca', CA], ['signing
     }
 }
 
+const sockets = new Set();
 const server = tls.createServer({
     key: fs.readFileSync(KEY),
     cert: fs.readFileSync(CERT),
@@ -799,6 +861,8 @@ const server = tls.createServer({
     rejectUnauthorized: true,
     minVersion: 'TLSv1.2',
 }, (socket) => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
     // Require an authorized family client certificate. Node can complete a handshake for a
     // peer that sends no certificate, so check authorization here and close those peers.
     if (!socket.authorized) {
@@ -834,12 +898,55 @@ const server = tls.createServer({
 });
 server.on('tlsClientError', (err) => log(`refused family-key-absent: ${err.code || err.message}`));
 server.on('error', (err) => { log(`server error ${err.code || err.message}`); process.exit(1); });
+
+// Clean shutdown: release any remaining cursor sessions, destroy open sockets, remove the
+// pid file and record one shutdown row. The stream files stay untouched on disk.
+function shutdown(reason) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    clearInterval(timer);
+    log(`shutting down: ${reason}`);
+    for (const [agent, c] of [...connected.entries()]) {
+        driverCall('set_agent_cursor_enabled', { session: agent, enabled: false });
+        driverCall('end_session', { session: agent });
+        connected.delete(agent);
+        appendEvent(agent, 'released', { reason, cursor: { x: c.x, y: c.y } });
+    }
+    try { renderSurfacePage(); } catch {}
+    try {
+        if (fs.existsSync(PID_FILE) && fs.readFileSync(PID_FILE, 'utf8').trim() === String(process.pid)) {
+            fs.unlinkSync(PID_FILE);
+        }
+    } catch {}
+    lifeRow('shutdown', {
+        reason,
+        connected: [...connected.keys()],
+        idle_stop_seconds: IDLE_STOP_SECONDS,
+        quiet_stop_seconds: QUIET_STOP_SECONDS,
+    });
+    for (const s of sockets) { try { s.destroy(); } catch {} }
+    server.close(() => process.exit(0));
+    // Do not hang on a lingering handle after the close request.
+    setTimeout(() => process.exit(0), 1500).unref();
+}
+
 server.listen(PORT, HOST, () => {
-    log(`surface on ${HOST}:${PORT} (tls; family certificate required; signed frames; stream dir logs/stream; host ${SURFACE_HOST})`);
+    try { fs.writeFileSync(PID_FILE, String(process.pid), 'utf8'); } catch {}
+    lifeRow('start', {
+        host: HOST,
+        port: PORT,
+        surface_host: SURFACE_HOST,
+        restored_bubbles: bubbles.length,
+        quiet_stop_seconds: QUIET_STOP_SECONDS,
+        idle_stop_seconds: IDLE_STOP_SECONDS,
+    });
+    log(`surface on ${HOST}:${PORT} (tls; family certificate required; signed frames; stream dir logs/stream; host ${SURFACE_HOST}; idle stop ${IDLE_STOP_SECONDS}s; quiet release ${QUIET_STOP_SECONDS}s; restored bubbles ${bubbles.length})`);
 });
 
 const timer = setInterval(() => {
+    if (shuttingDown) return;
     const now = Date.now();
+    let releasedAny = false;
     for (const [agent, c] of [...connected.entries()]) {
         if ((now - c.last_move_at) / 1000 >= QUIET_STOP_SECONDS) {
             driverCall('set_agent_cursor_enabled', { session: agent, enabled: false });
@@ -847,12 +954,20 @@ const timer = setInterval(() => {
             connected.delete(agent);
             appendEvent(agent, 'released', { reason: `no agent move for ${QUIET_STOP_SECONDS}s`, cursor: { x: c.x, y: c.y } });
             log(`released ${agent}: no agent move for ${QUIET_STOP_SECONDS}s`);
+            releasedAny = true;
         }
     }
     const before = bubbles.length;
     bubbles = bubbles.filter((b) => Date.parse(b.expires_at) > now);
-    if (bubbles.length !== before || connected.size > 0) {
+    if (bubbles.length !== before || releasedAny || connected.size > 0) {
         try { renderSurfacePage(); } catch (e) { log(`page render failed ${e.message}`); }
     }
-}, 5000);
+    // No cursor is connected or working: stop the surface after the idle window.
+    if (connected.size === 0 && (now - lastActivity) / 1000 >= IDLE_STOP_SECONDS) {
+        shutdown('idle-no-agent-working');
+    }
+}, 1000);
 timer.unref();
+
+process.on('SIGTERM', () => shutdown('signal-sigterm'));
+process.on('SIGINT', () => shutdown('signal-sigint'));

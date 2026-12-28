@@ -5,15 +5,42 @@ for the family. It is Node.js ESM (no dependencies) under `study/fpv/skydive/`.
 
 ## Start the surface
 
+The surface starts by itself when the first agent connects or the door loop calls it. The
+client starts it from cold on `ECONNREFUSED`, waits for it to answer, then sends the call.
+You can also start it by hand:
+
 ```
 node study/fpv/skydive/surface.mjs
 ```
 
 Defaults: TLS on `127.0.0.1:8942`, stream folder `logs/stream` (untracked), host name
-`windows`, quiet release after 120 s with no agent move. Environment overrides:
+`windows`, quiet release after 120 s with no agent move, idle shutdown 30 s after the last
+request when no agent is connected. Environment overrides:
 `SKYDIVE_HOST`, `SKYDIVE_PORT`, `SKYDIVE_TLS_CERT/KEY/CA`, `SKYDIVE_KEY_A/B`,
 `SKYDIVE_DOOR`, `OPENLOCK_HALO_DRIVER`, `SKYDIVE_STREAM_DIR`, `OPENLOCK_FAMILY_ROSTER`,
-`SKYDIVE_QUIET_STOP_SECONDS`, `SKYDIVE_GLIDE_MS`, `SKYDIVE_FRAME_TTL_MS`.
+`SKYDIVE_QUIET_STOP_SECONDS`, `SKYDIVE_IDLE_STOP_SECONDS`, `SKYDIVE_GLIDE_MS`,
+`SKYDIVE_FRAME_TTL_MS`, `SKYDIVE_AUTOSTART` (`0` turns on-demand start off for a stop probe),
+`SKYDIVE_START_TIMEOUT_MS`.
+
+## Life cycle
+
+A family cursor is on while any agent is connected and working, with no exceptions, and
+nothing moves when none are working.
+
+- **Start on demand.** `client.mjs` tries the surface first. When the connection is refused,
+it starts `surface.mjs` detached with the same environment, logs to `logs/stream/surface.log`,
+waits for the port to answer and sends the call again. No session has to keep it alive.
+- **Work.** While an agent is connected, the agent's own `cursor_move` calls are the only
+thing that moves its cursor. After `QUIET_STOP_SECONDS` (default 120 s) with no agent move,
+the surface disables the cursor, ends the driver session and appends a `released` event.
+- **Stop when none work.** When no agent is connected and `IDLE_STOP_SECONDS` (default 30 s)
+pass with no request, the surface shuts down cleanly: it releases any remaining cursor,
+destroys its sockets, closes the listener, removes `logs/stream/surface.pid` and writes a
+shutdown row to `logs/stream/surface-life.jsonl` (`openlock.skydive-life/1`).
+- **The stream keeps what happened.** All events, bubbles and records are on disk before the
+shutdown. Every start reads active bubbles back from `logs/stream/agents/*.jsonl`, so a
+restart still serves an unexpired bubble with `restored:true`. A stop probe with
+`SKYDIVE_AUTOSTART=0` gets `ECONNREFUSED` and exit code 6.
 
 Transport is TLS only, using the family desk certificate (`office keys/certs/desktop.pem`)
 and the family CA (`ca.pem`). The server requires an authorized family client certificate
@@ -104,5 +131,10 @@ local `turn_record.ps1` so a commit never loses its record.
 
 ## Proof
 
-`study/fpv/skydive/evidence/` holds the real call outputs from the proof run
-(`01-cursor-start` through `11-refusal-point-missing`) and `proof.json` with the summary.
+`study/fpv/skydive/evidence/` holds the real call outputs from the first proof run
+(`01-cursor-start` through `11-refusal-point-missing`) and `proof.json`.
+
+`study/fpv/skydive/evidence/life/` holds the real call outputs from the life-cycle proof:
+cold probe, on-demand start, move, bubble, quiet release, self-stop, restart with restored
+bubble and stream readback, and second self-stop. It also holds `surface-life.jsonl`, the
+surface log excerpt and `life-proof.json`.

@@ -1,0 +1,11 @@
+{
+  "held": true,
+  "tool": "cursor_move",
+  "agent": "Sable",
+  "host": "windows",
+  "cursor": {
+    "x": 1600,
+    "y": 300
+  },
+  "at": "2026-12-28T08:53:00.207Z"
+}
