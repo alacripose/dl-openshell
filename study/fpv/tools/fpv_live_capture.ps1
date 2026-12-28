@@ -14,8 +14,12 @@
 #    fallback until the full install.ps1 can run.
 # 5. Starts deadworks.exe with -nomaster, switches the hero on the server with openlock_fpv_hero,
 #    launches deadlock.exe and connects it to 127.0.0.1:27067, waits for UI.Panel.LoadXml on
-#    openlock-fpv to report Ready, sets dw_fpv_reticle centre then lowered for archer and abrams,
-#    captures the native game client area at each state, and stops the client and server.
+#    openlock-fpv to report Ready, sends one steam://connect retry after 30 seconds when needed,
+#    sets dw_fpv_reticle centre then lowered for archer and abrams, captures the native game
+#    client area at each state, and stops the client and server.
+# 6. Restores gameinfo.gi from its backup, writes marked log tails, records the restore and the
+#    retry outcome in the receipt, and commits the receipt and captures through the door. This
+#    script never calls install.ps1; Ala runs install.ps1 only with her word.
 #
 # Logs and captures stay in study/fpv/mod/proof. No temp path is used.
 [CmdletBinding()]
@@ -27,9 +31,12 @@ param(
     [int]$MinFreeGameDiskMB = 512,
     [int]$MinFreeCommitMB = 6144,
     [int]$MinFreePhysicalMB = 2048,
-    [int]$SteamRetrySeconds = 25,
+    [int]$SteamRetrySeconds = 30,
     [int]$ClientWaitSeconds = 240,
-    [int]$SettleSeconds = 2
+    [int]$SettleSeconds = 2,
+    [string]$ReceiptTicket = 'T-LARK-0005 agents=blake3:c750f88552edf000c9b36633b2f7cf636b1937c7b3e0defde1a4b7284cd0d680@openlock',
+    [string]$ReceiptDoor = 'F:\Documents\systems_orchestration_manager\orchestration-devkit\target\release\devkit-example.exe',
+    [string]$ReceiptDoorRoot = 'F:\Documents\systems_orchestration_manager'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,6 +58,7 @@ $proofDir = Join-Path $repoRoot 'study\fpv\mod\proof'
 $serverLog = Join-Path $proofDir 'live-capture-server.log'
 $receiptPath = Join-Path $proofDir 'live-capture.json'
 $clientLog = Join-Path $gameRoot 'game\citadel\console.log'
+$captureEventsLog = Join-Path $proofDir 'live-capture-events.log'
 $bootstrapDir = Join-Path $gameRoot 'game\citadel\deadworks_mods'
 $bootstrapVpk = Join-Path $bootstrapDir 'pak01_dir.vpk'
 $bootstrapOffVpk = Join-Path $gameRoot 'game\citadel\deadworks_mods_off\pak01_dir.vpk'
@@ -146,7 +154,8 @@ New-Item -ItemType Directory -Force -Path $proofDir | Out-Null
 
 $receipt = [ordered]@{
     schema = 'openlock.fpv.live-capture/1'
-    ticket = 'T-LARK-0004'
+    ticket = 'T-LARK-0005'
+    receiptTicket = $ReceiptTicket
     startedAt = (Get-Date).ToString('o')
     finishedAt = $null
     ok = $false
@@ -158,7 +167,24 @@ $receipt = [ordered]@{
     clientBootstrapSource = ''
     clientBootstrapCopied = $false
     gameinfoBackup = 'game/citadel/gameinfo.gi.pre-openlock-fpv'
+    gameinfoRestored = $false
+    gameinfoRestoreSource = ''
+    gameinfoRestoreAt = ''
+    gameinfoRestoreError = ''
     steamRetryUsed = $false
+    steamRetryWaitSeconds = $SteamRetrySeconds
+    steamRetryElapsedSeconds = 0
+    steamRetrySentAt = ''
+    steamRetryOutcome = 'pending'
+    logTails = [ordered]@{ server = @(); client = @(); capture = @() }
+    logTailFiles = [ordered]@{
+        server = 'study/fpv/mod/proof/live-capture-server-tail.log'
+        client = 'study/fpv/mod/proof/live-capture-client-tail.log'
+        capture = 'study/fpv/mod/proof/live-capture-events.log'
+    }
+    logTailRedaction = 'home path replaced with <home>'
+    captureEvents = @()
+    receiptCommit = [ordered]@{ attempted = $false; committed = $false; ticket = $ReceiptTicket; result = ''; error = '' }
     serverCommand = ''
     commands = @()
     addonMountLine = ''
@@ -237,6 +263,120 @@ function Get-LastMatch {
     $matches = [regex]::Matches($Text, $Pattern)
     if ($matches.Count -eq 0) { return $null }
     return $matches[$matches.Count - 1]
+}
+
+function Protect-LogText {
+    param([string]$Line)
+    $clean = $Line
+    if ($env:USERPROFILE) {
+        $profilePath = [regex]::Escape($env:USERPROFILE)
+        $clean = [regex]::Replace($clean, $profilePath, '<home>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    }
+    $clean = [regex]::Replace($clean, '[A-Za-z]:[\\/]Users[\\/][^\\/\s]+', '<home>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    return $clean
+}
+
+function Get-MarkedLogTail {
+    param([string]$Path, [int]$MaxLines = 200)
+    $marked = New-Object System.Collections.Generic.List[string]
+    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    try {
+        $text = Read-TextShared $Path
+        $all = @($text -split "`r?`n")
+        if ($all.Count -gt $MaxLines) { $all = $all[($all.Count - $MaxLines)..($all.Count - 1)] }
+        foreach ($line in $all) {
+            $safe = Protect-LogText $line
+            $marks = New-Object System.Collections.Generic.List[string]
+            if ($safe -match '(?i)\bready\b') { $marks.Add('ready') }
+            if ($safe -match '(?i)connect') { $marks.Add('connect') }
+            if ($safe -match '(?i)capture') { $marks.Add('capture') }
+            if ($marks.Count -gt 0) {
+                $marked.Add(('[' + ($marks -join ',') + '] ' + $safe))
+            } else {
+                $marked.Add($safe)
+            }
+        }
+    } catch { }
+    return $marked.ToArray()
+}
+
+function Write-LogTail {
+    param([string]$Path, [string[]]$Lines)
+    try {
+        [System.IO.File]::WriteAllText($Path, (($Lines -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+}
+
+function Restore-Gameinfo {
+    $backup = "$gameinfo.pre-openlock-fpv"
+    $at = (Get-Date).ToString('o')
+    if (-not (Test-Path -LiteralPath $backup)) {
+        return @{ restored = $false; source = ''; at = $at; error = '' }
+    }
+    try {
+        $before = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash.ToLowerInvariant()
+        Copy-Item -LiteralPath $backup -Destination $gameinfo -Force
+        $after = (Get-FileHash -LiteralPath $gameinfo -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($before -ne $after) {
+            return @{ restored = $false; source = 'game/citadel/gameinfo.gi.pre-openlock-fpv'; at = $at; error = 'hash mismatch after restore' }
+        }
+        return @{ restored = $true; source = 'game/citadel/gameinfo.gi.pre-openlock-fpv'; at = $at; error = '' }
+    } catch {
+        return @{ restored = $false; source = 'game/citadel/gameinfo.gi.pre-openlock-fpv'; at = $at; error = $_.Exception.Message }
+    }
+}
+
+function Commit-LiveReceipt {
+    param([bool]$Ok)
+    $result = @{ attempted = $true; committed = $false; ticket = $ReceiptTicket; result = ''; error = '' }
+    if (-not (Test-Path -LiteralPath $ReceiptDoor)) {
+        $result.error = "door missing at $ReceiptDoor"
+        return $result
+    }
+    $keyA = Join-Path $ReceiptDoorRoot 'keys\release-a.key'
+    $keyB = Join-Path $ReceiptDoorRoot 'keys\release-b.key'
+    if (-not (Test-Path -LiteralPath $keyA) -or -not (Test-Path -LiteralPath $keyB)) {
+        $result.error = 'door keys are missing'
+        return $result
+    }
+    $stages = @(
+        'study/fpv/mod/proof/live-capture.json',
+        'study/fpv/mod/proof/live-capture-server.log',
+        'study/fpv/mod/proof/live-capture-server-tail.log',
+        'study/fpv/mod/proof/live-capture-client-tail.log',
+        'study/fpv/mod/proof/live-capture-events.log',
+        'study/fpv/mod/proof/live-archer-centre.png',
+        'study/fpv/mod/proof/live-archer-lowered.png',
+        'study/fpv/mod/proof/live-abrams-centre.png',
+        'study/fpv/mod/proof/live-abrams-lowered.png'
+    ) | Where-Object { Test-Path -LiteralPath (Join-Path $repoRoot $_) } | Select-Object -Unique
+    $message = if ($Ok) { 'Record live FPV capture receipt with four captures' } else { 'Record failed live FPV capture receipt with refusal evidence' }
+    $baseArgs = @('commit', '--path', $repoRoot, '--ticket', $ReceiptTicket, '--message', $message, '--name', 'Lark', '--email', 'lark@family')
+    foreach ($stage in $stages) { $baseArgs += @('--stage', $stage) }
+    $claimOut = (& $ReceiptDoor @baseArgs 2>&1 | Out-String)
+    $claimJson = $null
+    try { $claimJson = $claimOut | ConvertFrom-Json } catch { }
+    if (-not $claimJson -or -not $claimJson.claim) {
+        $result.error = 'the door returned no commit claim'
+        return $result
+    }
+    $claimPath = Join-Path $proofDir 'live-capture-claim.txt'
+    $envelopePath = Join-Path $proofDir 'live-capture-envelope.json'
+    [System.IO.File]::WriteAllText($claimPath, [string]$claimJson.claim, (New-Object System.Text.UTF8Encoding($false)))
+    $signOut = (& $ReceiptDoor 'envelope' 'sign' $claimPath $keyA $keyB 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0) {
+        $result.error = 'the door refused to sign the claim'
+        return $result
+    }
+    [System.IO.File]::WriteAllText($envelopePath, $signOut, (New-Object System.Text.UTF8Encoding($false)))
+    $commitOut = (& $ReceiptDoor @baseArgs '--proof' $envelopePath 2>&1 | Out-String)
+    $commitCode = $LASTEXITCODE
+    $resultPath = Join-Path $proofDir 'live-capture-commit.json'
+    [System.IO.File]::WriteAllText($resultPath, $commitOut, (New-Object System.Text.UTF8Encoding($false)))
+    $result.committed = ($commitCode -eq 0)
+    $result.result = if ($commitCode -eq 0) { 'study/fpv/mod/proof/live-capture-commit.json' } else { "door exit $commitCode; see study/fpv/mod/proof/live-capture-commit.json" }
+    if ($commitCode -ne 0) { $result.error = 'the door commit was refused' }
+    return $result
 }
 
 function Wait-FpvHero {
@@ -723,8 +863,14 @@ public static class OpenlockCapture {
 $server = $null
 $clientProc = $null
 $startedClient = $false
+$steamAttempted = $false
 $errorText = ''
 $addonHash = ''
+
+New-Item -ItemType Directory -Force -Path $proofDir | Out-Null
+try {
+    [System.IO.File]::WriteAllText($captureEventsLog, '', (New-Object System.Text.UTF8Encoding($false)))
+} catch { }
 
 try {
     $python = Resolve-Python
@@ -761,7 +907,6 @@ try {
     $receipt.clientCommand = "deadlock.exe $clientArgs"
 
     $deadline = (Get-Date).AddSeconds($ClientWaitSeconds)
-    $steamAttempted = $false
     $mounted = $false
     while ((Get-Date) -lt $deadline) {
         Throw-IfServerDead $server
@@ -776,18 +921,22 @@ try {
                 $mounted = $true
                 if ($mountMatch) { $receipt.addonMountLine = $mountMatch.Value }
                 $receipt.addonStateLine = $stateMatch.Value
+                $receipt.steamRetryOutcome = if ($steamAttempted) { 'mounted-after-retry' } else { 'not-needed' }
                 break
             }
         }
         if (-not $steamAttempted -and ((Get-Date) - $clientStart).TotalSeconds -ge $SteamRetrySeconds) {
+            $receipt.steamRetryElapsedSeconds = [math]::Round(((Get-Date) - $clientStart).TotalSeconds, 1)
             try { Start-Process "steam://connect/127.0.0.1:$Port" -ErrorAction Stop | Out-Null } catch { }
             $receipt.commands += "steam://connect/127.0.0.1:$Port"
             $steamAttempted = $true
             $receipt.steamRetryUsed = $true
+            $receipt.steamRetrySentAt = (Get-Date).ToString('o')
         }
         Start-Sleep -Milliseconds 500
     }
     if (-not $mounted) {
+        $receipt.steamRetryOutcome = if ($steamAttempted) { 'failed-after-retry' } else { 'failed-before-retry' }
         throw "the client did not connect and mount openlock-fpv within $ClientWaitSeconds seconds"
     }
 
@@ -830,9 +979,13 @@ try {
             capturedAt = (Get-Date).ToString('o')
         }
         $receipt.states += $stateLine
+        $eventLine = "[capture] hero=$($shot.hero) reticle=$($shot.reticle) file=study/fpv/mod/proof/$($shot.file) size=$($parts[0])x$($parts[1]) bytes=$($bytes.Length) sha256=$hash"
+        $receipt.captureEvents += $eventLine
+        try { [System.IO.File]::AppendAllText($captureEventsLog, $eventLine + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
     }
 
     if ($receipt.captures.Count -ne $shots.Count) {
+        $receipt.steamRetryOutcome = if ($steamAttempted -and $receipt.steamRetryOutcome -eq 'pending') { 'failed-after-retry' } else { $receipt.steamRetryOutcome }
         throw "only $($receipt.captures.Count) of $($shots.Count) live captures completed"
     }
     $receipt.ok = $true
@@ -840,6 +993,9 @@ try {
     $errorText = $_.Exception.Message
     if (-not $errorText) { $errorText = 'unknown capture error' }
     $receipt.errors += $errorText
+    if ($receipt.steamRetryOutcome -eq 'pending') {
+        $receipt.steamRetryOutcome = if ($steamAttempted) { 'failed-after-retry' } else { 'failed-before-retry' }
+    }
 } finally {
     if ($startedClient -and $clientProc) {
         try { if (-not $clientProc.HasExited) { Stop-Process -Id $clientProc.Id -Force -ErrorAction SilentlyContinue } } catch { }
@@ -848,10 +1004,30 @@ try {
         try { $server.Stop() } catch { }
         try { $server.Dispose() } catch { }
     }
+    $restore = Restore-Gameinfo
+    $receipt.gameinfoRestored = [bool]$restore.restored
+    $receipt.gameinfoRestoreSource = $restore.source
+    $receipt.gameinfoRestoreAt = $restore.at
+    $receipt.gameinfoRestoreError = $restore.error
+    $serverTail = @(Get-MarkedLogTail $serverLog 200)
+    $clientTail = @(Get-MarkedLogTail $clientLog 200)
+    $captureTail = @(Get-MarkedLogTail $captureEventsLog 200)
+    $receipt.logTails = [ordered]@{ server = $serverTail; client = $clientTail; capture = $captureTail }
+    Write-LogTail (Join-Path $proofDir 'live-capture-server-tail.log') $serverTail
+    Write-LogTail (Join-Path $proofDir 'live-capture-client-tail.log') $clientTail
+    Write-LogTail (Join-Path $proofDir 'live-capture-events.log') $captureTail
+    $receipt.receiptCommit.attempted = $true
     $receipt.finishedAt = (Get-Date).ToString('o')
     try {
-        [System.IO.File]::WriteAllText($receiptPath, ($receipt | ConvertTo-Json -Depth 10) + "`n", (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText($receiptPath, ($receipt | ConvertTo-Json -Depth 12) + "`n", (New-Object System.Text.UTF8Encoding($false)))
     } catch { }
+}
+
+$commit = Commit-LiveReceipt -Ok ([bool]$receipt.ok)
+if ($commit.committed) {
+    Write-Output "RECEIPT COMMIT OK: study/fpv/mod/proof/live-capture-commit.json"
+} else {
+    Write-Output "RECEIPT COMMIT FAILED: $($commit.error)"
 }
 
 if ($receipt.ok) {
@@ -859,6 +1035,7 @@ if ($receipt.ok) {
     foreach ($capture in $receipt.captures) {
         Write-Output "  $($capture.hero) $($capture.reticle): $($capture.width)x$($capture.height), $($capture.bytes) bytes, sha256 $($capture.sha256)"
     }
+    if (-not $commit.committed) { exit 2 }
     exit 0
 }
 Write-Output "CAPTURE FAILED: $errorText"

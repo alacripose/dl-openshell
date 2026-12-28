@@ -144,14 +144,15 @@ if ($runningTarget.Count -gt 0) {
     }
     if ($script:buildOnly) {
         Write-Host 'Build-only: the client is running; the archive is built and inspected, the install tree is left alone.'
+    } else {
+        $mountedText = ''
+        try { $mountedText = [System.IO.File]::ReadAllText($gameinfo).Replace('\', '/').ToLowerInvariant() } catch { }
+        if ($mountedText -notmatch 'citadel/addons/mods') {
+            throw 'Live install needs citadel/addons/mods mounted already; run a normal install once before using -Live.'
+        }
+        $skipMount = $true
+        Write-Host 'Live install: the tools client is running; the archive will be replaced and gameinfo.gi left untouched.'
     }
-    $mountedText = ''
-    try { $mountedText = [System.IO.File]::ReadAllText($gameinfo).Replace('\', '/').ToLowerInvariant() } catch { }
-    if ($mountedText -notmatch 'citadel/addons/mods') {
-        throw 'Live install needs citadel/addons/mods mounted already; run a normal install once before using -Live.'
-    }
-    $skipMount = $true
-    Write-Host 'Live install: the tools client is running; the archive will be replaced and gameinfo.gi left untouched.'
 }
 
 # The source can be beside the script, in the parent checkout, in OPENLOCK_SOURCE, or cloned from

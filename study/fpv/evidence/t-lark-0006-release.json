@@ -1,0 +1,123 @@
+{
+  "schema": "openlock.fpv.release/1",
+  "ticket": "T-LARK-0006",
+  "date": "2026-12-28",
+  "contract": {
+    "path": "F:/Documents/civilians/contracts/development_contract.md",
+    "revision": "1.2",
+    "blake3": "blake3:ac4a8497980eeeb4cd2729784f65b8a3853363dd39731a3986c92a2a97ec6c81",
+    "agents": "@civilians"
+  },
+  "addon": {
+    "name": "openlock_fpv",
+    "version": "1.3.0",
+    "versionSource": [
+      "study/fpv/mod/plugin/OpenlockFpvPlugin.cs LoadNote",
+      "study/fpv/mod/plugin/OpenlockFpv.csproj Version",
+      "study/fpv/README.md Module version"
+    ]
+  },
+  "installer": {
+    "path": "install.ps1",
+    "mode": "-BuildOnly",
+    "command": "install.ps1 -DeadlockRoot <game> -SdkRoot <Reduced_CSDK_13> -Python <python> -BuildOnly -NoUi -NoRefresh -NoParity",
+    "exitCode": 0,
+    "sdk": "%USERPROFILE%/Downloads/Reduced_CSDK_13",
+    "compiler": "game/bin/win64/resourcecompiler.exe",
+    "addonCompile": "5 compiled, 0 failed, 0 skipped",
+    "packer": "tools/pack_vpk.py",
+    "packerOutput": "packed 6 file(s), 44558 bytes at <repo>/dist/openlock_fpv/pak01_dir.vpk",
+    "packerOutputRedaction": "repo path replaced with <repo>",
+    "shellBuild": {
+      "vpk": "dist/openlock_ui/pak01_dir.vpk",
+      "bytes": 2791879,
+      "resourcesCompiled": 27,
+      "optionsGate": "9 checks, 0 failures"
+    },
+    "installTreeTouched": false,
+    "bugFix": "BuildOnly now skips the Live mount check while a client runs and gameinfo.gi has no addon mount"
+  },
+  "addonVpk": {
+    "path": "dist/openlock_fpv/pak01_dir.vpk",
+    "bytes": 44558,
+    "files": 6,
+    "sha256": "092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d"
+  },
+  "files": [
+    {
+      "path": "panorama/layout/openlock_fpv.vxml_c",
+      "bytes": 1803,
+      "sha256": "188c98a848f08c41f5e9982c3e58b84e509220ef621b834a89585c79307badca"
+    },
+    {
+      "path": "panorama/layout/openlock_fpv.xml",
+      "bytes": 974,
+      "sha256": "fab5ee495836c53e24bc03cb7422802b58e9ee1f376ad281be6469a6dd014f46"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_heights.vjs_c",
+      "bytes": 13611,
+      "sha256": "1d838cfc4ebe04bbec2cb86cb143090e7e1163655e6c8d35b63c525e86fc33cf"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_hud.vjs_c",
+      "bytes": 4162,
+      "sha256": "3fe2490182cae75ac1b76a6e87c7c7ea225be6355568f05fab1b12b5067a85b4"
+    },
+    {
+      "path": "panorama/scripts/openlock_fpv_viewmodel.vjs_c",
+      "bytes": 19215,
+      "sha256": "48bac751bcf83fb8cd1b59769d440a7094843016eae08c40a234e68c338b61f8"
+    },
+    {
+      "path": "panorama/styles/openlock_fpv.vcss_c",
+      "bytes": 4475,
+      "sha256": "fbff9cce6c0e243a3378914f3497a60f5eba07c3b0de4c4fa4bf5d6664302e7d"
+    }
+  ],
+  "plugin": {
+    "path": "study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll",
+    "bytes": 17920,
+    "sha256": "86cea0d8ae56ed88494943c1e3b7927cfca6d0fa9162f10db8c6f73fd756c4be",
+    "assemblyVersion": "1.3.0.0",
+    "projectVersion": "1.3.0",
+    "buildCommand": "dotnet build --no-restore -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/game/bin/win64 --nologo -v minimal",
+    "warnings": 0,
+    "errors": 0,
+    "installed": false
+  },
+  "releaseNote": "study/fpv/RELEASE.md",
+  "rollback": "study/fpv/RELEASE.md#rollback-line",
+  "limitsChecklist": "study/fpv/RELEASE.md#what-this-mod-does-not-do-yet",
+  "liveScript": {
+    "path": "study/fpv/tools/fpv_live_capture.ps1",
+    "steamRetryWaitSeconds": 30,
+    "steamRetryLimit": 1,
+    "steamRetryOutcomeRecorded": true,
+    "gameinfoRestore": true,
+    "gameinfoBackup": "game/citadel/gameinfo.gi.pre-openlock-fpv",
+    "receiptCommit": "through the door after the run, pass or refusal",
+    "logTailLines": 200,
+    "markedPatterns": [
+      "ready",
+      "connect",
+      "capture"
+    ],
+    "callsInstallPs1": false
+  },
+  "checks": {
+    "proseGate": "pass, 3 prose files, 897 strings, 0 findings",
+    "scriptParser": "pass",
+    "refusal": "exit 3, one stdout line, empty stderr",
+    "installerBuild": "exit 0",
+    "pluginBuild": "0 warnings, 0 errors",
+    "landingPageTouched": false,
+    "matchStarted": false
+  },
+  "openItems": [
+    "The live capture did not run. No match started.",
+    "The release plugin DLL and VPK are built artifacts in the project. The game tree did not receive them.",
+    "The five live script decisions compile and pass the parser. They wait for a live run to prove them in game.",
+    "Drive C: is full and free commit memory is below threshold, so the live run still waits for machine room."
+  ]
+}

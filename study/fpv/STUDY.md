@@ -386,6 +386,38 @@ The preflight leaves these open items. The live run did not happen. The bootstra
 
 A launcher update may replace it. The preflight has not observed the Ready handshake or the `+connect` path in game. The script edits `gameinfo.gi` only on the live run and keeps `game/citadel/gameinfo.gi.pre-openlock-fpv` as its backup.
 
+## T-LARK-0006: release build, release note and rollback
+
+The release build ran through the installer path. `install.ps1 -BuildOnly` built the shell and the first-person addon without touching the install tree. The installer exited 0.
+
+The `-BuildOnly` path had one bug. A running client triggered the Live mount branch, and that branch refused when `gameinfo.gi` lacked the addon mount. I put the Live mount check behind an `else` branch so `-BuildOnly` stays safe while the game runs.
+
+| Release item | Value |
+|---|---|
+| Addon version | 1.3.0 |
+| Release receipt | `study/fpv/evidence/t-lark-0006-release.json` |
+| Release note | `study/fpv/RELEASE.md` |
+| Installer command | `install.ps1 -DeadlockRoot <game> -SdkRoot <Reduced_CSDK_13> -BuildOnly -NoUi -NoRefresh -NoParity` |
+| Installer exit | 0 |
+| Packer output | `packed 6 file(s), 44558 bytes at <repo>/dist/openlock_fpv/pak01_dir.vpk` |
+| Addon compile | 5 resources compiled, 0 failed |
+| Addon VPK | 44,558 bytes, 6 files, sha256 `092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d` |
+| Plugin DLL | 17,920 bytes, version 1.3.0.0, sha256 `86cea0d8ae56ed88494943c1e3b7927cfca6d0fa9162f10db8c6f73fd756c4be` |
+| Plugin build | 0 warnings, 0 errors |
+| Live capture | not run, waiting for machine room |
+
+The release receipt lists every packaged file with its size and sha256 digest. The plugin project now declares version 1.3.0 to match the plugin load note and the README module version.
+
+`RELEASE.md` holds the player release note, both reticle settings, install needs, rollback and limits. It stays in the project. The landing page did not change.
+
+The capture script now follows five decisions from Buffy. It commits the live receipt through the door after the run, even on failure. It restores `gameinfo.gi` from backup and records that restore.
+
+It keeps `install.ps1` behind Ala's word. It widens the one `steam://connect` retry window to 30 seconds and records the wait and outcome.
+
+It writes the last two hundred lines of each log. Ready, connect and capture lines carry a mark.
+
+The script parser passed. The refusal check exited 3 with one line on stdout and empty stderr. No server, client or match started.
+
 ## Open items and limits
 
 - The local live route loaded the plugin but stopped at match spawn on an out-of-memory minidump. An in-game match needs free commit memory and a fresh local client.

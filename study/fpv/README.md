@@ -6,6 +6,7 @@
 | Reference mod | GameBanana 762993, CC BY-NC-ND 4.0, study only |
 | Our files | original, no copied asset, code or file |
 | Module version | 1.3.0 |
+| Release note | `study/fpv/RELEASE.md` |
 
 ## What it does
 
@@ -70,7 +71,7 @@ It adds `Game citadel/addons/mods/openlock_fpv` to `gameinfo.gi` SearchPaths as 
 2. `install-client.ps1` calls `install.ps1`. That script builds the server plugin with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/bin/win64` and copies `OpenlockFpv.dll` into `game/bin/win64/managed/plugins`.
 3. Manual step on a machine without `dotnet`: build with `dotnet build -c Release study/fpv/mod/plugin/OpenlockFpv.csproj -p:DeadworksDir=<game>/bin/win64`, then copy `study/fpv/mod/plugin/bin/Release/net10.0/OpenlockFpv.dll` into `game/bin/win64/managed/plugins`. The Deadworks server loads this DLL. The installer warns and keeps this step when `dotnet` is absent.
 4. Start the Deadworks server. Set `Reticle` in the plugin config or run `openlock_fpv reticle lowered` in game.
-5. Remove `OpenlockFpv.dll`, `game/citadel/addons/mods/openlock_fpv`, and its SearchPaths line to uninstall.
+5. Follow the rollback line in `study/fpv/RELEASE.md` to remove every file and SearchPaths line.
 
 The PowerShell parser accepted `install.ps1` after I added the plugin DLL step. The packer wrote and read back a five-file test VPK. The plugin built with `0` warnings and `0` errors, and the receipt is `evidence/installer-wiring.json`.
 
@@ -106,7 +107,11 @@ It mounts the overlay with `UI.Panel.LoadXml` on `openlock-fpv`. The shell owns 
 
 The reticle reads the host attribute `dwv_fpv_reticle`. The convar `dw_fpv_reticle` feeds that attribute through the server plugin. The script sets the convar on the server console, and Deadworks also lets a client set it.
 
-The script starts the server with `-nomaster` and records whether it sent the one `steam://connect` retry. The receipt records the native client width and height for each capture.
+The script starts the server with `-nomaster` and records whether it sent the one `steam://connect` retry. It widens that retry window to 30 seconds and records the wait and outcome.
+
+The script restores `gameinfo.gi` from its backup after the run and records that restore. It writes marked tails for the server, client and capture logs.
+
+It commits the live receipt and captures through the door after the run, even when the run fails. The receipt records the native client width and height for each capture.
 
 The script refuses with exit code 3 and one line on this machine. No server or client starts while preflight fails. The capture itself waits for machine room.
 
@@ -239,3 +244,25 @@ The layout now includes `s2r://panorama/scripts/dw_addon.js` and the HUD script 
 | Live capture | not run, waiting for machine room |
 
 The live capture is still unrun. No match started. The Ready handshake and the `+connect` path stay open until Ala runs the script with room.
+
+### T-LARK-0006 release
+
+The release build ran through the installer path with `install.ps1 -BuildOnly`. The installer built the shell and the first-person addon without touching the install tree. The addon version is `1.3.0`.
+
+| Release item | Value |
+|---|---|
+| Release receipt | `study/fpv/evidence/t-lark-0006-release.json` |
+| Release note | `study/fpv/RELEASE.md` |
+| Installer path | `install.ps1 -BuildOnly`, exit 0 |
+| Packer output | `packed 6 file(s), 44558 bytes at <repo>/dist/openlock_fpv/pak01_dir.vpk` |
+| Addon VPK | 44,558 bytes, sha256 `092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d` |
+| Packaged files | 6 files, sizes and sha256 values in the release receipt |
+| Plugin DLL | 17,920 bytes, version 1.3.0.0, sha256 `86cea0d8ae56ed88494943c1e3b7927cfca6d0fa9162f10db8c6f73fd756c4be` |
+| Build-only fix | `install.ps1` no longer enforces the Live mount check during `-BuildOnly` |
+| Live capture | not run, waiting for machine room |
+
+The release note covers player changes, both reticle settings, install needs, rollback and limits. It stays in the project. The landing page did not change.
+
+The capture script widens the one retry to 30 seconds. It records the wait and outcome.
+
+It restores `gameinfo.gi` from backup and writes marked log tails. It commits the live receipt through the door. It still never calls `install.ps1`.
