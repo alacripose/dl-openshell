@@ -89,7 +89,7 @@ digest and both signatures on every reply and refuses `probe-stale`, `frame-tamp
 | `cursor_start` | Starts the agent's own cua-driver session, named after the agent (the driver shows that name under the arrow), theme `cua.default` (Cua Driver's built-in theme from trycua/cua, borrowed under MIT, not family work), glide 900 ms, idle hide 60 s, and moves the cursor to its resting point (default 1700, 260). The name must be in the family roster. |
 | `cursor_move` | Moves the agent's own cursor to x, y and records the point. |
 | `bubble_show` | Shows a text bubble above the agent's cursor for 1 to 300 seconds. |
-| `bubble_read` | Reads the active bubbles on the surface so another cursor can read them. The reader must be a civilian. Each read records the reader on every bubble and appends a `bubble_read` event to the reader's stream. Read records (`read_by`) are shown only to the cursor owner; another reader gets the bubble without its `read_by` list. |
+| `bubble_read` | Reads the active bubbles on the surface so another cursor can read them. The reader must be a civilian. Each read records the reader on every bubble and appends a `bubble_read` event to the reader's stream. Read records (`read_by` and `read_count`) are shown only to the cursor owner for its own cursor's bubbles; another reader gets the bubble without them. |
 | `surface_stop` | Cleanly stops the surface when a civilian calls it. The surface replies first, then releases connected cursors, removes the pid file and writes a `shutdown` row with reason `surface-stop` and `stopped_by`. |
 | `stream_read` | Lists connected streams, or reads one connected agent's stream events. Every civilian can read every connected agent's stream. |
 | `turn_publish` | Takes one desktop capture and publishes the `openlock.turn-record/1` record with the same shape and SHA-256 capture check as `turn_record.ps1`, then writes the reader page with `stream_reader.ps1`. |
@@ -124,8 +124,8 @@ The phone reads through the door, not straight off the port. It shows every conn
 agent's cursor with the agent's name under it, one active bubble per cursor (the latest),
 and the latest capture from `logs/stream/stream.jsonl`; it updates live while agents work.
 A released cursor stays on the page and fades out over `SKYDIVE_FADE_SECONDS` (default 4),
-then is removed. The page does not carry read records; the cursor owner reads them with
-`bubble_read` using its own name.
+then is removed. The page does not carry read records; the cursor owner reads them and the
+reader count with `bubble_read` using its own name.
 
 - `GET /` returns the page. The initial state is rendered into the HTML, and the page polls
 `GET /state` every 500 ms and redraws cursors, names, bubbles and the latest capture.

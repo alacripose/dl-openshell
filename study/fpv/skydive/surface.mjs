@@ -792,7 +792,10 @@ function toolBubbleRead(a) {
     const view = list.map((b) => {
         const copy = { ...b };
         delete copy.read_by;
-        if (b.agent === reader) copy.read_by = b.read_by || [];
+        if (b.agent === reader) {
+            copy.read_by = b.read_by || [];
+            copy.read_count = copy.read_by.length;
+        }
         return copy;
     });
     const result = {
