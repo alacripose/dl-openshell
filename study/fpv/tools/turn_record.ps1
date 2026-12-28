@@ -26,9 +26,9 @@ param(
 #      to logs/stream/stream.jsonl,
 #   4. writes the reader page logs/stream/latest-turn.html through stream_reader.ps1 and fails
 #      loudly with a stderr line and exit 3 when the capture hash check does not pass.
-# A door commit triggers this script by itself through the git post-commit hook
-# (study/fpv/tools/git-post-commit.sh copied to .git/hooks/post-commit), with the commit author's
-# name as -Session.
+# A door commit triggers this script by itself through the tracked git hook
+# .githooks/post-commit (the repository sets core.hooksPath to .githooks), with the commit
+# author's name as -Session.
 #
 # Read mode:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Read latest

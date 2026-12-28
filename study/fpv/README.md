@@ -178,11 +178,7 @@ The same one call runs by hand or from a loop:
 powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
 ```
 
-Install the hook on a fresh clone with this command:
-
-```powershell
-cp study/fpv/tools/git-post-commit.sh .git/hooks/post-commit
-```
+The hook lives in `.githooks/post-commit`, and the repository sets `core.hooksPath` to `.githooks`. Every clone therefore runs this hook on each commit.
 
 The hook gets the agent's name from the commit author. The turn id comes from the door turn. It is `door-` plus the first twelve characters of the commit the door carried.
 
