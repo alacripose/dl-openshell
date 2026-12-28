@@ -8,9 +8,11 @@
 # load; the roster wins when both exist. The check never opens the driver. A non-civilian author
 # (Ala, a plain tool) exits here with no record and no output.
 #
-# For a civilian author the hook makes the one turn-record call. turn_record.ps1 takes the
-# capture, the cursor point and the agent's own name, writes the stream record and the reader
-# page, and checks the capture hash against the record.
+# For a civilian author the hook publishes the turn record over the skydive surface
+# (study/fpv/skydive/client.mjs turn-publish), which takes the capture, builds the same
+# openlock.turn-record/1 record, checks the capture hash and writes the reader page. When the
+# surface is unreachable (client exit 6) the hook falls back to the local turn_record.ps1 so a
+# commit never loses its record.
 #   * exit 0: record and page written; the door output stays clean (no notice line).
 #   * exit 4: the screen capture failed; one loud stderr line and the commit stands.
 #   * other non-zero: a loud refusal on stderr (for example a hash mismatch).
@@ -23,14 +25,26 @@ if ! powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/study/fpv/to
     exit 0
 fi
 short=$(git rev-parse --short HEAD 2>/dev/null)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/study/fpv/tools/turn_record.ps1" -Session "$author" >/dev/null
-code=$?
+head=$(git rev-parse HEAD 2>/dev/null)
+ticket=$(git log -1 --format=%B 2>/dev/null | sed -n 's/^[Tt]icket: *//p' | head -n 1)
+if [ -n "$ticket" ]; then
+    node "$root/study/fpv/skydive/client.mjs" turn-publish --agent "$author" --head "$head" --ticket "$ticket" >/dev/null 2>&1
+    code=$?
+else
+    node "$root/study/fpv/skydive/client.mjs" turn-publish --agent "$author" --head "$head" >/dev/null 2>&1
+    code=$?
+fi
+if [ "$code" -eq 6 ]; then
+    # Surface unreachable: fall back to the local writer so the record is not lost.
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/study/fpv/tools/turn_record.ps1" -Session "$author" >/dev/null
+    code=$?
+fi
 if [ "$code" -eq 4 ]; then
     echo "TURN RECORD SKIPPED: screen capture failed for commit $short; the commit stands" >&2
     exit 0
 fi
 if [ "$code" -ne 0 ]; then
-    echo "TURN RECORD REFUSED: turn_record.ps1 exited $code for commit $short" >&2
+    echo "TURN RECORD REFUSED: skydive turn-publish exited $code for commit $short" >&2
     exit 1
 fi
 exit 0

@@ -1,0 +1,6 @@
+frame verified: blake3:cd1ceb00fb48fd15ad3feb14a88d15bbe3b516f2de133524d20299b73074f9bf signed by 2 distinct keys
+{
+  "held": false,
+  "refusal": "unknown-civilian",
+  "detail": "'Nobody' is not a known civilian name in the family roster at F:\\Documents\\systems_orchestration_manager\\orchestration-devkit\\roster.json"
+}

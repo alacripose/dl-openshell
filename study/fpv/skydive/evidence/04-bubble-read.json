@@ -1,0 +1,23 @@
+{
+  "held": true,
+  "tool": "bubble_read",
+  "at": "2026-12-28T08:41:42.374Z",
+  "count": 1,
+  "bubbles": [
+    {
+      "id": "sable-1798447302148-1",
+      "agent": "Sable",
+      "host": "windows",
+      "text": "Sable here: skydive surface open, bubbles read from above.",
+      "at": "2026-12-28T08:41:42.148Z",
+      "ttl_seconds": 120,
+      "expires_at": "2026-12-28T08:43:42.148Z",
+      "cursor": {
+        "x": 1500,
+        "y": 400
+      }
+    }
+  ],
+  "driver_bubble": false,
+  "detail": "bubbles live on the surface; cua-driver 0.28.2 has no bubble call"
+}

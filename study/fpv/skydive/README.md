@@ -1,0 +1,108 @@
+# Skydive: streamed cursor surface per connected agent
+
+Skydive turns Lark's local halo-cursor and turn-record scripts into one streamed MCP surface
+for the family. It is Node.js ESM (no dependencies) under `study/fpv/skydive/`.
+
+## Start the surface
+
+```
+node study/fpv/skydive/surface.mjs
+```
+
+Defaults: TLS on `127.0.0.1:8942`, stream folder `logs/stream` (untracked), host name
+`windows`, quiet release after 120 s with no agent move. Environment overrides:
+`SKYDIVE_HOST`, `SKYDIVE_PORT`, `SKYDIVE_TLS_CERT/KEY/CA`, `SKYDIVE_KEY_A/B`,
+`SKYDIVE_DOOR`, `OPENLOCK_HALO_DRIVER`, `SKYDIVE_STREAM_DIR`, `OPENLOCK_FAMILY_ROSTER`,
+`SKYDIVE_QUIET_STOP_SECONDS`, `SKYDIVE_GLIDE_MS`, `SKYDIVE_FRAME_TTL_MS`.
+
+Transport is TLS only, using the family desk certificate (`office keys/certs/desktop.pem`)
+and the family CA (`ca.pem`). The server requires an authorized family client certificate
+(`keys/certs/desk-client.pem`); a peer without one is refused in the handshake.
+
+## Talk to it
+
+Use `client.mjs` (family client certificate, verifies every reply frame):
+
+```
+node study/fpv/skydive/client.mjs tools
+node study/fpv/skydive/client.mjs call cursor_start '{"agent":"Sable"}'
+node study/fpv/skydive/client.mjs call cursor_move '{"agent":"Sable","x":1500,"y":400}'
+node study/fpv/skydive/client.mjs call bubble_show '{"agent":"Sable","text":"hello from Sable"}'
+node study/fpv/skydive/client.mjs call bubble_read '{}'
+node study/fpv/skydive/client.mjs call stream_read '{}'
+node study/fpv/skydive/client.mjs call stream_read '{"agent":"Sable"}'
+node study/fpv/skydive/client.mjs call turn_publish '{"agent":"Sable"}'
+node study/fpv/skydive/client.mjs call turn_read '{"turn":"latest"}'
+node study/fpv/skydive/client.mjs turn-publish --agent Sable --head <commit> --ticket <ticket>
+```
+
+Raw protocol: newline-framed JSON-RPC over TLS. Every request must include `"stream":true`;
+a request without it is refused with `non-streamed-format`. Methods: `initialize`,
+`tools/list`, `tools/call`. Every reply frame is `{sequence, digest, body, signers,
+signatures, started_ms, expires_ms}` where `digest` is `blake3:<hex>` of the body JSON and
+two distinct Ed25519 signatures cover
+`frame\x1f<sequence>\x1f<digest>\x1f<started_ms>\x1f<expires_ms>`. The client checks the
+digest and both signatures on every reply and refuses `probe-stale`, `frame-tampered`,
+`signature-absent`, `signature-not-dual` or `signature-invalid`.
+
+## Tools
+
+| tool | what it does |
+| --- | --- |
+| `cursor_start` | Starts the agent's own cua-driver session, named after the agent (the driver shows that name under the arrow), theme `cua.default` (Cua Driver's built-in theme from trycua/cua, borrowed under MIT, not family work), glide 900 ms, idle hide 60 s, and moves the cursor to its resting point (default 1700, 260). The name must be in the family roster. |
+| `cursor_move` | Moves the agent's own cursor to x, y and records the point. |
+| `bubble_show` | Shows a text bubble above the agent's cursor for 1 to 300 seconds. |
+| `bubble_read` | Reads the active bubbles on the surface so another cursor can read them. |
+| `stream_read` | Lists connected streams, or reads one connected agent's stream events. Every civilian can read every connected agent's stream. |
+| `turn_publish` | Takes one desktop capture and publishes the `openlock.turn-record/1` record with the same shape and SHA-256 capture check as `turn_record.ps1`, then writes the reader page with `stream_reader.ps1`. |
+| `turn_read` | Reads a record back (latest or by turn id) and checks the capture file against the record SHA-256. |
+
+Refusals carry `held:false`, a named `refusal` and a `detail`. Non-civilians get
+`unknown-civilian`, missing sessions get `session-absent`, non-windows hosts get
+`host-not-this-surface`, a missing driver gets `driver-absent`.
+
+## Streams
+
+One stream per connected agent: `logs/stream/agents/<Agent>.jsonl`. Each line is an
+`openlock.skydive-event/1` event (`connected`, `cursor`, `bubble`, `turn`, `released`) with
+`agent`, `host` and `seq`. Cursor points also append to `logs/stream/cursor.jsonl` in the
+existing `openlock.cursor-point/1` shape. Turn records keep the existing paths and shape:
+`logs/stream/turns/<turn>.json`, appended to `logs/stream/stream.jsonl`, captures under
+`logs/stream/captures/`, reader page `logs/stream/latest-turn.html`.
+
+The surface page `logs/stream/skydive.html` carries what the driver cannot draw: each
+connected agent's cursor point, its name below the arrow, and its active bubble above it.
+
+Quiet release: the surface re-enables nothing and moves nothing by itself. After 120 s with
+no `cursor_move` from an agent it disables the cursor, ends its driver session and appends a
+`released` event.
+
+## Bubbles: driver gap and seam
+
+`cua-driver` 0.28.2 `list-tools` has no call that sets bubble text above a cursor; the only
+session label is the agent name under the cursor. The surface therefore carries the bubble
+itself: `bubble_show` stores it with the caller's cursor point, renders it above the cursor
+in `logs/stream/skydive.html` and serves it to other civilians through `bubble_read`. Each
+`bubble_show` reply says `driver_bubble:false`. When the driver gains the call (a name such
+as `set_agent_cursor_bubble`), it plugs into the single seam `driverShowBubble()` in
+`surface.mjs`.
+
+## Host seam (Debian)
+
+The surface names its host `windows`. Every session, event and refusal carries that host.
+A request naming another host is refused by name `host-not-this-surface`; nothing here
+reaches for or assumes the Debian machine, which belongs to Marlowe and Oriel. A Debian-side
+surface can attach through its own host name and the same stream schema; joining the
+streams is a later piece owned with Marlowe and Oriel.
+
+## Hook
+
+`.githooks/post-commit` checks the author with `turn_record.ps1 -CheckName` as before, then
+for a civilian author publishes the record over the surface with
+`client.mjs turn-publish`. When the surface is unreachable (exit 6) it falls back to the
+local `turn_record.ps1` so a commit never loses its record.
+
+## Proof
+
+`study/fpv/skydive/evidence/` holds the real call outputs from the proof run
+(`01-cursor-start` through `11-refusal-point-missing`) and `proof.json` with the summary.

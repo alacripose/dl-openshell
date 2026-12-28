@@ -1,0 +1,19 @@
+{
+  "held": true,
+  "tool": "stream_read",
+  "streams": [
+    {
+      "agent": "Sable",
+      "host": "windows",
+      "cursor": {
+        "x": 1500,
+        "y": 400
+      },
+      "connected": true,
+      "stream": "logs/stream/agents/Sable.jsonl",
+      "events": 3
+    }
+  ],
+  "count": 1,
+  "detail": "one stream per connected agent; pass agent to read its events"
+}

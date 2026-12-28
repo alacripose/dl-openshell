@@ -1,0 +1,6 @@
+frame verified: blake3:06a42aed17c9aa1e50866ac8ee6d7f887a54e1014bc51df9a1a894b020ee937f signed by 2 distinct keys
+{
+  "held": false,
+  "refusal": "session-absent",
+  "detail": "no cursor session for 'Ori'; call cursor_start first"
+}
