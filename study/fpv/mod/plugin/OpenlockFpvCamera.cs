@@ -50,7 +50,7 @@ public sealed class OpenlockFpvCamera
             }
             else
             {
-                Hold(controller, cfg, heroKey, mode);
+                Hold(controller, cfg);
             }
 
             AppliedCount = _applied.Count;
@@ -71,23 +71,18 @@ public sealed class OpenlockFpvCamera
         camera.Lerp(CameraSetting.VerticalOffset, 0f, eye, cfg.LerpSeconds);
         camera.Lerp(CameraSetting.HorizontalOffset, 0f, side, cfg.LerpSeconds);
 
-        Hold(controller, cfg, heroKey, mode);
+        Hold(controller, cfg);
     }
 
-    private static void Hold(CCitadelPlayerController controller, OpenlockFpvConfig cfg, string heroKey, string mode)
+    private static void Hold(CCitadelPlayerController controller, OpenlockFpvConfig cfg)
     {
         var camera = controller.Camera;
-        var eye = OpenlockFpvHeroTable.EyeHeightUnits(heroKey);
-        var side = mode == "lowered" ? cfg.LoweredSideOffset : 0f;
 
-        // Hold the end value of every lerp; a camera setting snaps back to the game's value when a
-        // change ends, so the hold is renewed every frame.
-        camera.Maintain(CameraSetting.Distance, cfg.HoldSeconds, 0f);
-        camera.Maintain(CameraSetting.VerticalOffset, cfg.HoldSeconds, 0f);
-        camera.Maintain(CameraSetting.HorizontalOffset, cfg.HoldSeconds, 0f);
-
-        _ = eye;
-        _ = side;
+        // Keep the end value of each lerp: Maintain starts after the lerp's duration, so the
+        // setting holds at the target value instead of snapping back to the game's value.
+        camera.Maintain(CameraSetting.Distance, cfg.HoldSeconds, cfg.LerpSeconds);
+        camera.Maintain(CameraSetting.VerticalOffset, cfg.HoldSeconds, cfg.LerpSeconds);
+        camera.Maintain(CameraSetting.HorizontalOffset, cfg.HoldSeconds, cfg.LerpSeconds);
     }
 
     /// <summary>Gives every player's camera back to the game by clearing only this plugin's context.</summary>

@@ -1,21 +1,45 @@
 {
-  "schema": "openlock.fpv.live-proof/1",
-  "ticket": "T-LARK-0002",
+  "schema": "openlock.fpv.live-proof/2",
+  "ticket": "T-LARK-0003",
   "date": "2026-12-28",
   "attempted": true,
+  "deadworks": {
+    "version": "v0.6.10",
+    "release": "https://github.com/Deadworks-net/deadworks/releases/tag/v0.6.10",
+    "tagCommit": "31b922aa69641c8c60c6d9d4fa02888a1cb94922",
+    "assetSha256": "87e1f3f0589d1e14661f3302d9c1e54f90d9d9575f3c8195bc02d3133e09ce13",
+    "backupOfPrevious": "study/fpv/mod/.scratch/deadworks/backup-v0.6.2",
+    "evidence": "study/fpv/evidence/deadworks-v0610.json"
+  },
   "route": "local dedicated Deadworks server on the desktop game install",
   "command": "deadworks.exe -dedicated -console -dev -insecure -allow_no_lobby_connect +tv_citadel_auto_record 0 +spec_replay_enable 0 +tv_enable 0 +citadel_upload_replay_enabled 0 +hostport 27067 +map dl_midtown",
+  "deadlockBuild": 6965,
+  "bootstrapAccepted": true,
+  "bootstrapRefusalCleared": "Deadlock build 6965 is not supported by this version of Deadworks (4 of its signatures were not found)",
   "pluginDllCopiedToManagedPlugins": true,
-  "pluginDllRemovedAfterAttempt": true,
+  "pluginVersion": "1.2.0",
+  "pluginLoadObserved": true,
+  "pluginLoadLine": "[PluginLoader] Loaded plugin: openlock-fpv",
+  "serverLogs": [
+    "study/fpv/mod/proof/live-server-v0610.log",
+    "study/fpv/mod/proof/live-server-v0610b.log"
+  ],
   "refusal": {
-    "point": "deadworks.exe bootstrap before plugin load",
-    "code": "unsupported-deadlock-build-6965",
-    "line1": "[bootstrap] [CRT] Failed to load data: Failed to find signatures: CCitadelGameRules::BuildGameSessionManifest, CCitadelPlayerPawn::AbilityThink, CCitadelPlayerPawn::SellItem, CitadelAbilityVData::CanImbueAbility",
-    "line2": "[bootstrap] [CRT] Deadlock build 6965 is not supported by this version of Deadworks (4 of its signatures were not found). The game has most likely been updated: install a newer Deadworks release."
+    "point": "deadworks.exe match spawn after bootstrap and plugin load",
+    "code": "out-of-memory-commit-limit",
+    "line1": "FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 92034376 ****",
+    "line2": "Encountered error.",
+    "minidump": "deadworks_2026_1227_201945_0_error.mdmp",
+    "attempt1Line": "FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 24 ****",
+    "attempt1Minidump": "deadworks_2026_1227_201831_0_accessviolation.mdmp",
+    "freeVirtualMemoryKBAtIdle": 44548,
+    "totalVirtualMemoryKB": 29671792,
+    "pagefile": "C:\\pagefile.sys, 12722 MB, fixed",
+    "driveCFreeMB": 137
   },
-  "serverLog": "study/fpv/mod/proof/live-server.log",
+  "clientState": "the running Deadlock client was in an active online match with other players; not used for the local match and no local client was launched",
   "matchReached": false,
-  "pluginLoadObserved": false,
   "captures": [],
-  "openItem": "Upgrade Deadworks to a release that supports Deadlock build 6965, then run one match and capture first person with the reticle centred and lowered."
+  "openItem": "close Deadlock, free commit memory (add pagefile headroom on D: or close unused apps), run the full install.ps1 for the openlock_fpv addon, and connect a fresh local client",
+  "oneThingToUnblock": "close Deadlock and free commit memory (add pagefile headroom on D:, or close unused apps), then run the full install.ps1 and connect a fresh local client"
 }

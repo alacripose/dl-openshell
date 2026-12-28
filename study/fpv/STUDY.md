@@ -249,10 +249,63 @@ The local dedicated server refused at the `deadworks.exe` bootstrap, before plug
 
 Open item: upgrade Deadworks to a release that supports the installed Deadlock build. Then run one match and capture the centred and lowered reticle states.
 
+## T-LARK-0003: Deadworks build 6965 and live route
+
+The words for this pass come from the family prose writers in prose-fundamentals. `family_prose_gate.py --root study/fpv` reports pass with 0 findings.
+
+Deadworks upstream carries the newer signature table and API for this Deadlock build. The upstream project published the release, and the merged build pull regenerated the game API. I installed v0.6.10 over v0.6.2 and kept the old files in `mod/.scratch/deadworks/backup-v0.6.2`.
+
+No local rebuild ran, because the newer source tag already carries the fix. This machine lacks the required Visual Studio, protobuf and drive C: space.
+
+| Deadworks fact | Value |
+|---|---|
+| Release | v0.6.10 |
+| Tag commit | `31b922aa69641c8c60c6d9d4fa02888a1cb94922` |
+| Release zip SHA-256 | `87e1f3f0589d1e14661f3302d9c1e54f90d9d9575f3c8195bc02d3133e09ce13` |
+| Build 6965 pull | PR 123, merge commit `65d9ea2627031f5a76f1250330a29f76a954cdb3` |
+| Signature table SHA-256 | `6c2a1fb4f71183e2a5b29057565f1c9c36ff0832c084138f68e49105983333f3` |
+| Receipt | `study/fpv/evidence/deadworks-v0610.json` |
+
+### Four missing signatures
+
+| Signature | Change in v0.6.10 | Why |
+|---|---|---|
+| `CCitadelGameRules::BuildGameSessionManifest` | tail changes from `4C 8B F2` to `48 8D 0D` | build 6965 has `lea rcx,[rip+...]` after the prologue |
+| `CCitadelPlayerPawn::SellItem` | pattern shortens to `40 55 53 41 54 41 55 41 57 48 8D 6C 24` | bytes after the stack setup changed |
+| `CitadelAbilityVData::CanImbueAbility` | pattern starts `48 89 74 24 ?? 57 48 83 EC ?? 0F B6 41 ?? 48 8B FA` | build 6965 saves rsi and rdi, not rbx, rbp and rsi |
+| `CCitadelPlayerPawn::AbilityThink` | pattern unchanged | v0.6.10 resolves and hooks it, `Hooked CCitadelPlayerPawn::AbilityThink` |
+
+### Live route
+
+| Live fact | Value |
+|---|---|
+| Bootstrap result | accepted build 6965, no refusal |
+| Plugin load | observed, `openlock-fpv` v1.2.0 |
+| Match spawn | stopped at `Spawn Server: dl_midtown` |
+| Refusal | `FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 92034376 ****` |
+| First attempt refusal | `FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 24 ****` |
+| Free virtual memory at idle | 44,548 KB of 29,671,792 KB |
+| Pagefile | 12,722 MB, fixed on drive C: |
+| Drive C: free | 137 MB |
+| Running client | in an active online match, not used for the local match |
+| Match reached | false |
+| In-game captures | none |
+| Receipts | `study/fpv/mod/proof/live-proof.json`, `study/fpv/mod/proof/live-server-v0610*.log` |
+
+The server log shows `.NET runtime initialized`, `Hooked CCitadelGameRules::BuildGameSessionManifest`, `Hooked CCitadelPlayerPawn::AbilityThink`, and `[PluginLoader] Loaded plugin: openlock-fpv`. The server stopped at match spawn with an out-of-memory minidump. No match started and no capture ran.
+
+### Plugin and witness follow-ups
+
+The camera hold now passes `LerpSeconds` as the `Maintain` delay. Before this change, `Maintain` started at delay `0` and did not keep the lerp end value. The plugin now mounts `openlock_fpv.xml` and sends `fpv_reticle` and `fpv_hero` values to the overlay host.
+
+These changes build with `0` warnings and `0` errors. They did not run in a live match.
+
+The witness metrics line fits the canvas width. The Node test passes all checks. I regenerated the witness captures.
+
 ## Open items and limits
 
-- The local live route refused at the Deadworks bootstrap on the installed Deadlock build. The plugin compiles against `DeadworksManaged.Api.dll`, but no match loaded it.
+- The local live route loaded the plugin but stopped at match spawn on an out-of-memory minidump. An in-game match needs free commit memory and a fresh local client.
 - Panorama files were not mounted in game. The shared module runs in the browser witness and the Node test. In-game proof stays open.
-- We did not run the full installer on this desktop. The game was open and drive C: had little free space.
+- We did not run the full installer on this desktop. The game was open, an online match was active, and drive C: had little free space.
 - Shader internals stay unmeasured. Source2Viewer could not decompile the `.vcs` files.
 - Halo claims come from Buffy's summary of the video transcript.

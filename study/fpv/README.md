@@ -96,8 +96,32 @@ The receipt is `evidence/fpv-node-test.json`.
 
 ## Live match attempt
 
-The local dedicated server refused to boot with our plugin at the `deadworks.exe` bootstrap, before plugin load. It reported an unsupported Deadlock build and missed four signatures. The log is `mod/proof/live-server.log` and the receipt is `mod/proof/live-proof.json`.
+Deadworks v0.6.10 accepted the installed Deadlock build. The bootstrap resolved the four missing signatures, and the server loaded `openlock-fpv` v1.2.0.
 
-No match started, the plugin did not load, and no in-game capture ran.
+| Live fact | Value |
+|---|---|
+| Deadworks version | v0.6.10, tag commit `31b922aa` |
+| Deadworks build 6965 pull | PR 123, merge commit `65d9ea26` |
+| Deadlock build | 6965 |
+| Bootstrap refusal | none |
+| Plugin load | observed, `[PluginLoader] Loaded plugin: openlock-fpv` |
+| Match spawn | stopped at `Spawn Server: dl_midtown` |
+| Refusal | `FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 92034376 ****` |
+| Free virtual memory at idle | `44,548 KB` of `29,671,792 KB` |
+| Pagefile | `12,722 MB`, fixed on drive C: |
+| Drive C: free | `137 MB` |
+| Minidump | `deadworks_2026_1227_201945_0_error.mdmp` |
+| Receipts | `evidence/deadworks-v0610.json`, `mod/proof/live-proof.json` |
+| Server logs | `mod/proof/live-server-v0610.log`, `mod/proof/live-server-v0610b.log` |
 
-Open item: upgrade Deadworks to a release that supports the installed Deadlock build. Then run one match and capture the centred and lowered reticle states.
+The second refusal is memory. Free virtual memory was low with the server idle, and the pagefile stays fixed on drive C:.
+
+A second attempt stopped with an out-of-memory minidump during match spawn. The running Deadlock client was in an active online match with other players. I did not use that client.
+
+The installer packs `openlock_fpv`, but I have not mounted it in the game. `install.ps1` did not run.
+
+The plugin camera hold now starts `Maintain` after `LerpSeconds`. The plugin mounts the overlay and sends `fpv_reticle` and `fpv_hero` values.
+
+These plugin changes build, but they did not run in a live match.
+
+One thing to unblock: close Deadlock and free commit memory. Add pagefile headroom on D: or close unused apps. Then run the full `install.ps1` and connect a fresh local client.
