@@ -1,0 +1,3 @@
+{"schema":"openlock.skydive-life/1","at":"2026-12-28T09:36:46.902Z","action":"shutdown","pid":16104,"reason":"idle-no-agent-working","connected":[],"idle_stop_seconds":3,"quiet_stop_seconds":5}
+{"schema":"openlock.skydive-life/1","at":"2026-12-28T09:42:53.937Z","action":"start","pid":8536,"project":"openlock","host":"127.0.0.1","port":8942,"page_port":8943,"surface_host":"windows","restored_bubbles":0,"restored_capture":"door-fc2af6a9e91f","smooth_decay":0.6,"quiet_stop_seconds":10,"idle_stop_seconds":5}
+{"schema":"openlock.skydive-life/1","at":"2026-12-28T09:43:00.116Z","action":"shutdown","pid":8536,"reason":"surface-stop","stopped_by":"Sable","connected":[],"idle_stop_seconds":5,"quiet_stop_seconds":10}
