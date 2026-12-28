@@ -1,6 +1,7 @@
 param(
     [string]$Session = 'Lark',
     [string]$Turn = '',
+    [string]$DoorResult = '',
     [Nullable[int]]$X = $null,
     [Nullable[int]]$Y = $null,
     [string]$StreamDir = '',
@@ -12,11 +13,14 @@ param(
 #
 # Publish mode (default):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
+#   The turn id comes from the door turn: door- plus the first twelve characters of the commit the
+#   door carried (from -DoorResult <json>, or from the current git HEAD when -DoorResult is
+#   omitted). -Turn overrides the id.
 #   1. takes one desktop capture with cua-driver get_desktop_state,
 #   2. finds the cursor point:
 #        - -X and -Y when given (the agent moved its own cursor there),
 #        - the driver's reported position when it reports one,
-#        - the cursor point the halo loop last wrote to logs/stream/cursor/<Session>.json,
+#        - the last point for this session in logs/stream/cursor.jsonl (append-only cursor list),
 #        - the resting spot (1700, 260) as the last fallback,
 #   3. writes logs/stream/captures/<turn>.png, logs/stream/turns/<turn>.json and appends one line
 #      to logs/stream/stream.jsonl.
@@ -97,7 +101,29 @@ if (-not (Test-Path -LiteralPath $driver)) {
 New-Item -ItemType Directory -Force -Path (Join-Path $StreamDir 'turns') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $StreamDir 'captures') | Out-Null
 
-$turnId = if ($Turn) { ($Turn -replace '[^A-Za-z0-9._-]', '-') } else { 'turn-' + (Get-Date).ToString('yyyyMMdd-HHmmss') }
+$doorHead = ''
+$doorTicket = ''
+if ($DoorResult) {
+    try {
+        $dj = Get-Content -LiteralPath $DoorResult -Raw | ConvertFrom-Json
+        if ($dj.head) { $doorHead = [string]$dj.head }
+        if ($dj.ticket) { $doorTicket = [string]$dj.ticket }
+    } catch { }
+}
+if (-not $doorHead) {
+    try {
+        $h = (& git -C $repoRoot log -1 --format=%H 2>$null | Out-String).Trim()
+        if ($h) { $doorHead = $h }
+    } catch { }
+}
+if ($Turn) {
+    $turnId = ($Turn -replace '[^A-Za-z0-9._-]', '-')
+} elseif ($doorHead) {
+    $cleanHead = ($doorHead -replace '[^A-Za-z0-9]', '').ToLowerInvariant()
+    $turnId = 'door-' + $cleanHead.Substring(0, [math]::Min(12, $cleanHead.Length))
+} else {
+    $turnId = 'turn-' + (Get-Date).ToString('yyyyMMdd-HHmmss')
+}
 
 $scr = Get-DriverJson 'get_screen_size' '{}'
 $sw = 1920
@@ -121,14 +147,18 @@ if ($null -eq $px) {
     }
 }
 if ($null -eq $px) {
-    $cf = Join-Path $StreamDir ('cursor\' + $Session + '.json')
+    $cf = Join-Path $StreamDir 'cursor.jsonl'
     if (Test-Path -LiteralPath $cf) {
         try {
-            $cj = Get-Content -LiteralPath $cf -Raw | ConvertFrom-Json
-            if ($null -ne $cj.x -and $null -ne $cj.y) {
-                $px = [int]$cj.x
-                $py = [int]$cj.y
-                $src = 'loop'
+            $lines = Get-Content -LiteralPath $cf
+            for ($i = $lines.Count - 1; $i -ge 0; $i--) {
+                $cj = $lines[$i] | ConvertFrom-Json
+                if ([string]$cj.session -eq $Session -and $null -ne $cj.x -and $null -ne $cj.y) {
+                    $px = [int]$cj.x
+                    $py = [int]$cj.y
+                    $src = 'loop'
+                    break
+                }
             }
         } catch { }
     }
@@ -167,6 +197,7 @@ $rec = [ordered]@{
         sha256 = (Get-Sha256 $capPath)
         bytes = (Get-Item -LiteralPath $capPath).Length
     }
+    door = [ordered]@{ head = $doorHead; ticket = $doorTicket }
     producer = 'study/fpv/tools/turn_record.ps1'
 }
 $json = $rec | ConvertTo-Json -Depth 8

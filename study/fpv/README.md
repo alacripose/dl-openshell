@@ -124,6 +124,12 @@ Two separate tools move the cursor. The receipt names both.
 
 The family rule is that the cursor stays on while an agent connects and works. That holds with games open and in any color.
 
+### The arrow theme
+
+The arrow is the built-in theme `cua.default` under the MIT licence. It comes from Cua Driver, the open-source trycua/cua project. The family borrows it under MIT and does not claim it as family work.
+
+To get a family theme, build a custom theme with `cua-driver cursor-theme` and install it locally.
+
 ### Start the family cursor
 
 This cursor is the agent's own cursor. Each connected agent has one. It is not a follower of the human mouse pointer.
@@ -170,11 +176,15 @@ The shared stream lives in `logs/stream` inside the openlock folder. It holds on
 
 After each door turn, run this command. It takes one desktop capture and writes one record. The record carries the capture, the agent's cursor point and the agent's name.
 
+The turn id comes from the door turn by default. It is `door-` plus the first twelve characters of the commit the door carried.
+
+Pass `-DoorResult <file>` to read the head and ticket from the door result JSON. `-Turn` overrides the id.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File study/fpv/tools/turn_record.ps1 -Session Lark
 ```
 
-The loop writes each point it moves the cursor to into `logs/stream/cursor/<session>.json`. The turn record takes the cursor point from the driver when the driver reports one. When the driver reports none, it takes the point from that cursor file.
+The loop appends each point it moves the cursor to as one line in `logs/stream/cursor.jsonl`. The turn record takes the cursor point from the driver when the driver reports one. When the driver reports none, it takes the last point for that session from the cursor list.
 
 Pass `-X` and `-Y` to set the point directly, for example after the agent moved the cursor itself.
 
@@ -183,11 +193,11 @@ The record lands in `logs/stream/turns/<turn>.json` and adds one line to `logs/s
 | Tool | Job | Reuse |
 |---|---|---|
 | `soul-lens/tools/drive.py` | Moves the real pointer. It focuses the game window and parks the real pointer out of the way. | `drive.py focus`, then `drive.py move <x> <y>`. Set `OPENLOCK_CURSOR_CONTROLLER` to use another copy. |
-| `cua-driver` agent cursor | Draws the agent's own halo arrow as a click-through overlay. The theme color animates. It never moves the real pointer. | See below. Set `OPENLOCK_HALO_DRIVER` to use another copy. |
+| `cua-driver` agent cursor | Draws the agent cursor with Cua Driver's built-in theme `cua.default` (borrowed under MIT) as a click-through overlay. The theme color animates, and it never moves the real pointer. | See below. Set `OPENLOCK_HALO_DRIVER` to use another copy. |
 
 On this machine the halo client is `AppData/Local/Programs/Cua/cua-driver/bin/cua-driver.exe` (cua-driver 0.28.2). The scheduled task `cua-driver-serve` starts its daemon at logon on the named pipe `\\.\pipe\cua-driver`. The daemon config is `~/.cua-driver/config.json`, with `agent_cursor.enabled` true.
 
-The pink arrow is the agent cursor theme `cua.default` version 2.0.0 (profile `cua-driver-actions-v2`). The script turns it on for the session `openlock-fpv` with these calls. Put the JSON argument on standard input, because PowerShell removes its double quotes from a direct argument.
+The pink arrow is Cua Driver's built-in theme `cua.default` version 2.0.0 (profile `cua-driver-actions-v2`), borrowed under MIT. The script turns it on for the session `openlock-fpv` with these calls. Put the JSON argument on standard input, because PowerShell removes its double quotes from a direct argument.
 
 ```powershell
 '{"session":"openlock-fpv","enabled":true}' | cua-driver.exe call set_agent_cursor_enabled

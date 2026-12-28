@@ -15,7 +15,8 @@ param(
 # moves it over the MCP surface to what it reads or acts on:
 #   cua-driver.exe call move_cursor  {"session":"<Session>","x":<X>,"y":<Y>}
 # The overlay is click-through and never moves the real mouse pointer. The driver draws the
-# session label under the arrow, so each civilian passes their own name as -Session.
+# session label under the arrow, so each civilian passes their own name as -Session. The arrow
+# theme cua.default is Cua Driver's built-in theme (trycua/cua, MIT), not a family theme.
 #
 # What this loop does:
 #   1. opens cursor session <Session> with theme cua.default, animation on and a 900 ms glide,
@@ -29,7 +30,7 @@ param(
 #      so the newest point stays in charge and early jitter drops out with no stored history,
 #   5. re-places the cursor at the resting spot only when the driver says it is hidden
 #      (get_session cursor_visible is false), and revives the session every KeepAliveSeconds.
-#   6. writes each point it moves the cursor to into logs/stream/cursor/<Session>.json, so a
+#   6. appends each point it moves the cursor to, as one line in logs/stream/cursor.jsonl, so a
 #      turn record can name the agent's cursor point.
 # The driver hides an idle cursor after one minute and caps idle_hide_ms at one minute. The
 # session also expires after a few minutes without activity. That is why the loop checks in.
@@ -42,7 +43,7 @@ if (-not (Test-Path -LiteralPath $driver)) { throw "cua-driver not found at $dri
 
 $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $streamDir = Join-Path $repoRoot 'logs\stream'
-$cursorDir = Join-Path $streamDir 'cursor'
+$cursorFile = Join-Path $streamDir 'cursor.jsonl'
 
 function Call-Cua {
     param([string]$Tool, [string]$Json)
@@ -86,7 +87,7 @@ function Get-HaloCenter {
 function Write-CursorPoint {
     param([int]$Px, [int]$Py, [string]$Source)
     try {
-        if (-not (Test-Path -LiteralPath $cursorDir)) { New-Item -ItemType Directory -Force -Path $cursorDir | Out-Null }
+        if (-not (Test-Path -LiteralPath $streamDir)) { New-Item -ItemType Directory -Force -Path $streamDir | Out-Null }
         $rec = [ordered]@{
             schema = 'openlock.cursor-point/1'
             stream = 'family-screen'
@@ -96,8 +97,7 @@ function Write-CursorPoint {
             source = $Source
             at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
         }
-        $path = Join-Path $cursorDir ($Session + '.json')
-        [System.IO.File]::WriteAllText($path, ($rec | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::AppendAllText($cursorFile, (($rec | ConvertTo-Json -Compress) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
     } catch { }
 }
 
