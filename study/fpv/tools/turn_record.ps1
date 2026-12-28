@@ -29,7 +29,9 @@ param(
 # A door commit triggers this script by itself through the tracked git hook
 # .githooks/post-commit (the repository sets core.hooksPath to .githooks), with the commit
 # author's name as -Session. The script records only when -Session is a known civilian name in
-# study/fpv/tools/civilian-names.txt.
+# the family roster (OPENLOCK_FAMILY_ROSTER overrides the default office roster). When the roster
+# fails to load, it falls back to study/fpv/tools/civilian-names.txt; the roster wins when both
+# exist.
 # The ticket comes from the DEVKIT_TICKET env var when the door sets one, else from -DoorResult,
 # and the commit head carries it when there is none; the record never invents a ticket.
 # Exit codes: 0 record and page written, 3 hash check refused, 4 screen capture skipped (the
@@ -103,16 +105,37 @@ if ($Read) {
     if ($match) { exit 0 } else { exit 2 }
 }
 
-$namesFile = Join-Path $PSScriptRoot 'civilian-names.txt'
-$knownCivilian = $false
-if (Test-Path -LiteralPath $namesFile) {
-    foreach ($line in (Get-Content -LiteralPath $namesFile)) {
-        $name = ($line -replace '#.*', '').Trim()
-        if ($name -and ($name -ieq $Session)) { $knownCivilian = $true; break }
+$rosterFile = $env:OPENLOCK_FAMILY_ROSTER
+if (-not $rosterFile) { $rosterFile = 'F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json' }
+$rosterNames = @()
+if (Test-Path -LiteralPath $rosterFile) {
+    try {
+        $rj = Get-Content -LiteralPath $rosterFile -Raw -ErrorAction Stop | ConvertFrom-Json
+        if ($rj -and $rj.members) {
+            foreach ($m in $rj.members) {
+                $n = ([string]$m.name).Trim()
+                if ($n) { $rosterNames += $n }
+            }
+        }
+    } catch { $rosterNames = @() }
+}
+$nameSource = 'the family roster at ' + $rosterFile
+if ($rosterNames.Count -eq 0) {
+    $namesFile = Join-Path $PSScriptRoot 'civilian-names.txt'
+    $nameSource = 'study/fpv/tools/civilian-names.txt'
+    if (Test-Path -LiteralPath $namesFile) {
+        foreach ($line in (Get-Content -LiteralPath $namesFile)) {
+            $name = ($line -replace '#.*', '').Trim()
+            if ($name) { $rosterNames += $name }
+        }
     }
 }
+$knownCivilian = $false
+foreach ($name in $rosterNames) {
+    if ($name -ieq $Session) { $knownCivilian = $true; break }
+}
 if (-not $knownCivilian) {
-    [Console]::Error.WriteLine("TURN RECORD REFUSED: '$Session' is not a known civilian name in study/fpv/tools/civilian-names.txt")
+    [Console]::Error.WriteLine("TURN RECORD REFUSED: '$Session' is not a known civilian name in $nameSource")
     exit 5
 }
 

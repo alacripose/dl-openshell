@@ -170,7 +170,11 @@ The shared stream lives in `logs/stream` inside the openlock folder. It holds on
 
 A door turn writes the record by itself. After every commit, the git post-commit hook calls one script with the commit author's name as the session. The script takes one desktop capture, the cursor point and the agent's name.
 
-The hook records only when the commit author is a known civilian name. The roster sits in `study/fpv/tools/civilian-names.txt`, one name per line, so a new civilian is a one-line change. A commit by Ala or a plain tool writes no record and prints nothing.
+The hook records only when the commit author is a known civilian name. The names come from the family roster file at `F:/Documents/systems_orchestration_manager/orchestration-devkit/roster.json`. Set `OPENLOCK_FAMILY_ROSTER` to read another copy.
+
+When the roster fails to load, the hook falls back to `study/fpv/tools/civilian-names.txt`. The roster wins when both exist, so a new civilian flows in without editing the list.
+
+A commit by Ala or a plain tool writes no record and prints nothing.
 
 The script writes the record and the page in the same call. It checks the capture hash and stops with a loud refusal and a non-zero exit on a mismatch.
 
