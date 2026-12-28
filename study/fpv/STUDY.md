@@ -418,11 +418,54 @@ It writes the last two hundred lines of each log. Ready, connect and capture lin
 
 The script parser passed. The refusal check exited 3 with one line on stdout and empty stderr. No server, client or match started.
 
+## T-LARK-0008: height table finish and 44-hero pose run
+
+The height table now carries the base game vmdl source for every hero. All 44 base game models read with a standing pivot and a crouching pivot. No hero is unreadable.
+
+Each record keeps the hero name, both pivot heights and the `sourceFile` path. The `unreadable` list is empty. A future failed model will keep its hero, source file and reason.
+
+`extract_heights.py` now writes `sourceFile` for each hero and records failures with a reason. `build_heights.py` derives the table from the raw record and checks the base hero map.
+
+The height values did not change. `OpenlockFpvHeroTable.cs` keeps the same 44 hero values. I did not rebuild the addon VPK and plugin DLL from the earlier release.
+
+The node test ran the pose solver for all 44 heroes. It used idle, walk, recoil, reload and lean with both reticles. The run covers every hero, animation and reticle pair.
+
+| Animation | Reticle centred clearance | Reticle lowered clearance |
+|---|---|---|
+| idle | 0.233 | 0.176 |
+| walk | 0.241 | 0.194 |
+| recoil | 0.211 | 0.135 |
+| reload | 0.293 | 0.208 |
+| lean | 0.248 | 0.189 |
+
+The clearance range is about 0.13 to 0.29 view units across all states. The lowest value is recoil with the reticle lowered. The highest value is reload with the reticle centred.
+
+No hero gun enters the aim zone. All states stay inside the view and all aim errors stay under 1e-6 degrees. `failedHeroes` is empty in `evidence/fpv-node-test.json`.
+
+The pose solver does not read hero height. Hero height sets the camera height and the left ruler. All 44 heroes therefore return the same clearance range.
+
+The check proves the model across the full table. It does not prove the view in game.
+
+No hero fails the aim-zone check. The old raised-gun before pose still fails the centre guard in section 6. That pose is the before case and no hero in the current table uses it.
+
+For a player, no base hero puts the gun over the reticle in the solver. This holds with either reticle setting.
+
+The node test receipt keeps the same path. It adds `heroTable.sourceFiles`, `heroTable.unreadable` and `heroPoseMatrix`.
+
+| Check receipt fact | Value |
+|---|---|
+| Node test | 149 checks, 0 failed |
+| Node test receipt | `evidence/fpv-node-test.json` |
+| Prose gate receipt | `evidence/prose-gate.json` |
+
+The source files for all 44 heroes are present in `evidence/base-vpk-list.log`. The table values still come from the base game VPK. The table uses no file from the reference mod.
+
 ## Open items and limits
 
 - The local live route loaded the plugin but stopped at match spawn on an out-of-memory minidump. An in-game match needs free commit memory and a fresh local client.
 - Panorama files were not mounted in game. The shared module runs in the browser witness and the Node test. In-game proof stays open.
 - We did not run the full installer on this desktop. The game was open, an online match was active, and drive C: had little free space.
 - This pass added the capture script, hero switch, reticle convar and manual mount fallback. The live capture waits for machine room.
+- All 44 hero height records come from base game vmdls. No hero model is unreadable. The pose matrix is a solver proof only.
 - Shader internals stay unmeasured. Source2Viewer could not decompile the `.vcs` files.
 - Halo claims come from Buffy's summary of the video transcript.

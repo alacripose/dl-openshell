@@ -5,6 +5,9 @@ window.OPENLOCK_FPV_HEIGHTS = {
   "unitsToMetres": 0.01905,
   "source": "Base game hero vmdl files (game/citadel/pak01_dir.vpk) for all 44 hero models, decompiled with Source2Viewer: standing_pivot and crouching_pivot attachment origins plus CitadelCameraSettings_t game keys. No file from mod 762993 is used.",
   "measuredOn": "2026-12-28",
+  "readableCount": 44,
+  "unreadableCount": 0,
+  "unreadable": [],
   "heroes": {
     "abrams": {
       "display": "Abrams",
@@ -13,7 +16,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.9751,
       "crouchHeightM": 1.3579,
       "cameraHeightStandingUnits": 100.0,
-      "cameraHeightCrouchingUnits": 70.0
+      "cameraHeightCrouchingUnits": 70.0,
+      "sourceFile": "models/heroes_wip/abrams/abrams.vmdl_c"
     },
     "archer": {
       "display": "Archer (Vindicta)",
@@ -22,7 +26,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.5359,
       "crouchHeightM": 1.0239,
       "cameraHeightStandingUnits": 80.0,
-      "cameraHeightCrouchingUnits": 50.0
+      "cameraHeightCrouchingUnits": 50.0,
+      "sourceFile": "models/heroes_staging/archer/archer.vmdl_c"
     },
     "artist": {
       "display": "Artist",
@@ -31,7 +36,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6764,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 79.12,
-      "cameraHeightCrouchingUnits": 50.6
+      "cameraHeightCrouchingUnits": 50.6,
+      "sourceFile": "models/heroes_wip/artist/artist.vmdl_c"
     },
     "astro": {
       "display": "Astro",
@@ -40,7 +46,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6869,
       "crouchHeightM": 1.0954,
       "cameraHeightStandingUnits": 85.0,
-      "cameraHeightCrouchingUnits": 54.0
+      "cameraHeightCrouchingUnits": 54.0,
+      "sourceFile": "models/heroes_staging/astro/astro.vmdl_c"
     },
     "baba": {
       "display": "Baba",
@@ -49,7 +56,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.9431,
       "crouchHeightM": 1.2382,
       "cameraHeightStandingUnits": 107.0,
-      "cameraHeightCrouchingUnits": 62.0
+      "cameraHeightCrouchingUnits": 62.0,
+      "sourceFile": "models/heroes_wip/baba/baba.vmdl_c"
     },
     "bebop": {
       "display": "Bebop",
@@ -58,7 +66,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8621,
       "crouchHeightM": 1.424,
       "cameraHeightStandingUnits": 92.0,
-      "cameraHeightCrouchingUnits": 62.0
+      "cameraHeightCrouchingUnits": 62.0,
+      "sourceFile": "models/heroes_staging/bebop/bebop.vmdl_c"
     },
     "bookworm": {
       "display": "Bookworm",
@@ -67,7 +76,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.5773,
       "crouchHeightM": 1.0516,
       "cameraHeightStandingUnits": 79.12,
-      "cameraHeightCrouchingUnits": 50.6
+      "cameraHeightCrouchingUnits": 50.6,
+      "sourceFile": "models/heroes_wip/bookworm/bookworm.vmdl_c"
     },
     "chessmaster": {
       "display": "Chessmaster",
@@ -76,7 +86,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7145,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 79.12,
-      "cameraHeightCrouchingUnits": 50.6
+      "cameraHeightCrouchingUnits": 50.6,
+      "sourceFile": "models/heroes_wip/chessmaster/chessmaster.vmdl_c"
     },
     "chrono": {
       "display": "Chrono",
@@ -85,7 +96,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7602,
       "crouchHeightM": 1.3202,
       "cameraHeightStandingUnits": 89.25,
-      "cameraHeightCrouchingUnits": 56.7
+      "cameraHeightCrouchingUnits": 56.7,
+      "sourceFile": "models/heroes_staging/chrono/chrono.vmdl_c"
     },
     "deadpack": {
       "display": "Deadpack",
@@ -94,7 +106,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8097,
       "crouchHeightM": 1.2573,
       "cameraHeightStandingUnits": 95.0,
-      "cameraHeightCrouchingUnits": 62.0
+      "cameraHeightCrouchingUnits": 62.0,
+      "sourceFile": "models/heroes_wip/deadpack/deadpack.vmdl_c"
     },
     "digger": {
       "display": "Digger",
@@ -103,7 +116,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8097,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 93.0,
-      "cameraHeightCrouchingUnits": 68.0
+      "cameraHeightCrouchingUnits": 68.0,
+      "sourceFile": "models/heroes_staging/digger/digger.vmdl_c"
     },
     "doorman": {
       "display": "Doorman",
@@ -112,7 +126,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8002,
       "crouchHeightM": 1.2001,
       "cameraHeightStandingUnits": 90.3,
-      "cameraHeightCrouchingUnits": 54.6
+      "cameraHeightCrouchingUnits": 54.6,
+      "sourceFile": "models/heroes_wip/doorman_v2/doorman.vmdl_c"
     },
     "drifter": {
       "display": "Drifter",
@@ -121,7 +136,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7964,
       "crouchHeightM": 1.2049,
       "cameraHeightStandingUnits": 90.0,
-      "cameraHeightCrouchingUnits": 71.3
+      "cameraHeightCrouchingUnits": 71.3,
+      "sourceFile": "models/heroes_wip/drifter/drifter.vmdl_c"
     },
     "dynamo": {
       "display": "Dynamo",
@@ -130,7 +146,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8628,
       "crouchHeightM": 1.4085,
       "cameraHeightStandingUnits": 97.52,
-      "cameraHeightCrouchingUnits": 68.9
+      "cameraHeightCrouchingUnits": 68.9,
+      "sourceFile": "models/heroes_wip/dynamo/dynamo.vmdl_c"
     },
     "familiar": {
       "display": "Familiar",
@@ -139,7 +156,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.3602,
       "crouchHeightM": 1.0687,
       "cameraHeightStandingUnits": 70.0,
-      "cameraHeightCrouchingUnits": 55.0
+      "cameraHeightCrouchingUnits": 55.0,
+      "sourceFile": "models/heroes_wip/familiar/familiar_wip.vmdl_c"
     },
     "fencer": {
       "display": "Fencer",
@@ -148,7 +166,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8202,
       "crouchHeightM": 1.0401,
       "cameraHeightStandingUnits": 89.0,
-      "cameraHeightCrouchingUnits": 54.0
+      "cameraHeightCrouchingUnits": 54.0,
+      "sourceFile": "models/heroes_wip/fencer/fencer.vmdl_c"
     },
     "frank": {
       "display": "Frank",
@@ -157,7 +176,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.9431,
       "crouchHeightM": 1.1659,
       "cameraHeightStandingUnits": 100.0,
-      "cameraHeightCrouchingUnits": 71.4
+      "cameraHeightCrouchingUnits": 71.4,
+      "sourceFile": "models/heroes_wip/frank/frank.vmdl_c"
     },
     "geist": {
       "display": "Geist",
@@ -166,7 +186,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7812,
       "crouchHeightM": 1.2573,
       "cameraHeightStandingUnits": 92.4,
-      "cameraHeightCrouchingUnits": 59.4
+      "cameraHeightCrouchingUnits": 59.4,
+      "sourceFile": "models/heroes_wip/geist/geist.vmdl_c"
     },
     "gigawatt_prisoner": {
       "display": "Gigawatt Prisoner",
@@ -175,7 +196,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7145,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 84.0,
-      "cameraHeightCrouchingUnits": 50.0
+      "cameraHeightCrouchingUnits": 50.0,
+      "sourceFile": "models/heroes_staging/gigawatt_prisoner/gigawatt_prisoner.vmdl_c"
     },
     "haze": {
       "display": "Haze",
@@ -184,7 +206,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6431,
       "crouchHeightM": 1.0954,
       "cameraHeightStandingUnits": 86.0,
-      "cameraHeightCrouchingUnits": 55.0
+      "cameraHeightCrouchingUnits": 55.0,
+      "sourceFile": "models/heroes_staging/haze/haze.vmdl_c"
     },
     "hornet": {
       "display": "Hornet",
@@ -193,7 +216,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6642,
       "crouchHeightM": 1.5362,
       "cameraHeightStandingUnits": 84.48,
-      "cameraHeightCrouchingUnits": 48.0
+      "cameraHeightCrouchingUnits": 48.0,
+      "sourceFile": "models/heroes_staging/hornet_v3/hornet.vmdl_c"
     },
     "inferno": {
       "display": "Inferno",
@@ -202,7 +226,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8002,
       "crouchHeightM": 1.1001,
       "cameraHeightStandingUnits": 94.0,
-      "cameraHeightCrouchingUnits": 50.0
+      "cameraHeightCrouchingUnits": 50.0,
+      "sourceFile": "models/heroes_wip/inferno/inferno.vmdl_c"
     },
     "ivy": {
       "display": "Ivy",
@@ -211,7 +236,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.4478,
       "crouchHeightM": 0.9954,
       "cameraHeightStandingUnits": 76.0,
-      "cameraHeightCrouchingUnits": 53.2
+      "cameraHeightCrouchingUnits": 53.2,
+      "sourceFile": "models/heroes_wip/ivy/ivy.vmdl_c"
     },
     "kelvin": {
       "display": "Kelvin",
@@ -220,7 +246,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7145,
       "crouchHeightM": 1.2573,
       "cameraHeightStandingUnits": 85.0,
-      "cameraHeightCrouchingUnits": 58.0
+      "cameraHeightCrouchingUnits": 58.0,
+      "sourceFile": "models/heroes_staging/kelvin_v2/kelvin.vmdl_c"
     },
     "lash": {
       "display": "Lash",
@@ -229,7 +256,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7611,
       "crouchHeightM": 1.4676,
       "cameraHeightStandingUnits": 92.02,
-      "cameraHeightCrouchingUnits": 62.06
+      "cameraHeightCrouchingUnits": 62.06,
+      "sourceFile": "models/heroes_wip/lash/lash.vmdl_c"
     },
     "magician": {
       "display": "Magician",
@@ -238,7 +266,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8097,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 86.0,
-      "cameraHeightCrouchingUnits": 54.0
+      "cameraHeightCrouchingUnits": 54.0,
+      "sourceFile": "models/heroes_staging/magician_v2/magician.vmdl_c"
     },
     "mcginnis": {
       "display": "Mcginnis",
@@ -247,7 +276,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6871,
       "crouchHeightM": 1.2344,
       "cameraHeightStandingUnits": 81.0,
-      "cameraHeightCrouchingUnits": 57.24
+      "cameraHeightCrouchingUnits": 57.24,
+      "sourceFile": "models/heroes_wip/mcginnis/mcginnis.vmdl_c"
     },
     "mirage": {
       "display": "Mirage",
@@ -256,7 +286,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8097,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 89.0,
-      "cameraHeightCrouchingUnits": 54.0
+      "cameraHeightCrouchingUnits": 54.0,
+      "sourceFile": "models/heroes_staging/mirage_v2/mirage.vmdl_c"
     },
     "nano": {
       "display": "Nano",
@@ -265,7 +296,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7526,
       "crouchHeightM": 1.2049,
       "cameraHeightStandingUnits": 77.0,
-      "cameraHeightCrouchingUnits": 54.0
+      "cameraHeightCrouchingUnits": 54.0,
+      "sourceFile": "models/heroes_staging/nano/nano_v2/nano.vmdl_c"
     },
     "necro": {
       "display": "Necro",
@@ -274,7 +306,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6764,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 79.12,
-      "cameraHeightCrouchingUnits": 50.6
+      "cameraHeightCrouchingUnits": 50.6,
+      "sourceFile": "models/heroes_wip/necro/necro.vmdl_c"
     },
     "nurse": {
       "display": "Nurse",
@@ -283,7 +316,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7907,
       "crouchHeightM": 1.2382,
       "cameraHeightStandingUnits": 84.4561,
-      "cameraHeightCrouchingUnits": 55.1625
+      "cameraHeightCrouchingUnits": 55.1625,
+      "sourceFile": "models/heroes_wip/nurse/nurse.vmdl_c"
     },
     "pocket": {
       "display": "Pocket",
@@ -292,7 +326,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7922,
       "crouchHeightM": 1.3442,
       "cameraHeightStandingUnits": 85.0,
-      "cameraHeightCrouchingUnits": 53.0
+      "cameraHeightCrouchingUnits": 53.0,
+      "sourceFile": "models/heroes_wip/pocket/pocket.vmdl_c"
     },
     "priest": {
       "display": "Priest",
@@ -301,7 +336,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7145,
       "crouchHeightM": 1.1901,
       "cameraHeightStandingUnits": 83.0,
-      "cameraHeightCrouchingUnits": 58.0
+      "cameraHeightCrouchingUnits": 58.0,
+      "sourceFile": "models/heroes_wip/priest/priest.vmdl_c"
     },
     "punkgoat": {
       "display": "Punkgoat",
@@ -310,7 +346,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.9383,
       "crouchHeightM": 1.1454,
       "cameraHeightStandingUnits": 100.0,
-      "cameraHeightCrouchingUnits": 70.0
+      "cameraHeightCrouchingUnits": 70.0,
+      "sourceFile": "models/heroes_wip/punkgoat/punkgoat.vmdl_c"
     },
     "ratking": {
       "display": "Ratking",
@@ -319,7 +356,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 2.0955,
       "crouchHeightM": 1.3335,
       "cameraHeightStandingUnits": 93.0,
-      "cameraHeightCrouchingUnits": 68.0
+      "cameraHeightCrouchingUnits": 68.0,
+      "sourceFile": "models/heroes_wip/ratking/ratking.vmdl_c"
     },
     "shiv": {
       "display": "Shiv",
@@ -328,7 +366,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8088,
       "crouchHeightM": 1.3076,
       "cameraHeightStandingUnits": 85.0,
-      "cameraHeightCrouchingUnits": 73.0
+      "cameraHeightCrouchingUnits": 73.0,
+      "sourceFile": "models/heroes_staging/shiv/shiv.vmdl_c"
     },
     "unicorn": {
       "display": "Unicorn",
@@ -337,7 +376,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6192,
       "crouchHeightM": 1.143,
       "cameraHeightStandingUnits": 86.0,
-      "cameraHeightCrouchingUnits": 55.0
+      "cameraHeightCrouchingUnits": 55.0,
+      "sourceFile": "models/heroes_wip/unicorn/unicorn.vmdl_c"
     },
     "vampirebat": {
       "display": "Vampirebat",
@@ -346,7 +386,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7435,
       "crouchHeightM": 1.1887,
       "cameraHeightStandingUnits": 86.32,
-      "cameraHeightCrouchingUnits": 56.16
+      "cameraHeightCrouchingUnits": 56.16,
+      "sourceFile": "models/heroes_wip/vampirebat/vampirebat.vmdl_c"
     },
     "viper": {
       "display": "Viper",
@@ -355,7 +396,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.6431,
       "crouchHeightM": 1.3144,
       "cameraHeightStandingUnits": 88.0,
-      "cameraHeightCrouchingUnits": 56.0
+      "cameraHeightCrouchingUnits": 56.0,
+      "sourceFile": "models/heroes_staging/viper/viper.vmdl_c"
     },
     "viscous": {
       "display": "Viscous",
@@ -364,7 +406,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7145,
       "crouchHeightM": 1.3716,
       "cameraHeightStandingUnits": 80.0,
-      "cameraHeightCrouchingUnits": 58.0
+      "cameraHeightCrouchingUnits": 58.0,
+      "sourceFile": "models/heroes_staging/viscous/viscous.vmdl_c"
     },
     "warden": {
       "display": "Warden",
@@ -373,7 +416,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8517,
       "crouchHeightM": 1.4813,
       "cameraHeightStandingUnits": 90.72,
-      "cameraHeightCrouchingUnits": 62.64
+      "cameraHeightCrouchingUnits": 62.64,
+      "sourceFile": "models/heroes_staging/warden/warden.vmdl_c"
     },
     "werewolf": {
       "display": "Werewolf",
@@ -382,7 +426,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7907,
       "crouchHeightM": 1.2382,
       "cameraHeightStandingUnits": 84.4561,
-      "cameraHeightCrouchingUnits": 55.1625
+      "cameraHeightCrouchingUnits": 55.1625,
+      "sourceFile": "models/heroes_wip/werewolf/werewolf.vmdl_c"
     },
     "wraith": {
       "display": "Wraith",
@@ -391,7 +436,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.7831,
       "crouchHeightM": 1.3621,
       "cameraHeightStandingUnits": 87.36,
-      "cameraHeightCrouchingUnits": 56.6
+      "cameraHeightCrouchingUnits": 56.6,
+      "sourceFile": "models/heroes_wip/wraith/wraith.vmdl_c"
     },
     "yamato": {
       "display": "Yamato",
@@ -400,7 +446,8 @@ window.OPENLOCK_FPV_HEIGHTS = {
       "eyeHeightM": 1.8802,
       "crouchHeightM": 1.2001,
       "cameraHeightStandingUnits": 90.0,
-      "cameraHeightCrouchingUnits": 60.0
+      "cameraHeightCrouchingUnits": 60.0,
+      "sourceFile": "models/heroes_staging/yamato_v2/yamato.vmdl_c"
     }
   },
   "default": {

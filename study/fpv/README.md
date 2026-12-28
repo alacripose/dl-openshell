@@ -266,3 +266,31 @@ The release note covers player changes, both reticle settings, install needs, ro
 The capture script widens the one retry to 30 seconds. It records the wait and outcome.
 
 It restores `gameinfo.gi` from backup and writes marked log tails. It commits the live receipt through the door. It still never calls `install.ps1`.
+
+### T-LARK-0008 hero table and 44-hero pose run
+
+The height table now names the base game vmdl source for every hero. All 44 base game hero models have records. Each record keeps the hero name, pivot heights and source file path.
+
+No hero model is unreadable. The table carries an unreadable list for any future failure. That list records the hero, source file and reason.
+
+| T-LARK-0008 fact | Value |
+|---|---|
+| Hero records | 44 |
+| Source model paths | 44, all under `models/heroes_staging` or `models/heroes_wip` in `game/citadel/pak01_dir.vpk` |
+| Unreadable heroes | 0 |
+| Unreadable list | `[]` in `mod/data/hero-heights.json` and `evidence/base-heroes/heights-summary.json` |
+| Node test | 149 checks, 0 failed |
+| Pose states | 44 heroes x 5 animations x 2 reticles, 440 states |
+| Clearance range | 0.135 to 0.293 view units |
+| Lowest state | recoil, reticle lowered, clearance 0.135 |
+| Highest state | reload, reticle centred, clearance 0.293 |
+| Aim-zone failures | none, `failedHeroes: []` in `evidence/fpv-node-test.json` |
+| Receipts | `evidence/fpv-node-test.json`, `evidence/base-heroes/heights-summary.json` |
+
+The pose solver does not read hero height. Hero height sets the camera height and the left ruler. All 44 heroes therefore return the same clearance range in the solver.
+
+The run is a model proof, not an in-game capture.
+
+No hero fails the aim-zone check. The old raised-gun before pose still fails the centre guard in the node test. No hero in the current table uses that pose.
+
+For a player, none of the 44 base heroes puts the gun over the reticle in the solver. This holds with either reticle setting.

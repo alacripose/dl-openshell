@@ -120,6 +120,80 @@ for (const mode of ["centre", "lowered"]) {
 check("worst wall pose-to-aim error is under 1e-6 degrees", worstWallAim < 1e-6, worstWallAim);
 check("worst wall clearance stays at or above the wall margin", worstWallClearance >= Fpv.WALL_MARGIN - 1e-9, worstWallClearance);
 
+// 9. T-LARK-0008: the hero table names every source model and every unreadable hero. The pose
+//    solver covers all 44 heroes in idle, walk, recoil, reload and lean with both reticles.
+const heroPoseStates = [
+    { name: "idle", anim: {} },
+    { name: "walk", anim: { walkPhase: 0.8, idlePhase: 1.3 } },
+    { name: "recoil", anim: { recoil: 1.0 } },
+    { name: "reload", anim: { reload: 0.7 } },
+    { name: "lean", anim: { lean: 0.8 } }
+];
+const heroPoseModes = ["centre", "lowered"];
+const missingSources = names.filter((n) => typeof heights.heroes[n].sourceFile !== "string" || !/^models\/heroes_(staging|wip)\/.*\.vmdl_c$/.test(heights.heroes[n].sourceFile));
+check("every hero names its base game vmdl source file", missingSources.length === 0, missingSources.join(", "));
+const heroSources = names.map((n) => heights.heroes[n].sourceFile);
+check("hero source files are distinct", new Set(heroSources).size === names.length, new Set(heroSources).size + " of " + names.length);
+const unreadable = Array.isArray(heights.unreadable) ? heights.unreadable : null;
+check("height table marks unreadable heroes with a source file and reason", unreadable !== null && unreadable.every((u) => u && u.hero && u.sourceFile && u.reason), unreadable === null ? "missing unreadable list" : unreadable.length + " unreadable");
+check("all 44 heroes read with both pivots and no unreadable reason", unreadable !== null && unreadable.length === 0 && names.every((n) => heights.heroes[n].eyeHeightM > 0.5 && heights.heroes[n].crouchHeightM > 0.3), unreadable === null ? "missing unreadable list" : unreadable.length + " unreadable");
+const poseMatrix = {
+    heroes: names.length,
+    animations: heroPoseStates.map((s) => s.name),
+    modes: heroPoseModes.slice(),
+    states: 0,
+    clearanceMin: Infinity,
+    clearanceMax: -Infinity,
+    minState: null,
+    maxState: null,
+    failedHeroes: [],
+    failures: [],
+    perHero: {}
+};
+let insideFailures = 0;
+let aimFailures = 0;
+for (const hero of names) {
+    const row = { states: 0, minClearance: Infinity, maxClearance: -Infinity, failedStates: [] };
+    for (const st of heroPoseStates) {
+        for (const mode of heroPoseModes) {
+            const m = Fpv.measure(mode, st.anim);
+            const clearance = m.gunGuardClearance;
+            poseMatrix.states++;
+            row.states++;
+            if (clearance < row.minClearance) row.minClearance = clearance;
+            if (clearance > row.maxClearance) row.maxClearance = clearance;
+            if (clearance < poseMatrix.clearanceMin) {
+                poseMatrix.clearanceMin = clearance;
+                poseMatrix.minState = { hero, animation: st.name, mode, clearance };
+            }
+            if (clearance > poseMatrix.clearanceMax) {
+                poseMatrix.clearanceMax = clearance;
+                poseMatrix.maxState = { hero, animation: st.name, mode, clearance };
+            }
+            if (!m.gunInsideView) insideFailures++;
+            if (m.aimErrorDeg >= 1e-6) aimFailures++;
+            if (m.gunInCentre || !m.gunInsideView || m.aimErrorDeg >= 1e-6) {
+                const failure = { hero, animation: st.name, mode, clearance, gunInCentre: m.gunInCentre, gunInsideView: m.gunInsideView, aimErrorDeg: m.aimErrorDeg };
+                poseMatrix.failures.push(failure);
+                row.failedStates.push({ animation: st.name, mode, gunInCentre: m.gunInCentre, gunInsideView: m.gunInsideView, aimErrorDeg: m.aimErrorDeg });
+                if (!poseMatrix.failedHeroes.includes(hero)) poseMatrix.failedHeroes.push(hero);
+            }
+        }
+    }
+    poseMatrix.perHero[hero] = row;
+}
+const expectedPoseStates = names.length * heroPoseStates.length * heroPoseModes.length;
+check("pose solver ran 44 heroes x 5 animations x 2 reticles", poseMatrix.states === 440 && expectedPoseStates === 440, poseMatrix.states + " of " + expectedPoseStates);
+check("every hero ran all 10 pose and reticle states", names.every((n) => poseMatrix.perHero[n].states === heroPoseStates.length * heroPoseModes.length), names.length + " heroes");
+check("no hero gun enters the aim zone in any named pose or reticle", poseMatrix.failedHeroes.length === 0, poseMatrix.failedHeroes.join(", "));
+check("every hero gun stays inside the view in all named poses", insideFailures === 0, insideFailures + " outside");
+check("every hero pose aims at the reticle under 1e-6 degrees", aimFailures === 0, aimFailures + " aim errors");
+check("lowest pose clearance stays at or above 0.10 view units", poseMatrix.clearanceMin >= 0.10, poseMatrix.clearanceMin);
+check("pose clearance range is positive and bounded", poseMatrix.clearanceMax > poseMatrix.clearanceMin && poseMatrix.clearanceMax < 1, poseMatrix.clearanceMin.toFixed(4) + " to " + poseMatrix.clearanceMax.toFixed(4));
+const heroMins = names.map((n) => poseMatrix.perHero[n].minClearance);
+const heroMaxs = names.map((n) => poseMatrix.perHero[n].maxClearance);
+poseMatrix.allHeroesShareSameClearance = heroMins.every((v) => v === heroMins[0]) && heroMaxs.every((v) => v === heroMaxs[0]);
+
 const failed = checks.filter((c) => !c.ok);
 const receipt = {
     schema: "openlock.fpv.node-test/1",
@@ -135,7 +209,8 @@ const receipt = {
         lowered: ml,
         wall: wallMeasurements
     },
-    heroTable: { heroes: names.length, names: byEye },
+    heroTable: { heroes: names.length, names: byEye, sourceFiles: heroSources.length, unreadable: unreadable || [] },
+    heroPoseMatrix: poseMatrix,
     failures: failed
 };
 const out = path.join(__dirname, "..", "evidence", "fpv-node-test.json");

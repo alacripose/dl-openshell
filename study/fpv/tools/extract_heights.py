@@ -134,23 +134,30 @@ def parse(hero: str, text: str) -> dict:
 
 def main() -> int:
     raw = {"schema": "openlock.fpv.heights-raw/1", "unit": "Source 2 units (0.01905 m)",
-           "source": "Base game pak01_dir.vpk hero .vmdl files decompiled with Source2Viewer-CLI -o -", "heroes": {}}
-    failed = []
+           "source": "Base game pak01_dir.vpk hero .vmdl files decompiled with Source2Viewer-CLI -o -",
+           "heroes": {}, "unreadable": []}
+    unreadable = []
     for hero, path in HEROES.items():
         try:
             text = decompile(hero, path)
             rec = parse(hero, text)
+            rec["sourceFile"] = path
             raw["heroes"][hero] = rec
             piv = rec["attachments"]
             print(f"{hero:18s} stand={piv.get('standing_pivot')} crouch={piv.get('crouching_pivot')} cam={rec['camera'].get('cameraHeightStandingUnits')}", flush=True)
         except Exception as exc:  # noqa: BLE001
-            failed.append(hero)
+            unreadable.append({"hero": hero, "sourceFile": path, "reason": str(exc)[:300]})
             print(f"FAIL {hero}: {exc}", file=sys.stderr, flush=True)
+    for hero, rec in sorted(raw["heroes"].items()):
+        missing_keys = [k for k in ("standing_pivot", "crouching_pivot") if k not in rec.get("attachments", {})]
+        if missing_keys:
+            unreadable.append({"hero": hero, "sourceFile": rec.get("sourceFile", HEROES[hero]),
+                               "reason": "missing attachment: " + ", ".join(missing_keys)})
     raw["heroes"] = dict(sorted(raw["heroes"].items()))
+    raw["unreadable"] = unreadable
     OUT.write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
-    missing = [h for h, r in raw["heroes"].items() if "standing_pivot" not in r["attachments"] or "crouching_pivot" not in r["attachments"]]
-    print(f"wrote {OUT}: {len(raw['heroes'])} heroes; failed={failed}; missing pivots={missing}")
-    return 1 if failed else 0
+    print(f"wrote {OUT}: {len(raw['heroes'])} heroes; unreadable={unreadable}")
+    return 1 if unreadable else 0
 
 
 if __name__ == "__main__":

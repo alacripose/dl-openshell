@@ -40,7 +40,7 @@ A server console and a client console can set `dw_fpv_reticle`. The overlay rece
 
 `install.ps1` builds the addon VPK from `study/fpv/mod`. It copies the VPK and the plugin DLL.
 
-Run `install.ps1` only when the game is closed and Ala gives her word. The capture script uses a manual mount path and never calls `install.ps1`.
+Close the game and get Ala's word before you run `install.ps1`. The capture script uses a manual mount path and never calls `install.ps1`.
 
 ## How to turn it off
 
@@ -63,8 +63,29 @@ After steps 2 to 5, the game has no FPV addon and no FPV plugin. Step 6 restores
 
 Keep `game/citadel/deadworks_mods_off/pak01_dir.vpk` in place. The launcher keeps that copy.
 
+## Height table and pose check
+
+The height table covers all 44 base game hero models. Each hero record carries its name, pivot heights and source vmdl path. All 44 models read with both pivots.
+
+The unreadable list is empty. A future failed model will list its hero, source path and reason.
+
+The pose solver ran idle, walk, recoil, reload and lean for every hero. It ran both reticle settings and covered every pose state. The table below gives the clearance range.
+
+| Pose result | Value |
+|---|---|
+| Clearance range | 0.135 to 0.293 view units |
+| Lowest state | recoil, reticle lowered, clearance 0.135 |
+| Highest state | reload, reticle centred, clearance 0.293 |
+| Failed heroes | none |
+
+No hero gun sits in the aim zone in any state. A hero with its gun in the aim zone is a fault. None of the 44 base heroes has that fault in the solver.
+
+The pose solver does not read hero height. Hero height sets the camera height and the left ruler. All 44 heroes therefore return the same clearance range.
+
+The run proves the model across the table. It does not prove the view in game.
+
 ## What this mod does not do yet
 
 - No live match proof yet. No in-game capture has run.
-- The mod has height records for seven heroes so far: archer, haze, kelvin, viscous, shiv, bebop and abrams.
 - Wall clearance runs in the pose solver. It remains unproven in game.
+- The pose matrix covers the solver only. It does not prove the in-game view.

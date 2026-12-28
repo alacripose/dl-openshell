@@ -1,7 +1,7 @@
 {
   "schema": "openlock.fpv.node-test/1",
   "moduleVersion": "1.1.0",
-  "checks": 138,
+  "checks": 149,
   "failed": 0,
   "worstAimErrorDeg": 1.5902773407317584e-14,
   "worstWallAimErrorDeg": 1.2722218725854067e-14,
@@ -1514,7 +1514,307 @@
       "frank",
       "abrams",
       "ratking"
-    ]
+    ],
+    "sourceFiles": 44,
+    "unreadable": []
+  },
+  "heroPoseMatrix": {
+    "heroes": 44,
+    "animations": [
+      "idle",
+      "walk",
+      "recoil",
+      "reload",
+      "lean"
+    ],
+    "modes": [
+      "centre",
+      "lowered"
+    ],
+    "states": 440,
+    "clearanceMin": 0.1349144170780612,
+    "clearanceMax": 0.29294651356484225,
+    "minState": {
+      "hero": "abrams",
+      "animation": "recoil",
+      "mode": "lowered",
+      "clearance": 0.1349144170780612
+    },
+    "maxState": {
+      "hero": "abrams",
+      "animation": "reload",
+      "mode": "centre",
+      "clearance": 0.29294651356484225
+    },
+    "failedHeroes": [],
+    "failures": [],
+    "perHero": {
+      "abrams": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "archer": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "artist": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "astro": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "baba": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "bebop": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "bookworm": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "chessmaster": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "chrono": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "deadpack": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "digger": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "doorman": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "drifter": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "dynamo": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "familiar": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "fencer": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "frank": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "geist": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "gigawatt_prisoner": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "haze": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "hornet": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "inferno": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "ivy": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "kelvin": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "lash": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "magician": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "mcginnis": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "mirage": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "nano": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "necro": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "nurse": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "pocket": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "priest": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "punkgoat": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "ratking": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "shiv": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "unicorn": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "vampirebat": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "viper": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "viscous": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "warden": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "werewolf": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "wraith": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      },
+      "yamato": {
+        "states": 10,
+        "minClearance": 0.1349144170780612,
+        "maxClearance": 0.29294651356484225,
+        "failedStates": []
+      }
+    },
+    "allHeroesShareSameClearance": true
   },
   "failures": []
 }

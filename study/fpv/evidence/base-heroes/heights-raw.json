@@ -272,7 +272,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_wip/abrams/abrams.vmdl_c"
     },
     "archer": {
       "model": "archer.vmdl",
@@ -531,7 +532,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/archer/archer.vmdl_c"
     },
     "artist": {
       "model": "artist.vmdl",
@@ -762,7 +764,8 @@
         "m_flLookTargetMaxAngleRight": 45.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/artist/artist.vmdl_c"
     },
     "astro": {
       "model": "astro.vmdl",
@@ -1058,7 +1061,8 @@
         "m_flLookTargetMaxAngleRight": 10.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_staging/astro/astro.vmdl_c"
     },
     "baba": {
       "model": "baba.vmdl",
@@ -1317,7 +1321,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/baba/baba.vmdl_c"
     },
     "bebop": {
       "model": "bebop.vmdl",
@@ -1656,7 +1661,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/bebop/bebop.vmdl_c"
     },
     "bookworm": {
       "model": "bookworm.vmdl",
@@ -1942,7 +1948,8 @@
         "m_flLookTargetMaxAngleRight": 90.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/bookworm/bookworm.vmdl_c"
     },
     "chessmaster": {
       "model": "chessmaster.vmdl",
@@ -2233,7 +2240,8 @@
         "m_flLookTargetMaxAngleRight": 120.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/chessmaster/chessmaster.vmdl_c"
     },
     "chrono": {
       "model": "chrono.vmdl",
@@ -2499,7 +2507,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_staging/chrono/chrono.vmdl_c"
     },
     "deadpack": {
       "model": "deadpack.vmdl",
@@ -2753,7 +2762,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/deadpack/deadpack.vmdl_c"
     },
     "digger": {
       "model": "digger.vmdl",
@@ -2987,7 +2997,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/digger/digger.vmdl_c"
     },
     "doorman": {
       "model": "doorman.vmdl",
@@ -3276,7 +3287,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/doorman_v2/doorman.vmdl_c"
     },
     "drifter": {
       "model": "drifter.vmdl",
@@ -3515,7 +3527,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/drifter/drifter.vmdl_c"
     },
     "dynamo": {
       "model": "dynamo.vmdl",
@@ -3839,7 +3852,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/dynamo/dynamo.vmdl_c"
     },
     "familiar": {
       "model": "familiar_wip.vmdl",
@@ -4111,7 +4125,8 @@
         "m_flLookTargetMaxDistance": 350.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 1.0,
         "m_flLookTargetMaxAngleScaleWhileRunning": 1.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/familiar/familiar_wip.vmdl_c"
     },
     "fencer": {
       "model": "fencer.vmdl",
@@ -4382,7 +4397,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_wip/fencer/fencer.vmdl_c"
     },
     "frank": {
       "model": "frank.vmdl",
@@ -4656,7 +4672,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/frank/frank.vmdl_c"
     },
     "geist": {
       "model": "geist.vmdl",
@@ -4912,7 +4929,8 @@
         "m_flLookTargetMaxAngleRight": 90.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_wip/geist/geist.vmdl_c"
     },
     "gigawatt_prisoner": {
       "model": "gigawatt_prisoner.vmdl",
@@ -5311,7 +5329,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/gigawatt_prisoner/gigawatt_prisoner.vmdl_c"
     },
     "haze": {
       "model": "haze.vmdl",
@@ -5565,7 +5584,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/haze/haze.vmdl_c"
     },
     "hornet": {
       "model": "hornet.vmdl",
@@ -5809,7 +5829,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/hornet_v3/hornet.vmdl_c"
     },
     "inferno": {
       "model": "inferno.vmdl",
@@ -6115,7 +6136,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_wip/inferno/inferno.vmdl_c"
     },
     "ivy": {
       "model": "ivy.vmdl",
@@ -6391,7 +6413,8 @@
         "m_flLookTargetMaxAngleRight": 90.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/ivy/ivy.vmdl_c"
     },
     "kelvin": {
       "model": "kelvin.vmdl",
@@ -6652,7 +6675,8 @@
         "m_flLookTargetMaxAngleRight": 110.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_staging/kelvin_v2/kelvin.vmdl_c"
     },
     "lash": {
       "model": "lash.vmdl",
@@ -6916,7 +6940,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/lash/lash.vmdl_c"
     },
     "magician": {
       "model": "magician.vmdl",
@@ -7200,7 +7225,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/magician_v2/magician.vmdl_c"
     },
     "mcginnis": {
       "model": "mcginnis.vmdl",
@@ -7539,7 +7565,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/mcginnis/mcginnis.vmdl_c"
     },
     "mirage": {
       "model": "mirage.vmdl",
@@ -7845,7 +7872,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_staging/mirage_v2/mirage.vmdl_c"
     },
     "nano": {
       "model": "nano.vmdl",
@@ -8129,7 +8157,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/nano/nano_v2/nano.vmdl_c"
     },
     "necro": {
       "model": "necro.vmdl",
@@ -8360,7 +8389,8 @@
         "m_flLookTargetMaxAngleRight": 80.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/necro/necro.vmdl_c"
     },
     "nurse": {
       "model": "nurse.vmdl",
@@ -8624,7 +8654,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/nurse/nurse.vmdl_c"
     },
     "pocket": {
       "model": "pocket.vmdl",
@@ -8918,7 +8949,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/pocket/pocket.vmdl_c"
     },
     "priest": {
       "model": "priest.vmdl",
@@ -9207,7 +9239,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/priest/priest.vmdl_c"
     },
     "punkgoat": {
       "model": "punkgoat.vmdl",
@@ -9463,7 +9496,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.5
-      }
+      },
+      "sourceFile": "models/heroes_wip/punkgoat/punkgoat.vmdl_c"
     },
     "ratking": {
       "model": "ratking.vmdl",
@@ -9694,7 +9728,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 1.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/ratking/ratking.vmdl_c"
     },
     "shiv": {
       "model": "shiv.vmdl",
@@ -9968,7 +10003,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/shiv/shiv.vmdl_c"
     },
     "unicorn": {
       "model": "unicorn.vmdl",
@@ -10224,7 +10260,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_wip/unicorn/unicorn.vmdl_c"
     },
     "vampirebat": {
       "model": "vampirebat.vmdl",
@@ -10508,7 +10545,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/vampirebat/vampirebat.vmdl_c"
     },
     "viper": {
       "model": "viper.vmdl",
@@ -10779,7 +10817,8 @@
         "m_flLookTargetMaxAngleRight": 60.0,
         "m_flLookTargetMaxAngleScaleWhileJumping": 0.5,
         "m_flLookTargetMaxAngleScaleWhileRunning": 0.8
-      }
+      },
+      "sourceFile": "models/heroes_staging/viper/viper.vmdl_c"
     },
     "viscous": {
       "model": "viscous.vmdl",
@@ -11018,7 +11057,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/viscous/viscous.vmdl_c"
     },
     "warden": {
       "model": "warden.vmdl",
@@ -11297,7 +11337,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/warden/warden.vmdl_c"
     },
     "werewolf": {
       "model": "werewolf.vmdl",
@@ -11531,7 +11572,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/werewolf/werewolf.vmdl_c"
     },
     "wraith": {
       "model": "wraith.vmdl",
@@ -11755,7 +11797,8 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_wip/wraith/wraith.vmdl_c"
     },
     "yamato": {
       "model": "yamato.vmdl",
@@ -12009,7 +12052,9 @@
         "m_flStepHeight": 32.0,
         "m_flCollisionRadius": 20.0,
         "m_flCollisionHeight": 80.0
-      }
+      },
+      "sourceFile": "models/heroes_staging/yamato_v2/yamato.vmdl_c"
     }
-  }
+  },
+  "unreadable": []
 }

@@ -3,6 +3,8 @@
   "heroes": 44,
   "failed": [],
   "missingPivots": [],
+  "unreadable": [],
+  "sourceFiles": 44,
   "warden": {
     "eyeHeightM": 1.8517,
     "crouchHeightM": 1.4813
