@@ -1,0 +1,113 @@
+{
+  "schema": "openlock.fpv.deadworks-update/1",
+  "date": "2026-12-28",
+  "ticket": "T-LARK-0003",
+  "source": {
+    "project": "Deadworks-net/deadworks",
+    "release": "v0.6.10",
+    "releasePublished": "2026-12-27T21:37:24Z",
+    "tagCommit": "31b922aa69641c8c60c6d9d4fa02888a1cb94922",
+    "build6965Pull": {
+      "number": 123,
+      "title": "chore: regenerate the game API from build 6965",
+      "mergedAt": "2026-12-27T21:24:47Z",
+      "mergeCommit": "65d9ea2627031f5a76f1250330a29f76a954cdb3"
+    },
+    "asset": "deadworks-v0.6.10.zip",
+    "assetBytes": 5659120,
+    "assetSha256": "87e1f3f0589d1e14661f3302d9c1e54f90d9d9575f3c8195bc02d3133e09ce13",
+    "deadworksMemSha256": "6c2a1fb4f71183e2a5b29057565f1c9c36ff0832c084138f68e49105983333f3",
+    "used": "installed upstream v0.6.10; no local rebuild, because the newer source tag already carries the build 6965 signature table and API",
+    "localBuildNotRun": "README requires Visual Studio 2026, protobuf 3.21.8 static libprotobuf.lib and a nethost dir; this machine has Visual Studio 2022 BuildTools, no protobuf 3.21.8 build, and drive C: has under 200 MB free"
+  },
+  "previous": {
+    "version": "v0.6.2",
+    "refusal": "Deadlock build 6965 is not supported by this version of Deadworks (4 of its signatures were not found)",
+    "missingSignatures": [
+      "CCitadelGameRules::BuildGameSessionManifest",
+      "CCitadelPlayerPawn::AbilityThink",
+      "CCitadelPlayerPawn::SellItem",
+      "CitadelAbilityVData::CanImbueAbility"
+    ],
+    "backup": "study/fpv/mod/.scratch/deadworks/backup-v0.6.2"
+  },
+  "signatureChanges": [
+    {
+      "name": "CCitadelGameRules::BuildGameSessionManifest",
+      "v062": "48 89 54 24 ?? 48 89 4C 24 ?? 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? ?? ?? ?? 4C 8B F2",
+      "v0610": "48 89 54 24 ?? 48 89 4C 24 ?? 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? ?? ?? ?? 48 8D 0D",
+      "why": "the prologue tail in build 6965 server.dll is lea rcx,[rip+...] (48 8D 0D), not mov r14,rdx (4C 8B F2)"
+    },
+    {
+      "name": "CCitadelPlayerPawn::SellItem",
+      "v062": "40 55 53 41 54 41 55 41 57 48 8D 6C 24 80 48 81 EC 80 01 00 00 4C 8B E9 45 0F B6 E1 B9 04 00 00",
+      "v0610": "40 55 53 41 54 41 55 41 57 48 8D 6C 24",
+      "why": "shortened to the stable function prologue; the bytes after the stack setup changed in build 6965"
+    },
+    {
+      "name": "CitadelAbilityVData::CanImbueAbility",
+      "v062": "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 0F B6 41",
+      "v0610": "48 89 74 24 ?? 57 48 83 EC ?? 0F B6 41 ?? 48 8B FA",
+      "why": "build 6965 saves rsi and rdi (48 89 74 24 ?? 57) instead of rbx/rbp/rsi before the same movzx load"
+    },
+    {
+      "name": "CCitadelPlayerPawn::AbilityThink",
+      "v062": "48 89 4C 24 ?? 55 53 57 41 55 41 56 41 57",
+      "v0610": "48 89 4C 24 ?? 55 53 57 41 55 41 56 41 57",
+      "why": "pattern is the same in both tables; v0.6.10 resolves and hooks it, and the log shows Hooked CCitadelPlayerPawn::AbilityThink"
+    }
+  ],
+  "installedFiles": [
+    "game/bin/win64/deadworks.exe",
+    "game/bin/win64/managed/DeadworksManaged.Api.dll",
+    "game/bin/win64/managed/DeadworksManaged.Api.xml",
+    "game/bin/win64/managed/DeadworksManaged.dll",
+    "game/bin/win64/managed/DeadworksManaged.Game.dll",
+    "game/bin/win64/managed/DeadworksManaged.Game.xml",
+    "game/bin/win64/managed/DeadworksManaged.runtimeconfig.json",
+    "game/bin/win64/managed/Google.Protobuf.dll",
+    "game/bin/win64/managed/builtin/AdminPlugin.dll",
+    "game/citadel/cfg/deadworks_mem.jsonc"
+  ],
+  "bootEvidence": {
+    "log": "study/fpv/mod/proof/live-server-v0610.log",
+    "deadlockBuild": 6965,
+    "bootstrapRefusal": false,
+    "hooked": [
+      "CCitadelGameRules::BuildGameSessionManifest",
+      "CCitadelPlayerPawn::AbilityThink"
+    ],
+    "dotNetRuntime": ".NET runtime initialized",
+    "pluginLoaded": true,
+    "pluginLine": "[PluginLoader] Loaded plugin: openlock-fpv",
+    "pluginVersion": "1.2.0",
+    "matchSpawnLine": "SV:  Spawn Server: dl_midtown"
+  },
+  "refusal": {
+    "point": "deadworks.exe match spawn after bootstrap and plugin load",
+    "code": "out-of-memory-commit-limit",
+    "attempt1": {
+      "log": "study/fpv/mod/proof/live-server-v0610.log",
+      "line": "FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 24 ****",
+      "crashLine": "Encountered accessviolation.",
+      "minidump": "deadworks_2026_1227_201831_0_accessviolation.mdmp"
+    },
+    "attempt2": {
+      "log": "study/fpv/mod/proof/live-server-v0610b.log",
+      "line": "FATAL ERROR: ***** OUT OF MEMORY! /+/ Attempted allocation size: 92034376 ****",
+      "crashLine": "Encountered error.",
+      "minidump": "deadworks_2026_1227_201945_0_error.mdmp"
+    },
+    "systemAtIdleWithServerRunning": {
+      "totalVirtualMemoryKB": 29671792,
+      "freeVirtualMemoryKB": 44548,
+      "totalVisibleMemoryKB": 16643820,
+      "freePhysicalMemoryKB": 1774480
+    },
+    "pagefile": "C:\\pagefile.sys, allocated 12722 MB, fixed (AutomaticManagedPagefile false)",
+    "driveCFree": "137-177 MB during attempt",
+    "clientState": "the running Deadlock client was in an active online match with other players; not used for the local match and no local client was launched"
+  },
+  "captures": [],
+  "oneThingToUnblock": "close Deadlock and free commit memory (add pagefile headroom on D:, or close unused apps), then run the full install.ps1 and connect a fresh local client"
+}

@@ -1,0 +1,30 @@
+{
+  "producer": "Sable <sable@family>, skydive surface for openlock",
+  "surface": "TLS 127.0.0.1:8942, family desk certificate, family client certificate required, signed frames (BLAKE3 body digest + two distinct Ed25519 signatures)",
+  "date": "2026-12-28",
+  "calls": [
+    { "file": "01-cursor-start.json", "tool": "cursor_start", "agent": "Sable", "result": "held true; driver session Sable created, theme cua.default, moved to 1700,260" },
+    { "file": "02-cursor-move.json", "tool": "cursor_move", "agent": "Sable", "result": "held true; cursor moved to 1500,400" },
+    { "file": "03-bubble-show.json", "tool": "bubble_show", "agent": "Sable", "result": "held true; bubble stored and rendered on the surface, driver_bubble false" },
+    { "file": "04-bubble-read.json", "tool": "bubble_read", "result": "held true; count 1, the bubble Sable showed" },
+    { "file": "05-stream-read-list.json", "tool": "stream_read", "result": "held true; one connected stream listed for Sable" },
+    { "file": "06-stream-read-sable.json", "tool": "stream_read", "agent": "Sable", "result": "held true; 3 events: connected, cursor, bubble" },
+    { "file": "07-turn-publish.json", "tool": "turn_publish", "agent": "Sable", "turn": "skydive-proof-1", "result": "held true; openlock.turn-record/1 written, capture sha256 3a84b1af40e5c29d57bf1c61c00a1cdbdc86651dc3487a58691b7afe6dfee626 matched, reader page written" },
+    { "file": "08-turn-read.json", "tool": "turn_read", "turn": "skydive-proof-1", "result": "held true; readback verified capture exists and sha256 matches" },
+    { "file": "09-refusal-unknown-civilian.json", "tool": "cursor_start", "result": "refused unknown-civilian" },
+    { "file": "10-refusal-host-seam.json", "tool": "cursor_move", "result": "refused host-not-this-surface for host debian (clean seam)" },
+    { "file": "11-refusal-point-missing.json", "tool": "cursor_move", "result": "refused session-absent for a non-connected agent" }
+  ],
+  "protocol_checks": {
+    "tls_without_client_cert": "the server closes the connection after the handshake; the peer has no authorized family certificate",
+    "non_streamed_request": "refused non-streamed-format (code -32000) when stream:true is absent",
+    "frame_verification": "every call above printed 'frame verified: blake3:... signed by 2 distinct keys' from client.mjs"
+  },
+  "readback": {
+    "turn_record": "logs/stream/turns/skydive-proof-1.json",
+    "capture": "logs/stream/captures/skydive-proof-1.png",
+    "reader_page": "logs/stream/latest-turn.html",
+    "surface_page": "logs/stream/skydive.html",
+    "agent_stream": "logs/stream/agents/Sable.jsonl"
+  }
+}

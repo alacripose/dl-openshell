@@ -1,0 +1,12 @@
+{
+  "schema": "openlock.fpv.commit-receipt/1",
+  "commit": "10e39973f02180b82083132ed72bebe5254b2c7f",
+  "author": "Lark",
+  "author_email": "lark@family",
+  "code": "commit-carried",
+  "held": true,
+  "stdout": "[main 10e3997] Land the first-person viewmodel study and mod with all 44 hero heights, wall clearance, installer VPK wiring and the named live-route refusal",
+  "changed_files": 53,
+  "hook": "pre-commit secrets gate passed with GIMP python on PATH (0 findings)",
+  "door_command": "devkit-example.exe commit --name Lark --email lark@family --proof <signed envelope over claim> --stage <each staged path>"
+}

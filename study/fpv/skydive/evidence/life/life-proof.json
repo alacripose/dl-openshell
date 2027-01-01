@@ -1,0 +1,35 @@
+{
+  "producer": "Sable <sable@family>, skydive surface life cycle for openlock",
+  "ticket": "T-SABLE-0067",
+  "date": "2026-12-28",
+  "settings": {
+    "port": 8942,
+    "quiet_stop_seconds": 5,
+    "idle_stop_seconds": 3,
+    "note": "the env overrides shorten the quiet and idle windows for this proof; defaults are 120 s quiet release and 30 s idle shutdown"
+  },
+  "calls": [
+    { "file": "00-cold-probe.txt", "step": "cold probe", "result": "exit 6, ECONNREFUSED 127.0.0.1:8942 before any start" },
+    { "file": "01-cold-start-cursor.json", "tool": "cursor_start", "agent": "Sable", "result": "exit 0; client reported surface unreachable and started it from cold; frame verified; cursor session Sable started on windows host" },
+    { "file": "02-move.json", "tool": "cursor_move", "agent": "Sable", "result": "exit 0; cursor moved to 1600,300; frame verified" },
+    { "file": "03-bubble-show.json", "tool": "bubble_show", "agent": "Sable", "result": "exit 0; bubble stored and rendered; frame verified" },
+    { "file": "04-bubble-read.json", "tool": "bubble_read", "result": "exit 0; count 1; frame verified" },
+    { "file": "05-stopped-probe.txt", "step": "first self-stop", "result": "after quiet release, pid file gone, exit 6 ECONNREFUSED" },
+    { "file": "06-restart-bubble-read.json", "tool": "bubble_read", "result": "client started the surface from cold again; count 1 with restored true; frame verified" },
+    { "file": "07-restart-stream-read.json", "tool": "stream_read", "agent": "Sable", "result": "connected false; count 9 events covering the first proof, the connected, cursor, bubble, released events and the door turn" },
+    { "file": "08-second-stopped-probe.txt", "step": "second self-stop", "result": "after idle window with no connected agent, pid file gone, exit 6 ECONNREFUSED" }
+  ],
+  "life_rows": "surface-life.jsonl",
+  "observed_life": [
+    { "action": "start", "pid": 21252, "at": "2026-12-28T08:52:52.061Z", "restored_bubbles": 0 },
+    { "action": "shutdown", "pid": 21252, "at": "2026-12-28T08:53:06.584Z", "reason": "idle-no-agent-working" },
+    { "action": "start", "pid": 4620, "at": "2026-12-28T08:53:23.882Z", "restored_bubbles": 1 },
+    { "action": "shutdown", "pid": 4620, "at": "2026-12-28T08:53:27.917Z", "reason": "idle-no-agent-working" }
+  ],
+  "stream_kept": {
+    "agent_stream": "logs/stream/agents/Sable.jsonl",
+    "last_events_after_stop": "bubble at 08:53:01.255Z, released at 08:53:06.579Z with reason no agent move for 5s",
+    "readback_after_restart": "stream_read Sable returned 9 events with connected false"
+  },
+  "bubble_restart": "bubble_read after restart returned the unexpired bubble with restored true; the TTL stayed 300 s and expiry stayed 08:58:01.255Z"
+}

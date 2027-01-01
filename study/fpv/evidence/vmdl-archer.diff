@@ -1,0 +1,331 @@
+151a152,286
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "body"
+> 						filename = "models/heroes_staging/archer/archer_body27.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_bow_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_bow_model28.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiver_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiver_model29.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inbow_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inbow_model30.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inquiver_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inquiver_model31.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inhand_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inhand_model32.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_static_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_static_model33.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_anim_model"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_anim_model34.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "owl_bodygroup"
+> 						filename = "models/heroes_staging/archer/archer_owl_bodygroup35.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "body_lod1"
+> 						filename = "models/heroes_staging/archer/archer_body_lod136.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_bow_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_bow_model_lod137.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiver_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiver_model_lod138.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inbow_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inbow_model_lod139.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inquiver_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inquiver_model_lod140.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inhand_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inhand_model_lod141.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_static_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_static_model_lod142.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_anim_model_lod1"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_anim_model_lod143.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "owl_bodygroup_lod1"
+> 						filename = "models/heroes_staging/archer/archer_owl_bodygroup_lod144.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "body_lod2"
+> 						filename = "models/heroes_staging/archer/archer_body_lod245.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_bow_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_bow_model_lod246.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiver_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiver_model_lod247.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inbow_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inbow_model_lod248.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inquiver_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inquiver_model_lod249.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_clip_inhand_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_clip_inhand_model_lod250.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_static_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_static_model_lod251.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "archer_quiverclips_anim_model_lod2"
+> 						filename = "models/heroes_staging/archer/archer_archer_quiverclips_anim_model_lod252.dmx"
+> 					},
+> 					{
+> 						_class = "RenderMeshFile"
+> 						name = "owl_bodygroup_lod2"
+> 						filename = "models/heroes_staging/archer/archer_owl_bodygroup_lod253.dmx"
+> 					},
+173a309,314
+> 									"body",
+> 									"archer_quiver_model",
+> 									"body_lod1",
+> 									"archer_quiver_model_lod1",
+> 									"body_lod2",
+> 									"archer_quiver_model_lod2",
+190a332,334
+> 									"archer_clip_inbow_model",
+> 									"archer_clip_inbow_model_lod1",
+> 									"archer_clip_inbow_model_lod2",
+200a345,347
+> 									"archer_clip_inhand_model",
+> 									"archer_clip_inhand_model_lod1",
+> 									"archer_clip_inhand_model_lod2",
+222a370,372
+> 									"archer_clip_inquiver_model",
+> 									"archer_clip_inquiver_model_lod1",
+> 									"archer_clip_inquiver_model_lod2",
+244a395,397
+> 									"archer_quiverclips_static_model",
+> 									"archer_quiverclips_static_model_lod1",
+> 									"archer_quiverclips_static_model_lod2",
+254a408,410
+> 									"archer_quiverclips_anim_model",
+> 									"archer_quiverclips_anim_model_lod1",
+> 									"archer_quiverclips_anim_model_lod2",
+271a428,430
+> 									"archer_bow_model",
+> 									"archer_bow_model_lod1",
+> 									"archer_bow_model_lod2",
+298a458,460
+> 									"owl_bodygroup",
+> 									"owl_bodygroup_lod1",
+> 									"owl_bodygroup_lod2",
+340a503,529
+> 							{
+> 								mesh_name = "body"
+> 							},
+> 							{
+> 								mesh_name = "archer_bow_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiver_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inbow_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inquiver_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inhand_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_static_model"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_anim_model"
+> 							},
+> 							{
+> 								mesh_name = "owl_bodygroup"
+> 							},
+374a564,590
+> 							{
+> 								mesh_name = "body_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_bow_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiver_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inbow_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inquiver_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inhand_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_static_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_anim_model_lod1"
+> 							},
+> 							{
+> 								mesh_name = "owl_bodygroup_lod1"
+> 							},
+408a625,651
+> 							{
+> 								mesh_name = "body_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_bow_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiver_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inbow_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inquiver_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_clip_inhand_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_static_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "archer_quiverclips_anim_model_lod2"
+> 							},
+> 							{
+> 								mesh_name = "owl_bodygroup_lod2"
+> 							},
+701c944
+< 						relative_origin = [ 0.000011, 0.000023, 80.624977 ]
+---
+> 						relative_origin = [ -1.999981, 0.0, 78.841743 ]
+710c953
+< 						relative_origin = [ 0.000008, 0.000015, 53.75 ]
+---
+> 						relative_origin = [ -1.999987, 0.0, 53.612385 ]
+719c962
+< 						relative_origin = [ -15.049999, -19.349983, 80.624985 ]
+---
+> 						relative_origin = [ 6.000019, 0.0, 78.841743 ]
+737,738c980,981
+< 						relative_origin = [ -1.074989, -19.349968, 75.249977 ]
+< 						relative_angles = [ 89.999977, 0.000001, 0.0 ]
+---
+> 						relative_origin = [ -1.999983, 0.0, 70.841743 ]
+> 						relative_angles = [ 89.999985, -0.0, 0.0 ]
+755,756c998,999
+< 						relative_origin = [ -5.374992, -19.349979, 59.124992 ]
+< 						relative_angles = [ -89.999992, 0.00002, 0.0 ]
+---
+> 						relative_origin = [ -1.999979, 0.0, 86.841743 ]
+> 						relative_angles = [ -89.999992, 0.0, 0.0 ]
+773,774c1016,1017
+< 						relative_origin = [ -102.124977, -32.249954, 80.624969 ]
+< 						relative_angles = [ 0.000022, -0.0, -0.00001 ]
+---
+> 						relative_origin = [ 6.000019, 0.0, 78.841743 ]
+> 						relative_angles = [ 0.000014, 0.0, 0.0 ]
+791,792c1034,1035
+< 						relative_origin = [ 17.20002, -32.249954, 171.999969 ]
+< 						relative_angles = [ 89.999977, 0.000001, 0.0 ]
+---
+> 						relative_origin = [ -1.999983, 0.0, 70.841743 ]
+> 						relative_angles = [ 89.999985, -0.0, 0.0 ]
+809,810c1052,1053
+< 						relative_origin = [ 3.224987, -32.249992, 16.125002 ]
+< 						relative_angles = [ -89.999992, -0.000106, 0.0 ]
+---
+> 						relative_origin = [ -1.999979, 0.0, 86.841743 ]
+> 						relative_angles = [ -89.999992, 0.0, 0.0 ]
+827,828c1070,1071
+< 						relative_origin = [ -64.499985, -32.249969, 80.624985 ]
+< 						relative_angles = [ 0.000022, -0.0, -0.00001 ]
+---
+> 						relative_origin = [ 6.000019, 0.0, 78.841743 ]
+> 						relative_angles = [ 0.000014, 0.0, 0.0 ]
+845,846c1088,1089
+< 						relative_origin = [ 17.20002, -32.249939, 155.874954 ]
+< 						relative_angles = [ 89.999977, 0.000001, 0.0 ]
+---
+> 						relative_origin = [ -1.999983, 0.0, 70.841743 ]
+> 						relative_angles = [ 89.999985, -0.0, 0.0 ]
+863,864c1106,1107
+< 						relative_origin = [ 3.224987, -32.249992, 5.374996 ]
+< 						relative_angles = [ -89.999992, 0.00002, 0.0 ]
+---
+> 						relative_origin = [ -1.999979, 0.0, 86.841743 ]
+> 						relative_angles = [ -89.999992, 0.0, 0.0 ]
+10664,10668c10907,10911
+< 							m_flCameraSideOffset = -32.0
+< 							m_flCameraBackOffset = 103.0
+< 							m_flCameraBackOffsetAiming = 65.0
+< 							m_flCameraHeightStanding = 80.0
+< 							m_flCameraHeightCrouching = 50.0
+---
+> 							m_flCameraSideOffset = 0.0
+> 							m_flCameraBackOffset = -8.0
+> 							m_flCameraBackOffsetAiming = -8.0
+> 							m_flCameraHeightStanding = 78.84
+> 							m_flCameraHeightCrouching = 53.61
+10671c10914
+< 							m_vCameraParrotOffset = [ -10.0, -10.0, 10.0 ]
+---
+> 							m_vCameraParrotOffset = [ 0.0, 0.0, 0.0 ]

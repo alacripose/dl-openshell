@@ -1,0 +1,35 @@
+{
+  "held": true,
+  "tool": "bubble_show",
+  "agent": "Sable",
+  "bubble": {
+    "id": "sable-1798448875972-2",
+    "agent": "Sable",
+    "host": "windows",
+    "text": "Sable to Perrin: the shared page is live.",
+    "at": "2026-12-28T09:07:55.972Z",
+    "ttl_seconds": 300,
+    "expires_at": "2026-12-28T09:12:55.972Z",
+    "cursor": {
+      "x": 1600,
+      "y": 450
+    }
+  },
+  "driver_bubble": false,
+  "surface": {
+    "stored": true,
+    "rendered": true,
+    "page": "logs/stream/skydive.html",
+    "page_url": "https://127.0.0.1:8943/",
+    "read_by": "bubble_read",
+    "seam": "driverShowBubble"
+  },
+  "driver": {
+    "supported": false,
+    "driver": "cua-driver 0.28.2",
+    "absent_call": "set_agent_cursor_bubble",
+    "seam": "driverShowBubble",
+    "detail": "the driver has no bubble call; the surface stores, renders and serves the bubble above the cursor"
+  },
+  "detail": "cua-driver 0.28.2 has no bubble call; the surface carries the bubble above the cursor and other civilians read it with bubble_read"
+}

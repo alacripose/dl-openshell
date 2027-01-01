@@ -1,0 +1,6 @@
+frame verified: blake3:16dfc0d2b94f8888e31ed80c15786ce29ec3cc9a1a0fe414f94517b69dc652e1 signed by 2 distinct keys
+{
+  "held": false,
+  "refusal": "host-not-this-surface",
+  "detail": "this surface carries the windows host only; host debian is the clean seam for the Debian-side surface (Marlowe and Oriel), not a route this surface assumes"
+}

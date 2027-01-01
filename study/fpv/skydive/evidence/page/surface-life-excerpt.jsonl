@@ -1,0 +1,2 @@
+{"schema":"openlock.skydive-life/1","at":"2026-12-28T09:07:18.090Z","action":"shutdown","pid":1600,"reason":"idle-no-agent-working","connected":[],"idle_stop_seconds":10,"quiet_stop_seconds":25}
+{"schema":"openlock.skydive-life/1","at":"2026-12-28T09:07:41.200Z","action":"start","pid":4820,"host":"127.0.0.1","port":8942,"page_port":8943,"surface_host":"windows","restored_bubbles":1,"restored_capture":"door-9410bf497707","smooth_decay":0.6,"quiet_stop_seconds":120,"idle_stop_seconds":30}

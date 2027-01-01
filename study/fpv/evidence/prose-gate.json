@@ -1,0 +1,15 @@
+{
+  "root": "<repo>/study/fpv",
+  "state": "pass",
+  "code": "",
+  "prose_files": 5,
+  "prose_strings": 1129,
+  "partial": true,
+  "files": 39,
+  "copy_strings": 1,
+  "floor": 1,
+  "findings": 0,
+  "sample": [],
+  "capped": false,
+  "skipped_large": 2
+}

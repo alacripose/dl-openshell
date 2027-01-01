@@ -1,0 +1,9 @@
+{
+  "held": true,
+  "tool": "surface_stop",
+  "agent": "Sable",
+  "stopping": true,
+  "reason": "surface-stop",
+  "stopped_by": "Sable",
+  "detail": "the surface releases connected cursors, removes its pid file and writes a shutdown row after this reply"
+}

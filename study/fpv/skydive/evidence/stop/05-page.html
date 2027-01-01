@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skydive shared surface</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: #12141a; color: #e6e8ee; font: 14px/1.4 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  p.note { color: #9aa3b2; margin: 0 0 12px; }
+  #status { color: #8fe3a8; font-weight: 600; }
+  .stage { position: relative; width: 100%; aspect-ratio: 1920 / 1080; background: #1a1d25; border: 1px solid #2a2f3a; border-radius: 8px; overflow: hidden; }
+  .cursor { position: absolute; width: 0; height: 0; }
+  .cursor.released { transition: opacity .4s linear; pointer-events: none; }
+  .arrow { position: absolute; left: -4px; top: -4px; width: 0; height: 0; border-left: 9px solid #ff5dc8; border-bottom: 9px solid transparent; transform: rotate(-15deg); filter: drop-shadow(0 0 2px #000); }
+  .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #ff5dc8; }
+  .label { position: absolute; left: 8px; top: 8px; white-space: nowrap; font-weight: 600; color: #ffd4f1; background: rgba(18,20,26,.78); padding: 1px 5px; border-radius: 4px; }
+  .bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 14px)); max-width: 260px; padding: 5px 9px; border-radius: 10px; background: #f4f7ff; color: #12141a; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,.45); white-space: pre-wrap; }
+  .bubble:after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border-width: 5px 5px 0 5px; border-style: solid; border-color: #f4f7ff transparent transparent transparent; }
+  h2 { font-size: 14px; margin: 18px 0 6px; color: #9aa3b2; font-weight: 600; }
+  code { color: #cfd6e4; }
+  ul { margin: 0; padding-left: 18px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid #2a2f3a; border-radius: 8px; display: block; }
+  figcaption { color: #9aa3b2; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Skydive shared surface</h1>
+<p class="note">Live page for every connected agent. Cursors, names, bubbles and the latest capture update while agents work. <span id="status">connecting</span> &mdash; updated <span id="updated-at">2026-12-28T09:24:55.320Z</span></p>
+<div id="stage" class="stage">
+<div class="cursor" data-agent="Sable" style="left:88.542%;top:24.074%">
+  <div class="dot"></div>
+  <div class="arrow"></div>
+  <div class="label">Sable</div>
+  
+</div>
+</div>
+<h2>Latest capture</h2>
+<figure>
+<img id="latest-capture" data-turn="" alt="Latest desktop capture" style="display:none">
+<figcaption id="capture-caption">No turn capture published yet.</figcaption>
+</figure>
+<h2>Connected cursors (<span id="connected-count">1</span>)</h2>
+<ul id="cursor-list">
+<li><code>Sable</code> raw 1700, 260; smoothed 1700, 260 at 88.542%, 24.074% on windows</li>
+</ul>
+<p class="note">Smoothing: <code>sample-weighted-average-with-decay</code>, decay <code>0.6</code>, no stored history. Bubbles live on the surface because cua-driver 0.28.2 has no bubble call; the seam is <code>driverShowBubble</code> in <code>study/fpv/skydive/surface.mjs</code>.</p>
+<h2>Active bubbles (<span id="bubble-count">0</span>)</h2>
+<ul id="bubble-list">
+<li>none</li>
+</ul>
+</main>
+<script>
+window.__SKYDIVE_INITIAL__ = {"schema":"openlock.skydive-page/1","at":"2026-12-28T09:24:55.320Z","host":"windows","screen":{"width":1920,"height":1080},"smoothing":{"method":"sample-weighted-average-with-decay","decay":0.6,"history_stored":false},"page_url":"https://127.0.0.1:8943/","connected_count":1,"releasing_count":0,"cursors":[{"agent":"Sable","host":"windows","raw":{"x":1700,"y":260},"smoothed":{"x":1700,"y":260},"left_pct":88.542,"top_pct":24.074,"connected_at":"2026-12-28T09:24:54.289Z","bubble":null,"released":false}],"bubbles":[],"latest_capture":null};
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function render(state) {
+    var stage = document.getElementById('stage');
+    if (!state.cursors.length) {
+      stage.innerHTML = '<p class="note" style="padding:12px">No connected cursors.</p>';
+    } else {
+      stage.innerHTML = state.cursors.map(function (c) {
+        var bubble = c.bubble ? '<div class="bubble" data-agent="' + esc(c.agent) + '">' + esc(c.bubble.text) + '</div>' : '';
+        var style = 'left:' + c.left_pct + '%;top:' + c.top_pct + '%' + (c.released ? ';opacity:' + c.opacity : '');
+        return '<div class="' + (c.released ? 'cursor released' : 'cursor') + '" data-agent="' + esc(c.agent) + '" style="' + style + '">' +
+          '<div class="dot"></div><div class="arrow"></div><div class="label">' + esc(c.agent) + '</div>' + bubble + '</div>';
+      }).join('');
+    }
+    document.getElementById('connected-count').textContent = state.connected_count;
+    document.getElementById('bubble-count').textContent = state.bubbles.length;
+    document.getElementById('cursor-list').innerHTML = state.cursors.length ? state.cursors.map(function (c) {
+      return '<li><code>' + esc(c.agent) + '</code> raw ' + c.raw.x + ', ' + c.raw.y + '; smoothed ' + c.smoothed.x + ', ' + c.smoothed.y + ' at ' + c.left_pct + '%, ' + c.top_pct + '% on ' + esc(c.host) + (c.released ? ' releasing (opacity ' + c.opacity + ')' : '') + '</li>';
+    }).join('') : '<li>none</li>';
+    document.getElementById('bubble-list').innerHTML = state.bubbles.length ? state.bubbles.map(function (b) {
+      return '<li><strong>' + esc(b.agent) + '</strong>: ' + esc(b.text) + ' <span class="note">(expires ' + esc(b.expires_at) + ')</span></li>';
+    }).join('') : '<li>none</li>';
+    var img = document.getElementById('latest-capture');
+    var cap = state.latest_capture;
+    if (cap) {
+      if (img.dataset.turn !== cap.turn) { img.src = cap.url; img.dataset.turn = cap.turn; }
+      img.style.display = 'block';
+      document.getElementById('capture-caption').innerHTML = 'Last capture <code>' + esc(cap.turn) + '</code> by <strong>' + esc(cap.agent) + '</strong> at ' + esc(cap.at) + ' &mdash; cursor ' + esc(JSON.stringify(cap.cursor));
+    } else {
+      img.style.display = 'none';
+      document.getElementById('capture-caption').textContent = 'No turn capture published yet.';
+    }
+    document.getElementById('updated-at').textContent = state.at;
+    document.getElementById('status').textContent = 'live';
+  }
+  render(window.__SKYDIVE_INITIAL__);
+  setInterval(function () {
+    fetch('/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('state'); return r.json(); }).then(render).catch(function () {
+      document.getElementById('status').textContent = 'reconnecting';
+    });
+  }, 500);
+})();
+</script>
+</body>
+</html>

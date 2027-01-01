@@ -1,0 +1,260 @@
+{
+  "phone": {
+    "title": "Family stream: reader-final-check",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHorizontalOverflow": false,
+    "media600": true,
+    "hashes": [
+      "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ],
+    "image": {
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080,
+      "clientWidth": 345,
+      "left": 14,
+      "right": 361
+    },
+    "nav": [
+      {
+        "text": "reader-final-check",
+        "href": "turn-pages/reader-final-check.html",
+        "current": null
+      },
+      {
+        "text": "reader-links-check",
+        "href": "turn-pages/reader-links-check.html",
+        "current": null
+      },
+      {
+        "text": "browser-check",
+        "href": "turn-pages/browser-check.html",
+        "current": null
+      },
+      {
+        "text": "rotation-check",
+        "href": "turn-pages/rotation-check.html",
+        "current": null
+      },
+      {
+        "text": "runbook-check",
+        "href": "turn-pages/runbook-check.html",
+        "current": null
+      },
+      {
+        "text": "old-11",
+        "href": "turn-pages/old-11.html",
+        "current": null
+      },
+      {
+        "text": "old-10",
+        "href": "turn-pages/old-10.html",
+        "current": null
+      },
+      {
+        "text": "old-09",
+        "href": "turn-pages/old-09.html",
+        "current": null
+      },
+      {
+        "text": "old-08",
+        "href": "turn-pages/old-08.html",
+        "current": null
+      },
+      {
+        "text": "old-07",
+        "href": "turn-pages/old-07.html",
+        "current": null
+      }
+    ],
+    "rows": [
+      "Who worked Sable",
+      "Turn reader-final-check",
+      "Time (UTC) 2026-12-28T11:01:11.802Z",
+      "Cursor point 1500, 340 (source: surface)",
+      "Door commit",
+      "Capture untouched logs/stream/captures/reader-final-check.png",
+      "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+      "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ]
+  },
+  "desktop": {
+    "title": "Family stream: reader-final-check",
+    "viewport": {
+      "width": 1280,
+      "height": 1100
+    },
+    "docScrollWidth": 1280,
+    "bodyScrollWidth": 1280,
+    "hasHorizontalOverflow": false,
+    "media600": false,
+    "hashes": [
+      "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ],
+    "image": {
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080,
+      "clientWidth": 978,
+      "left": 150,
+      "right": 1130
+    },
+    "nav": [
+      {
+        "text": "reader-final-check",
+        "href": "turn-pages/reader-final-check.html",
+        "current": null
+      },
+      {
+        "text": "reader-links-check",
+        "href": "turn-pages/reader-links-check.html",
+        "current": null
+      },
+      {
+        "text": "browser-check",
+        "href": "turn-pages/browser-check.html",
+        "current": null
+      },
+      {
+        "text": "rotation-check",
+        "href": "turn-pages/rotation-check.html",
+        "current": null
+      },
+      {
+        "text": "runbook-check",
+        "href": "turn-pages/runbook-check.html",
+        "current": null
+      },
+      {
+        "text": "old-11",
+        "href": "turn-pages/old-11.html",
+        "current": null
+      },
+      {
+        "text": "old-10",
+        "href": "turn-pages/old-10.html",
+        "current": null
+      },
+      {
+        "text": "old-09",
+        "href": "turn-pages/old-09.html",
+        "current": null
+      },
+      {
+        "text": "old-08",
+        "href": "turn-pages/old-08.html",
+        "current": null
+      },
+      {
+        "text": "old-07",
+        "href": "turn-pages/old-07.html",
+        "current": null
+      }
+    ],
+    "rows": [
+      "Who worked Sable",
+      "Turn reader-final-check",
+      "Time (UTC) 2026-12-28T11:01:11.802Z",
+      "Cursor point 1500, 340 (source: surface)",
+      "Door commit",
+      "Capture untouched logs/stream/captures/reader-final-check.png",
+      "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+      "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ]
+  },
+  "turn_page_phone": {
+    "title": "Family stream: reader-final-check",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHorizontalOverflow": false,
+    "media600": true,
+    "hashes": [
+      "f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ],
+    "image": {
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080,
+      "clientWidth": 345,
+      "left": 14,
+      "right": 361
+    },
+    "nav": [
+      {
+        "text": "reader-final-check",
+        "href": "reader-final-check.html",
+        "current": "page"
+      },
+      {
+        "text": "reader-links-check",
+        "href": "reader-links-check.html",
+        "current": null
+      },
+      {
+        "text": "browser-check",
+        "href": "browser-check.html",
+        "current": null
+      },
+      {
+        "text": "rotation-check",
+        "href": "rotation-check.html",
+        "current": null
+      },
+      {
+        "text": "runbook-check",
+        "href": "runbook-check.html",
+        "current": null
+      },
+      {
+        "text": "old-11",
+        "href": "old-11.html",
+        "current": null
+      },
+      {
+        "text": "old-10",
+        "href": "old-10.html",
+        "current": null
+      },
+      {
+        "text": "old-09",
+        "href": "old-09.html",
+        "current": null
+      },
+      {
+        "text": "old-08",
+        "href": "old-08.html",
+        "current": null
+      },
+      {
+        "text": "old-07",
+        "href": "old-07.html",
+        "current": null
+      }
+    ],
+    "rows": [
+      "Who worked Sable",
+      "Turn reader-final-check",
+      "Time (UTC) 2026-12-28T11:01:11.802Z",
+      "Cursor point 1500, 340 (source: surface)",
+      "Door commit",
+      "Capture untouched logs/stream/captures/reader-final-check.png",
+      "Hash untouched SHA-256 verified f53e3148cb46c5c7ecfbfce7e9170f804b045f8cbb33ffea7b959cc98a58b58b",
+      "Capture with note (read this file) logs/stream/captures/reader-final-check.annotated.png",
+      "Hash with note SHA-256 verified 6fa3103bb5b5c475f9e0b2768b4a99ad6bde1da4ec45a24e26cb32b63c108792"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "held": true,
+  "tool": "bubble_read",
+  "reader": "Perrin",
+  "at": "2026-12-28T09:36:01.499Z",
+  "count": 1,
+  "bubbles": [
+    {
+      "id": "sable-1798450561207-1",
+      "agent": "Sable",
+      "host": "windows",
+      "text": "Read count proof.",
+      "at": "2026-12-28T09:36:01.207Z",
+      "ttl_seconds": 120,
+      "expires_at": "2026-12-28T09:38:01.207Z",
+      "cursor": {
+        "x": 1700,
+        "y": 260
+      }
+    }
+  ],
+  "recorded": true,
+  "driver_bubble": false,
+  "detail": "bubbles live on the surface; cua-driver 0.28.2 has no bubble call"
+}

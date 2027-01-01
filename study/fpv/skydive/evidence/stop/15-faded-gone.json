@@ -1,0 +1,1 @@
+{"schema":"openlock.skydive-page/1","at":"2026-12-28T09:25:15.795Z","host":"windows","screen":{"width":1920,"height":1080},"smoothing":{"method":"sample-weighted-average-with-decay","decay":0.6,"history_stored":false},"page_url":"https://127.0.0.1:8943/","connected_count":0,"releasing_count":0,"cursors":[],"bubbles":[],"latest_capture":null}

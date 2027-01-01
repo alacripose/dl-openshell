@@ -1,0 +1,205 @@
+{
+  "schema": "openlock.fpv.preflight/1",
+  "ticket": "T-LARK-0005",
+  "date": "2026-12-28",
+  "contract": {
+    "path": "F:/Documents/civilians/contracts/development_contract.md",
+    "revision": "1.2",
+    "blake3": "blake3:ac4a8497980eeeb4cd2729784f65b8a3853363dd39731a3986c92a2a97ec6c81",
+    "agents": "@civilians"
+  },
+  "script": "study/fpv/tools/fpv_live_capture.ps1",
+  "gameRoot": "D:/SteamLibrary/steamapps/common/Deadlock",
+  "facts": [
+    {
+      "id": "archer-hero-enum",
+      "fact": "Archer is Heroes.Orion with game hero id 17. Its model is models/heroes_staging/archer/archer.vmdl. Its shop map is gray_talon_shop.vmap. Its logo is grey_talon.svg.",
+      "source": [
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/pak01_dir.vpk entry scripts/heroes.vdata_c",
+        "<home>/Documents/deadlock-model-forge/artifacts/live-roster/scripts/heroes.vdata lines 31591, 31601, 31602, 31603, 33322",
+        ".reference/docs/docs/api-reference/enums/heroes.mdx line 41",
+        ".reference/docs/docs/api-reference/entities/herotypeextensions.mdx line 37"
+      ],
+      "scriptValue": "openlock_fpv_hero archer uses Heroes.Orion",
+      "verdict": "right",
+      "correction": "none"
+    },
+    {
+      "id": "abrams-hero-enum",
+      "fact": "Abrams is Heroes.Atlas with game hero id 6. Its model is models/heroes_wip/abrams/abrams.vmdl. Its shop map is abrams_shop.vmap. Its logo is abrams.svg.",
+      "source": [
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/pak01_dir.vpk entry scripts/heroes.vdata_c",
+        "<home>/Documents/deadlock-model-forge/artifacts/live-roster/scripts/heroes.vdata lines 10224, 10234, 10235, 10236, 11954",
+        ".reference/docs/docs/api-reference/enums/heroes.mdx line 31"
+      ],
+      "scriptValue": "openlock_fpv_hero abrams uses Heroes.Atlas",
+      "verdict": "right",
+      "correction": "none"
+    },
+    {
+      "id": "hero-table-provenance",
+      "fact": "The game archive contains scripts/heroes.vdata_c. The family copy at deadlock-model-forge is a Source 2 Viewer extraction of that table. The table lists hero_orion with id 17 and hero_atlas with id 6.",
+      "source": [
+        "study/fpv/evidence/base-vpk-list.log",
+        "<home>/Documents/deadlock-model-forge/artifacts/live-roster/scripts/heroes.vdata",
+        "<home>/Documents/deadlock-model-forge/AGENTS-LOG.md lines 4000-4002"
+      ],
+      "verdict": "read",
+      "correction": "none"
+    },
+    {
+      "id": "reticle-convar",
+      "fact": "The reticle reads the host attribute dwv_fpv_reticle. The plugin sends fpv_reticle through UI.Panel.Set from convar dw_fpv_reticle. The script sets the convar from the server console and Deadworks also lets a client set it.",
+      "source": [
+        "study/fpv/mod/panorama/scripts/openlock_fpv_hud.js lines 3-5 and 30",
+        "study/fpv/mod/plugin/OpenlockFpvPlugin.cs lines 32-44 and 138-151",
+        ".reference/docs/docs/features/convars.md lines 58-72",
+        ".reference/docs/docs/api-reference/ui/uipanel.mdx lines 150-215"
+      ],
+      "scriptValue": "server.Send dw_fpv_reticle centre or lowered",
+      "verdict": "right, wording clarified",
+      "correction": "No script change. README and STUDY now state that the overlay reads dwv_fpv_reticle."
+    },
+    {
+      "id": "panel-and-layout",
+      "fact": "The plugin mounts panel openlock-fpv with file://{resources}/layout/openlock_fpv.xml. The FPV VPK carries panorama/layout/openlock_fpv.xml. The shell's own files mount openlock-shell and openlock-hud only.",
+      "source": [
+        "study/fpv/mod/plugin/OpenlockFpvPlugin.cs lines 13-14 and 102-110",
+        "dist/openlock_fpv/pak01_dir.vpk entries",
+        "src/Openlock/Shell/ShellMount.cs lines 20-21",
+        "src/Openlock/Shell/AbilityHudHide.cs lines 25-26"
+      ],
+      "scriptValue": "UI.Panel.LoadXml on openlock-fpv with file://{resources}/layout/openlock_fpv.xml",
+      "verdict": "right",
+      "correction": "none"
+    },
+    {
+      "id": "ready-handshake",
+      "fact": "The layout had no dw_addon.js include and the HUD script did not call DWAddon.register. Without that registration the addon stays Loaded and never reaches Ready. The layout now includes s2r://panorama/scripts/dw_addon.js and the HUD calls DWAddon.register.",
+      "source": [
+        ".reference/docs/docs/features/ui.md lines 232-276",
+        ".reference/docs/docs/api-reference/ui/addonstate.mdx lines 28-33",
+        "dist/openlock_ui/panorama/scripts/openlock_server_mount.js lines 57-74",
+        "study/fpv/mod/panorama/layout/openlock_fpv.xml",
+        "study/fpv/mod/panorama/scripts/openlock_fpv_hud.js"
+      ],
+      "scriptValue": "wait for overlay addon state=Ready",
+      "verdict": "wrong, fixed",
+      "correction": "Added the dw_addon.js include and DWAddon.register to the FPV layout and HUD script."
+    },
+    {
+      "id": "client-bootstrap",
+      "fact": "Deadworks UI needs the client bootstrap VPK installed under game/citadel/deadworks_mods. The game has that VPK only in game/citadel/deadworks_mods_off version 8. gameinfo.gi lacked Game citadel/deadworks_mods and addonroot citadel/deadworks_addons.",
+      "source": [
+        ".reference/docs/docs/features/ui.md lines 12-13",
+        ".reference/docs/docs/api-reference/ui/ui.mdx line 135",
+        ".reference/docs/docs/guides/content-discovery.md lines 432-474",
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/deadworks_mods_off/.deadworks_bootstrap.json",
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/gameinfo.gi.openlock-bak lines 64-67",
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/gameinfo.gi lines 62-76"
+      ],
+      "bootstrapVpk": "D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/deadworks_mods_off/pak01_dir.vpk",
+      "bootstrapSha256": "89feb195cb1f613883d7ebc98f956855373844358a4318a069649e44b10f4a92",
+      "verdict": "wrong, fixed",
+      "correction": "The script copies the bootstrap VPK to game/citadel/deadworks_mods and adds both SearchPaths lines when they are missing."
+    },
+    {
+      "id": "ready-signal",
+      "fact": "The plugin polls UI.Addon(slot, openlock-fpv) and logs overlay addon state=Ready. The script waits for that log line. A player sees the overlay label and reticle appear on screen.",
+      "source": [
+        "study/fpv/mod/plugin/OpenlockFpvPlugin.cs lines 114-124",
+        "study/fpv/tools/fpv_live_capture.ps1 Wait-FpvHero and mount wait loop",
+        ".reference/docs/docs/api-reference/ui/ui.mdx lines 173-185",
+        ".reference/docs/docs/api-reference/ui/addonstate.mdx line 32"
+      ],
+      "scriptValue": "regex overlay addon state=Ready panel=openlock-fpv slot=N",
+      "verdict": "right after handshake fix",
+      "correction": "Script wait unchanged. The handshake fix makes Ready reachable."
+    },
+    {
+      "id": "port-and-connect",
+      "fact": "The script passes +hostport 27067 to the server. The client +connect string uses 127.0.0.1:27067. deadworks.jsonc has no port key, so the launch option owns the port.",
+      "source": [
+        "study/fpv/tools/fpv_live_capture.ps1 serverArgs and clientArgs",
+        "D:/SteamLibrary/steamapps/common/Deadlock/game/bin/win64/configs/deadworks.jsonc",
+        ".reference/docs/docs/getting-started/server-admins/run-a-server.md lines 55-85",
+        ".reference/docs/docs/getting-started/developers/setup.md lines 124-132"
+      ],
+      "scriptValue": "+hostport 27067 and +connect 127.0.0.1:27067",
+      "verdict": "right",
+      "correction": "The docs name localhost:27067. 127.0.0.1 is the same local address."
+    },
+    {
+      "id": "server-nomaster",
+      "fact": "The script now passes -nomaster so the capture server stays off the Steam list. The Deadworks docs say -nomaster also stops A2S replies and content advertising. The manual addon mount does not need content advertising.",
+      "source": [
+        "study/fpv/tools/fpv_live_capture.ps1 serverArgs",
+        ".reference/docs/docs/guides/content-discovery.md lines 158-170"
+      ],
+      "scriptValue": "-dedicated -console -dev -insecure -allow_no_lobby_connect -nomaster",
+      "verdict": "wrong, fixed",
+      "correction": "Added -nomaster to the server launch arguments."
+    },
+    {
+      "id": "native-window-size",
+      "fact": "The capture uses GetClientRect on the game client window. The receipt records width and height for each capture. No launch option sets a fixed window size.",
+      "source": [
+        "study/fpv/tools/fpv_live_capture.ps1 OpenlockCapture.CaptureClient",
+        "study/fpv/tools/fpv_live_capture.ps1 receipt capture fields",
+        "study/fpv/tools/fpv_live_capture.ps1 clientArgs"
+      ],
+      "scriptValue": "width and height in each capture record",
+      "verdict": "right",
+      "correction": "none"
+    },
+    {
+      "id": "steam-retry",
+      "fact": "The script retries once after 25 seconds with steam://connect/127.0.0.1:27067. The receipt now records steamRetryUsed. The script records the retry command only when sent.",
+      "source": [
+        "study/fpv/tools/fpv_live_capture.ps1 client wait loop",
+        "study/fpv/tools/fpv_live_capture.ps1 receipt fields"
+      ],
+      "scriptValue": "steamRetryUsed false or true",
+      "verdict": "wrong, fixed",
+      "correction": "Added the steamRetryUsed flag to the live receipt."
+    },
+    {
+      "id": "manual-install-path",
+      "fact": "The script builds the plugin and compiles the FPV addon when needed. It installs the FPV VPK into the game and edits gameinfo.gi. It does not call install.ps1.",
+      "source": [
+        "study/fpv/tools/fpv_live_capture.ps1 Ensure-PluginDll and Ensure-FpvAddon",
+        "study/fpv/tools/fpv_live_capture.ps1 Ensure-AddonSearchPath"
+      ],
+      "verdict": "right",
+      "correction": "none"
+    }
+  ],
+  "corrections": [
+    "Added Ensure-ClientBootstrap and SearchPaths lines for Game citadel/deadworks_mods and addonroot citadel/deadworks_addons.",
+    "Added the dw_addon.js include and DWAddon.register to the FPV overlay.",
+    "Added -nomaster to the server launch arguments.",
+    "Added steamRetryUsed to the live receipt."
+  ],
+  "checks": {
+    "parser": "pass",
+    "nodeSyntax": "pass",
+    "refusal": "exit 3, one stdout line, empty stderr",
+    "nodeTest": "138 checks, 0 failed",
+    "addonCompile": "5 resources compiled, 0 failed",
+    "addonVpk": {
+      "bytes": 44558,
+      "files": 6,
+      "sha256": "092e5f554f4d54b1c02395bd61da3d7604fe25d90f746b37335d5dfed173a39d"
+    },
+    "proseGate": "pass, 3 prose files, 835 strings, 0 findings",
+    "prepareTest": "pass, bootstrap copy, SearchPaths edit, backup, no BOM, idempotent"
+  },
+  "receiptPolicy": "The live capture receipt is a separate follow-up commit. This preflight receipt stays separate.",
+  "openItems": [
+    "The live capture did not run. No match started.",
+    "The client bootstrap copy comes from Deadworks launcher version 8. A launcher update may replace it.",
+    "The Ready handshake and +connect path are not yet observed in game.",
+    "The script edits gameinfo.gi only on the live run. The backup is game/citadel/gameinfo.gi.pre-openlock-fpv.",
+    "The capture window size is the client area at run time. This run did not measure it."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "detail": "curl.exe is none of: an inspector ([\"git\", \"git.exe\", \"sha256sum\", \"sha256sum.exe\", \"where\", \"where.exe\", \"cargo\", \"cargo.exe\"]), a declared program with matching bytes, a compiler, a build driver, or a build artifact under the office",
+  "held": false,
+  "hint": "answer returned whole; no next page.",
+  "refusal": "run-script-program-refused",
+  "returned_bytes": 234,
+  "total_bytes": 234,
+  "truncated": false
+}

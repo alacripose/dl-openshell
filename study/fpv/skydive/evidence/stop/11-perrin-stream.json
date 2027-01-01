@@ -1,0 +1,47 @@
+{
+  "held": true,
+  "tool": "stream_read",
+  "agent": "Perrin",
+  "connected": true,
+  "stream": "logs/stream/agents/Perrin.jsonl",
+  "count": 2,
+  "events": [
+    {
+      "schema": "openlock.skydive-event/1",
+      "seq": 1,
+      "at": "2026-12-28T09:24:59.611Z",
+      "kind": "connected",
+      "agent": "Perrin",
+      "host": "windows",
+      "cursor": {
+        "x": 1700,
+        "y": 260
+      },
+      "source": "surface-resting"
+    },
+    {
+      "schema": "openlock.skydive-event/1",
+      "seq": 2,
+      "at": "2026-12-28T09:25:00.775Z",
+      "kind": "bubble_read",
+      "agent": "Perrin",
+      "host": "windows",
+      "reader": "Perrin",
+      "bubble_ids": [
+        "sable-1798449899988-1",
+        "sable-1798449900375-2"
+      ],
+      "bubbles": [
+        {
+          "id": "sable-1798449899988-1",
+          "agent": "Sable"
+        },
+        {
+          "id": "sable-1798449900375-2",
+          "agent": "Sable"
+        }
+      ],
+      "read_at": "2026-12-28T09:25:00.775Z"
+    }
+  ]
+}

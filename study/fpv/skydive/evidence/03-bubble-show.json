@@ -1,0 +1,34 @@
+{
+  "held": true,
+  "tool": "bubble_show",
+  "agent": "Sable",
+  "bubble": {
+    "id": "sable-1798447302148-1",
+    "agent": "Sable",
+    "host": "windows",
+    "text": "Sable here: skydive surface open, bubbles read from above.",
+    "at": "2026-12-28T08:41:42.148Z",
+    "ttl_seconds": 120,
+    "expires_at": "2026-12-28T08:43:42.148Z",
+    "cursor": {
+      "x": 1500,
+      "y": 400
+    }
+  },
+  "driver_bubble": false,
+  "surface": {
+    "stored": true,
+    "rendered": true,
+    "page": "logs/stream/skydive.html",
+    "read_by": "bubble_read",
+    "seam": "driverShowBubble"
+  },
+  "driver": {
+    "supported": false,
+    "driver": "cua-driver 0.28.2",
+    "absent_call": "set_agent_cursor_bubble",
+    "seam": "driverShowBubble",
+    "detail": "the driver has no bubble call; the surface stores, renders and serves the bubble above the cursor"
+  },
+  "detail": "cua-driver 0.28.2 has no bubble call; the surface carries the bubble above the cursor and other civilians read it with bubble_read"
+}

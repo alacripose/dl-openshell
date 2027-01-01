@@ -144,14 +144,15 @@ if ($runningTarget.Count -gt 0) {
     }
     if ($script:buildOnly) {
         Write-Host 'Build-only: the client is running; the archive is built and inspected, the install tree is left alone.'
+    } else {
+        $mountedText = ''
+        try { $mountedText = [System.IO.File]::ReadAllText($gameinfo).Replace('\', '/').ToLowerInvariant() } catch { }
+        if ($mountedText -notmatch 'citadel/addons/mods') {
+            throw 'Live install needs citadel/addons/mods mounted already; run a normal install once before using -Live.'
+        }
+        $skipMount = $true
+        Write-Host 'Live install: the tools client is running; the archive will be replaced and gameinfo.gi left untouched.'
     }
-    $mountedText = ''
-    try { $mountedText = [System.IO.File]::ReadAllText($gameinfo).Replace('\', '/').ToLowerInvariant() } catch { }
-    if ($mountedText -notmatch 'citadel/addons/mods') {
-        throw 'Live install needs citadel/addons/mods mounted already; run a normal install once before using -Live.'
-    }
-    $skipMount = $true
-    Write-Host 'Live install: the tools client is running; the archive will be replaced and gameinfo.gi left untouched.'
 }
 
 # The source can be beside the script, in the parent checkout, in OPENLOCK_SOURCE, or cloned from
@@ -1147,6 +1148,66 @@ if (Test-Path $compiler) {
     Write-BuildRecord -Stage 'compile' -State 'ok' -Resources $compiledCount -Message "compiled $compiledCount Panorama resources"
 }
 
+# 3c. Build the first-person viewmodel as its own client addon VPK. Its sources live in
+# study/fpv/mod; the archive carries the compiled Panorama resources under panorama/ plus the
+# source layout XML, the same layout an openlock_ui addon archive uses. The archive is installed
+# beside the shell archive under addons/mods/openlock_fpv and joins SearchPaths on its own.
+$fpvMod = Join-Path $repoRoot 'study\fpv\mod'
+$fpvBuild = Join-Path $repoRoot 'dist\openlock_fpv'
+$fpvArchive = Join-Path $fpvBuild 'pak01_dir.vpk'
+if ((Test-Path -LiteralPath $fpvMod) -and (Test-Path -LiteralPath $compiler)) {
+    $fpvAddon = 'openlock_fpv'
+    $fpvContent = Join-Path $compileRoot "content\citadel_addons\$fpvAddon"
+    $fpvBuilt = Join-Path $compileRoot "game\citadel_addons\$fpvAddon"
+    if (Test-Path $fpvContent) { Remove-Item $fpvContent -Recurse -Force }
+    if (Test-Path $fpvBuilt) { Remove-Item $fpvBuilt -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path (Join-Path $fpvContent 'panorama\layout'), (Join-Path $fpvContent 'panorama\scripts'), (Join-Path $fpvContent 'panorama\styles') | Out-Null
+    Copy-Item (Join-Path $fpvMod 'panorama\layout\openlock_fpv.xml') (Join-Path $fpvContent 'panorama\layout') -Force
+    Copy-Item (Join-Path $fpvMod 'panorama\scripts\openlock_fpv_viewmodel.js') (Join-Path $fpvContent 'panorama\scripts') -Force
+    Copy-Item (Join-Path $fpvMod 'panorama\scripts\openlock_fpv_hud.js') (Join-Path $fpvContent 'panorama\scripts') -Force
+    Copy-Item (Join-Path $fpvMod 'panorama\styles\openlock_fpv.css') (Join-Path $fpvContent 'panorama\styles') -Force
+    Copy-Item (Join-Path $fpvMod 'data\hero-heights.js') (Join-Path $fpvContent 'panorama\scripts\openlock_fpv_heights.js') -Force
+    $fpvInputs = @(
+        'panorama\layout\openlock_fpv.xml',
+        'panorama\scripts\openlock_fpv_viewmodel.js',
+        'panorama\scripts\openlock_fpv_hud.js',
+        'panorama\scripts\openlock_fpv_heights.js',
+        'panorama\styles\openlock_fpv.css'
+    ) | ForEach-Object { (Join-Path $fpvContent $_).Replace('\', '/') }
+    $fpvCompileArgs = '-f -nop4 -DANGER_MODE_ignore_schema_mismatches -game "' +
+        (Join-Path $compileRoot 'game\citadel') + '" -i ' + ($fpvInputs -join ' ')
+    $fpvProcess = Start-Process -FilePath $compiler -ArgumentList $fpvCompileArgs -WorkingDirectory $compileRoot -Wait -PassThru -NoNewWindow
+    if ($fpvProcess.ExitCode -ne 0) {
+        throw "resourcecompiler failed on the first-person addon with exit code $($fpvProcess.ExitCode)."
+    }
+    $fpvRequired = @(
+        'panorama\layout\openlock_fpv.vxml_c',
+        'panorama\scripts\openlock_fpv_viewmodel.vjs_c',
+        'panorama\scripts\openlock_fpv_hud.vjs_c',
+        'panorama\scripts\openlock_fpv_heights.vjs_c',
+        'panorama\styles\openlock_fpv.vcss_c'
+    )
+    $fpvAbsent = @($fpvRequired | Where-Object { -not (Test-Path (Join-Path $fpvBuilt $_)) })
+    if ($fpvAbsent.Count -gt 0) {
+        throw "resourcecompiler wrote no first-person addon resource $($fpvAbsent -join ', ')."
+    }
+    if (Test-Path $fpvBuild) { Remove-Item $fpvBuild -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $fpvBuild | Out-Null
+    Copy-Item (Join-Path $fpvBuilt 'panorama') (Join-Path $fpvBuild 'panorama') -Recurse -Force
+    Copy-Item (Join-Path $fpvMod 'panorama\layout\openlock_fpv.xml') (Join-Path $fpvBuild 'panorama\layout\openlock_fpv.xml') -Force
+    if (Test-Path -LiteralPath $fpvArchive) { Remove-Item -LiteralPath $fpvArchive -Force }
+    & $Python (Join-Path $repoRoot 'tools\pack_vpk.py') $fpvBuild $fpvArchive
+    if ($LASTEXITCODE -ne 0) {
+        throw "tools/pack_vpk.py failed on the first-person addon with exit code $LASTEXITCODE."
+    }
+    $fpvError = Test-VpkArchive $fpvArchive
+    if ($fpvError) {
+        throw "The first-person addon VPK is not readable: $fpvError"
+    }
+    $fpvBytes = (Get-Item -LiteralPath $fpvArchive).Length
+    Write-Host "Packed the first-person addon VPK: $fpvBytes bytes at $fpvArchive"
+}
+
 # 3b. A CSDK10 tools install is an addon install, not an archive install. The tools client
 #     reloads compiled XML from the addon named by `-addon`; it does not reload a VPK. A VPK in
 #     citadel/addons/mods wins the search path, then the layout manager cannot open the stock
@@ -1380,6 +1441,22 @@ if ($installedError) {
     throw "Installed VPK is not readable: $installedError"
 }
 Write-Host "Installed VPK SHA-256 $builtHash matches the built archive."
+if (Test-Path -LiteralPath $fpvArchive) {
+    $fpvAddonRoot = Join-Path $citadel 'addons\mods\openlock_fpv'
+    New-Item -ItemType Directory -Force -Path $fpvAddonRoot | Out-Null
+    $fpvInstalledArchive = Join-Path $fpvAddonRoot 'pak01_dir.vpk'
+    Copy-Item -LiteralPath $fpvArchive -Destination $fpvInstalledArchive -Force
+    $fpvBuiltHash = (Get-FileHash -LiteralPath $fpvArchive -Algorithm SHA256).Hash
+    $fpvInstalledHash = (Get-FileHash -LiteralPath $fpvInstalledArchive -Algorithm SHA256).Hash
+    if ($fpvBuiltHash -ne $fpvInstalledHash) {
+        throw "Installed first-person VPK hash $fpvInstalledHash does not match the built archive's $fpvBuiltHash."
+    }
+    $fpvInstalledError = Test-VpkArchive $fpvInstalledArchive
+    if ($fpvInstalledError) {
+        throw "Installed first-person VPK is not readable: $fpvInstalledError"
+    }
+    Write-Host "Installed first-person addon VPK to $fpvInstalledArchive (SHA-256 $fpvBuiltHash)."
+}
 Write-BuildRecord -Stage 'install' -State 'ok' -VpkBytes $archiveBytes -Resources $compiledCount -Message "installed $archiveBytes bytes"
 # The CSDK10 layout manager opens the source XML as well as the compiled resource. A VPK-only
 # addon leaves `file://{resources}/layout/base_hud.xml` unreadable and the HUD asserts before the
@@ -1622,6 +1699,10 @@ foreach ($mountRel in $packageMounts) {
     $insertAt++
     $lines.Insert($insertAt, "`t`t`tGame`t`t" + $mountRel)
 }
+if (Test-Path -LiteralPath $fpvArchive) {
+    $insertAt++
+    $lines.Insert($insertAt, "`t`t`tGame`t`tcitadel/addons/mods/openlock_fpv")
+}
 
 # The addon is deliberately the first Game path so its base_hud overrides the stock one. When
 # SearchPaths has no explicit Mod/Write, the engine derives both from the first Game path. That
@@ -1650,6 +1731,36 @@ if ($check.Length -ge 3 -and $check[0] -eq 0xEF -and $check[1] -eq 0xBB -and $ch
 
 Write-Host "Mounted citadel/addons/mods from $gameinfo"
 if ($hadBom) { Write-Host 'Removed the UTF-8 BOM the previous install left on gameinfo.gi.' }
+}
+
+# 6b. Build and install the openlock first-person Deadworks plugin DLL. The game must be closed
+#     so the running server does not hold the target file. A machine without dotnet keeps the
+#     manual step in study/fpv/README.md; the warning names it instead of failing the install.
+$fpvPluginProj = Join-Path $repoRoot 'study\fpv\mod\plugin\OpenlockFpv.csproj'
+if (Test-Path -LiteralPath $fpvPluginProj) {
+    $fpvDotnet = $env:OPENLOCK_DOTNET
+    if (-not $fpvDotnet) {
+        $dotnetCommand = Get-Command dotnet -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($dotnetCommand) { $fpvDotnet = $dotnetCommand.Source }
+    }
+    if (-not $fpvDotnet) {
+        Write-Warning 'OpenlockFpv.dll was not built: dotnet was not found. Build study/fpv/mod/plugin/OpenlockFpv.csproj in Release and copy the DLL to game/bin/win64/managed/plugins manually (see study/fpv/README.md).'
+    } else {
+        $fpvDeadworksDir = Join-Path $game 'bin\win64'
+        & $fpvDotnet build $fpvPluginProj -c Release "-p:DeadworksDir=$fpvDeadworksDir"
+        if ($LASTEXITCODE -ne 0) {
+            throw "dotnet build failed for OpenlockFpv.csproj with exit code $LASTEXITCODE."
+        }
+        $fpvPluginOut = Join-Path $repoRoot 'study\fpv\mod\plugin\bin\Release\net10.0\OpenlockFpv.dll'
+        if (-not (Test-Path -LiteralPath $fpvPluginOut)) {
+            throw "dotnet build wrote no OpenlockFpv.dll at $fpvPluginOut."
+        }
+        $fpvPluginTarget = Join-Path $game 'bin\win64\managed\plugins'
+        New-Item -ItemType Directory -Force -Path $fpvPluginTarget | Out-Null
+        $fpvPluginInstalled = Join-Path $fpvPluginTarget 'OpenlockFpv.dll'
+        Copy-Item -LiteralPath $fpvPluginOut -Destination $fpvPluginInstalled -Force
+        Write-Host "Installed OpenlockFpv.dll to $fpvPluginInstalled."
+    }
 }
 
 # 7. Leave the build record the Tools window reads. The next data generation embeds it; this

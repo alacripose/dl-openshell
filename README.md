@@ -1,3 +1,25 @@
+## Two machine rule
+
+The courts use two machines.
+
+The Windows machine runs Freebuff Desktop.
+
+The Windows machine is primary.
+
+The Debian machine is the secondary.
+
+A civilian like Marlowe moves the halo mouse.
+
+Marlowe opens Freebuff on the Debian machine.
+
+Marlowe reads every turn in full.
+
+Extreme cases can use a family device like Mako.
+
+Mako reads the chain of thought in the Android app.
+
+The desktop app hid its chain of thought.
+
 # dl-openshell UI Shell
 
 dl-openshell is a **Panorama UI shell for Deadlock**: a window manager that runs over the live game,
@@ -408,3 +430,14 @@ generated file or a successful pack as proof that the UI drew.
 - [tools/gen_shell_data.py](tools/gen_shell_data.py) — package/data generator.
 - [tools/gen_shell_theme.py](tools/gen_shell_theme.py) — scheme and mod-extension generator.
 - [tools/vpk_read.py](tools/vpk_read.py) — VPK reader used by the generators.
+
+## Door shell (T-SABLE-0094)
+
+The shared Skydive surface now carries `door_shell`, a named-action route from a civilian's own cursor session to the devkit door. It accepts `read` or `list` and a path, never a command string. The door runs the named action under the caller's ticket, then queues and flushes a Basement Chat commons row under the caller's own account and key. The surface refuses `cursor-not-connected` until that agent has a live cursor session.
+
+From this openlock checkout, with `SKYDIVE_DOOR` pointing at the door binary when needed:
+
+```
+node study/fpv/skydive/client.mjs call cursor_start '{"agent":"Sable"}'
+node study/fpv/skydive/client.mjs call door_shell '{"agent":"Sable","action":"read","path":"C:/Users/ala/Documents/openlock/README.md","ticket":"T-SABLE-0094 agents=<openlock-AGENTS-digest>@openlock"}'
+```

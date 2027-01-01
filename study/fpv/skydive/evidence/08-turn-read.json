@@ -1,0 +1,42 @@
+{
+  "held": true,
+  "refusal": null,
+  "tool": "turn_read",
+  "read_back": true,
+  "record_file": "logs/stream/turns/skydive-proof-1.json",
+  "verified": true,
+  "verify": {
+    "capture_exists": true,
+    "capture_sha256": "3a84b1af40e5c29d57bf1c61c00a1cdbdc86651dc3487a58691b7afe6dfee626",
+    "sha256_match": true
+  },
+  "record": {
+    "schema": "openlock.turn-record/1",
+    "stream": "family-screen",
+    "turn": "skydive-proof-1",
+    "at": "2026-12-28T08:41:51.544Z",
+    "session": "Sable",
+    "agent": "Sable",
+    "cursor": {
+      "x": 1500,
+      "y": 400,
+      "source": "surface"
+    },
+    "screen": {
+      "width": 1920,
+      "height": 1080,
+      "capture_width": 1920,
+      "capture_height": 1080
+    },
+    "capture": {
+      "file": "logs/stream/captures/skydive-proof-1.png",
+      "sha256": "3a84b1af40e5c29d57bf1c61c00a1cdbdc86651dc3487a58691b7afe6dfee626",
+      "bytes": 1593755
+    },
+    "door": {
+      "head": "0329a747895b3144e63da1ded9a6fbd350d0013b",
+      "ticket": "T-LARK-0007@openlock"
+    },
+    "producer": "study/fpv/skydive/surface.mjs"
+  }
+}

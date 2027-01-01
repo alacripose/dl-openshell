@@ -1,0 +1,189 @@
+{
+  "schema": "openlock.fpv.capture/1",
+  "capturedAt": "2026-12-28T03:27:32.485Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "binary": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "witnessPath": "study/fpv/mod/witness/fpv_witness.html",
+  "hero": "archer",
+  "shotPosition": "target 1.80 m tall at 4.0 m straight ahead on the lane",
+  "captures": [
+    {
+      "state": "before",
+      "file": "study/fpv/mod/proof/before.png",
+      "bytes": 111997,
+      "sha256": "45f13a26819d0f63fc709adfa5c4cde0c6e8e256038fccc69c125f72d88be70b",
+      "witness": {
+        "state": "before",
+        "hero": "archer",
+        "display": "Archer (Vindicta)",
+        "reticleMode": "centre",
+        "eyeHeightM": 1.5359,
+        "aimErrorDeg": 6.3611093629270335e-15,
+        "gunClearance": 0,
+        "gunInCentre": true,
+        "gunBbox": {
+          "x0": -0.0975576629568628,
+          "y0": -0.4898768719463762,
+          "x1": 0.6526677848542285,
+          "y1": 0.08831551008216484
+        },
+        "muzzle": {
+          "x": -0.07094629809362452,
+          "y": 0.0520272852686581
+        },
+        "anchor": {
+          "x": 0.3,
+          "y": -0.22
+        },
+        "reticle": {
+          "x": 0,
+          "y": 0
+        },
+        "rulerClear": true,
+        "rulerMarkerY": 0.48551500000000003,
+        "wallActive": false,
+        "caption": "BEFORE: reticle centred but the gun is raised to the centre; its barrel and muzzle sit inside the aim zone and cover the target (clearance 0.00)."
+      }
+    },
+    {
+      "state": "after-centre",
+      "file": "study/fpv/mod/proof/after-centre.png",
+      "bytes": 113044,
+      "sha256": "546cb6804231fe685b5c5a6528b93622455a8cd6481e8027e39938836158f805",
+      "witness": {
+        "state": "after-centre",
+        "hero": "archer",
+        "display": "Archer (Vindicta)",
+        "reticleMode": "centre",
+        "eyeHeightM": 1.5359,
+        "aimErrorDeg": 6.361109362927033e-15,
+        "gunClearance": 0.2322504831225944,
+        "gunInCentre": false,
+        "gunBbox": {
+          "x0": 0.3400048990235274,
+          "y0": -0.8140839740795918,
+          "x1": 1.0893787979609941,
+          "y1": -0.23433652110043734
+        },
+        "muzzle": {
+          "x": 0.3667201898327058,
+          "y": -0.2705483042239046
+        },
+        "anchor": {
+          "x": 0.736885083983704,
+          "y": -0.5436379436066178
+        },
+        "reticle": {
+          "x": 0,
+          "y": 0
+        },
+        "rulerClear": true,
+        "rulerMarkerY": 0.48551500000000003,
+        "wallActive": false,
+        "wall": null,
+        "wallMargin": 0.08,
+        "wallClearance": null,
+        "wallRetractView": 0,
+        "wallRetractDepth": 0,
+        "muzzleDepth": 1,
+        "caption": "AFTER, reticle centred: the gun sits low and right, the barrel aims at the reticle (6.4e-15 deg error), and the centre, target and height ruler stay clear."
+      }
+    },
+    {
+      "state": "after-lowered",
+      "file": "study/fpv/mod/proof/after-lowered.png",
+      "bytes": 109382,
+      "sha256": "163fdff3d9b7208d15ac3f340d8f5012c8270d517ff4dc22445406524a2446c9",
+      "witness": {
+        "state": "after-lowered",
+        "hero": "archer",
+        "display": "Archer (Vindicta)",
+        "reticleMode": "lowered",
+        "eyeHeightM": 1.5359,
+        "aimErrorDeg": 0,
+        "gunClearance": 0.34297158776882947,
+        "gunInCentre": false,
+        "gunBbox": {
+          "x0": 0.36132890933177725,
+          "y0": -0.7645856098092692,
+          "x1": 1.1677761514617941,
+          "y1": -0.39763030503561
+        },
+        "muzzle": {
+          "x": 0.3732112772677353,
+          "y": -0.46217373803904654
+        },
+        "anchor": {
+          "x": 0.8168850839837041,
+          "y": -0.5836379436066177
+        },
+        "reticle": {
+          "x": 0,
+          "y": -0.36
+        },
+        "rulerClear": true,
+        "rulerMarkerY": 0.48551500000000003,
+        "wallActive": false,
+        "wall": null,
+        "wallMargin": 0.08,
+        "wallClearance": null,
+        "wallRetractView": 0,
+        "wallRetractDepth": 0,
+        "muzzleDepth": 1,
+        "caption": "AFTER, reticle lowered: the reticle drops, the gun anchor and barrel drop with it to the same aim point, and the target column and height ruler stay clear."
+      }
+    },
+    {
+      "state": "after-centre",
+      "file": "study/fpv/mod/proof/after-wall.png",
+      "bytes": 125286,
+      "sha256": "a136781dec8b0027245df32a9b04aafc42e1e4f6333392095c8f2c5b86f518a0",
+      "witness": {
+        "state": "after-centre",
+        "hero": "archer",
+        "display": "Archer (Vindicta)",
+        "reticleMode": "centre",
+        "eyeHeightM": 1.5359,
+        "aimErrorDeg": 6.3611093629270335e-15,
+        "gunClearance": 0.3761464107035819,
+        "gunInCentre": false,
+        "gunBbox": {
+          "x0": 0.45588260501862254,
+          "y0": -0.8995729046689629,
+          "x1": 1.2052565039560894,
+          "y1": -0.31982545168980847
+        },
+        "muzzle": {
+          "x": 0.482597895827801,
+          "y": -0.3560372348132757
+        },
+        "anchor": {
+          "x": 0.8527627899787992,
+          "y": -0.6291268741959889
+        },
+        "reticle": {
+          "x": 0,
+          "y": 0
+        },
+        "rulerClear": true,
+        "rulerMarkerY": 0.48551500000000003,
+        "wallActive": true,
+        "wall": 0.72,
+        "wallMargin": 0.08,
+        "wallClearance": 0.08000000000000007,
+        "wallRetractView": 0.14400000000000004,
+        "wallRetractDepth": 0.3600000000000001,
+        "muzzleDepth": 0.6399999999999999,
+        "caption": "AFTER, wall limit: the wall is closer than the gun plane. The grip retracts along the aim line, the muzzle stays in front of the wall, and the barrel still aims at the reticle."
+      }
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "captions": [
+    "BEFORE: reticle centred but the gun is raised to the centre; its barrel and muzzle sit inside the aim zone and cover the target (clearance 0.00).",
+    "AFTER, reticle centred: the gun sits low and right, the barrel aims at the reticle (6.4e-15 deg error), and the centre, target and height ruler stay clear.",
+    "AFTER, reticle lowered: the reticle drops, the gun anchor and barrel drop with it to the same aim point, and the target column and height ruler stay clear.",
+    "AFTER, wall limit: the wall is closer than the gun plane. The grip retracts along the aim line, the muzzle stays in front of the wall, and the barrel still aims at the reticle."
+  ]
+}

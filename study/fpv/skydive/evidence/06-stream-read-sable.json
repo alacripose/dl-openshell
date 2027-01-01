@@ -1,0 +1,55 @@
+{
+  "held": true,
+  "tool": "stream_read",
+  "agent": "Sable",
+  "connected": true,
+  "stream": "logs/stream/agents/Sable.jsonl",
+  "count": 3,
+  "events": [
+    {
+      "schema": "openlock.skydive-event/1",
+      "seq": 1,
+      "at": "2026-12-28T08:41:29.293Z",
+      "kind": "connected",
+      "agent": "Sable",
+      "host": "windows",
+      "cursor": {
+        "x": 1700,
+        "y": 260
+      },
+      "source": "surface-resting"
+    },
+    {
+      "schema": "openlock.skydive-event/1",
+      "seq": 2,
+      "at": "2026-12-28T08:41:30.983Z",
+      "kind": "cursor",
+      "agent": "Sable",
+      "host": "windows",
+      "cursor": {
+        "x": 1500,
+        "y": 400
+      },
+      "source": "surface"
+    },
+    {
+      "schema": "openlock.skydive-event/1",
+      "seq": 3,
+      "at": "2026-12-28T08:41:42.148Z",
+      "kind": "bubble",
+      "agent": "Sable",
+      "host": "windows",
+      "bubble": {
+        "id": "sable-1798447302148-1",
+        "text": "Sable here: skydive surface open, bubbles read from above.",
+        "ttl_seconds": 120,
+        "expires_at": "2026-12-28T08:43:42.148Z",
+        "cursor": {
+          "x": 1500,
+          "y": 400
+        }
+      },
+      "driver_bubble": false
+    }
+  ]
+}

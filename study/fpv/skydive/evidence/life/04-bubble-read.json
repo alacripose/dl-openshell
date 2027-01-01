@@ -1,0 +1,23 @@
+{
+  "held": true,
+  "tool": "bubble_read",
+  "at": "2026-12-28T08:53:01.862Z",
+  "count": 1,
+  "bubbles": [
+    {
+      "id": "sable-1798447981255-1",
+      "agent": "Sable",
+      "host": "windows",
+      "text": "Sable life test: surface started from cold.",
+      "at": "2026-12-28T08:53:01.255Z",
+      "ttl_seconds": 300,
+      "expires_at": "2026-12-28T08:58:01.255Z",
+      "cursor": {
+        "x": 1600,
+        "y": 300
+      }
+    }
+  ],
+  "driver_bubble": false,
+  "detail": "bubbles live on the surface; cua-driver 0.28.2 has no bubble call"
+}

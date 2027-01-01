@@ -1,0 +1,36 @@
+{
+  "held": true,
+  "tool": "cursor_start",
+  "agent": "Sable",
+  "host": "windows",
+  "session": "Sable",
+  "cursor": {
+    "x": 1700,
+    "y": 260
+  },
+  "smoothed": {
+    "x": 1700,
+    "y": 260
+  },
+  "smoothing": {
+    "method": "sample-weighted-average-with-decay",
+    "decay": 0.6,
+    "history_stored": false
+  },
+  "page_url": "https://127.0.0.1:8943/",
+  "stream": "logs/stream/agents/Sable.jsonl",
+  "life": {
+    "quiet_release_seconds": 10,
+    "idle_stop_seconds": 5,
+    "stops_when_no_agent_connected": true
+  },
+  "driver": {
+    "path": "[home]\\AppData\\Local\\Programs\\Cua\\cua-driver\\bin\\cua-driver.exe",
+    "version": "0.28.2",
+    "theme": "cua.default",
+    "theme_credit": "Cua Driver built-in theme cua.default (trycua/cua), borrowed under MIT",
+    "glide_duration_ms": 900,
+    "idle_hide_ms": 60000,
+    "quiet_release_seconds": 10
+  }
+}

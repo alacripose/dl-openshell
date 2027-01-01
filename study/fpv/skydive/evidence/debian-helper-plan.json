@@ -1,0 +1,150 @@
+{
+  "schema": "family.skydive-debian-helper-plan/1",
+  "at": "2026-12-28T11:03:47.687Z",
+  "piece": "Debian drawing helper ready for the day the Debian machine answers",
+  "status": {
+    "helper_written_in_office_tools": true,
+    "local_saved_capture_proof_done": true,
+    "live_debian_publish_tested": false,
+    "live_debian_note": "The Debian machine is down and unreachable. No live Debian capture, surface call, font check, path check or publish was run. Every Debian-host assumption below stays a guess until that machine answers."
+  },
+  "files": {
+    "helper": "tools/skydive/annotate_capture_debian.py",
+    "font_atlas_generator_development_only": "tools/skydive/annotate_capture_debian_font.ps1",
+    "local_proof_image": "tools/skydive/evidence/debian-helper/browser-check.debian.annotated.png",
+    "plan": "tools/skydive/evidence/debian-helper-plan.json",
+    "debian_wiring_prepared_uncalled": "tools/skydive/debian_annotate.mjs",
+    "plan_openlock_copy": "study/fpv/skydive/evidence/debian-helper-plan.json"
+  },
+  "dependency": {
+    "name": "Python 3 (python3) standard library only",
+    "one_line_justification": "Debian already runs Python 3 for family tooling, and the helper imports only stdlib modules; no package is installed.",
+    "imports": [
+      "argparse",
+      "base64",
+      "math",
+      "os",
+      "struct",
+      "sys",
+      "zlib"
+    ],
+    "package_installs_required": false,
+    "imageMagick_not_required": "Debian documents ImageMagick import for captures, but the helper does not call ImageMagick so the same helper runs locally on Windows for proof and needs no font package on Debian.",
+    "python_selection": {
+      "rule": "Call python3 from PATH first; if that spawn fails or exits non-zero, retry with /usr/bin/python3.",
+      "reason": "A non-login Debian shell or service can have a PATH without /usr/bin, while /usr/bin/python3 is the system interpreter path on Debian.",
+      "no_install": "No package is installed on the Debian machine; the helper uses only the Python 3 standard library."
+    }
+  },
+  "design": {
+    "language": "Python 3 standard library; pure-Python PNG reader and RGBA PNG writer; no third-party imports",
+    "drawing_matches_windows_helper": [
+      "Point style: dot radius 6 fill #FF5DC8 (255,93,200), white ring radius 6 to 8, scaled by capture/screen dimensions.",
+      "Label under point: +10,+10 from point, bold 14px Segoe UI glyphs, light pink #FFD4F1 text on dark rgba(18,20,26,230) box, clamped inside the picture with the same margins as Windows.",
+      "Bubble above point: regular 15px Segoe UI glyphs, max text width min(280, max(120, width-48)), pad 9, rounded corners radius 10, fill #F4F7FF, border rgba(60,70,90,130), ink #12141A, bottom at point minus 18, clamped inside the picture.",
+      "Embedded Segoe UI glyph atlas (ASCII 32-126, 14px bold and 15px regular) rasterized on the Windows work machine by the development-only generator, so Debian output uses the same text face without needing Debian fonts.",
+      "Input capture stays untouched; output is written to the requested annotated path; same PNG dimensions (8-bit RGBA color type 6, non-interlaced) as the Windows helper output."
+    ],
+    "say_what_is_approximate": "Exact bytes and a few pixels of bubble width/wrapping can differ from Windows GDI+ because the PNG codec and line layout are reimplemented; colors, positions, sizes, file names, record fields and hashes layout are the same.",
+    "future_debian_surface_call": {
+      "command": "python3 tools/skydive/annotate_capture_debian.py --input <project>/logs/stream/captures/<turn>.png --output <project>/logs/stream/captures/<turn>.annotated.png --agent <agent> --x <x> --y <y> --screen-width <w> --screen-height <h> --text-b64 <base64 UTF-8 bubble text> (if python3 fails, retry with /usr/bin/python3)",
+      "stdout": "annotated=<output>",
+      "exit": "0 on success",
+      "record_and_layout_unchanged": [
+        "capture.file: logs/stream/captures/<turn>.png, sha256 of untouched capture, bytes, role untouched",
+        "capture_annotated.file: logs/stream/captures/<turn>.annotated.png, sha256 of annotated output, bytes, role annotated, agent, has_bubble, bubble_id, bubble_text",
+        "reader page embeds the annotated file and lists both full 64-character hashes; reader cannot tell from the record or page which host drew the picture"
+      ],
+      "wiring": {
+        "module": "tools/skydive/debian_annotate.mjs",
+        "exports": [
+          "buildDebianAnnotateArgs",
+          "runDebianAnnotate"
+        ],
+        "called_by_windows_surface": false,
+        "owner_of_debian_surface": "Marlowe and Oriel",
+        "python_fallback_verified_locally": {
+          "method": "mock spawn test of runDebianAnnotate with injected spawnSync and fs",
+          "calls": [
+            "python3",
+            "/usr/bin/python3"
+          ],
+          "result": "ok with /usr/bin/python3 after python3 returned ENOENT/127"
+        },
+        "note": "Wiring is prepared in the office tools and deliberately left uncalled. No installs happen on the Debian machine without Marlowe and Oriel saying yes."
+      }
+    },
+    "hash_layout_same_as_windows": "sha256(file bytes) for both files; paths, field names and reader page layout do not change; no host marker is added to the record or the reader page."
+  },
+  "local_saved_capture_proof": {
+    "saved_capture": {
+      "project": "alacripose-landing",
+      "turn": "browser-check",
+      "path": "F:/Documents/alacripose-landing/logs/stream/captures/browser-check.png",
+      "sha256": "3b048275aee09bd5c2cf8e1a76928592771d4ba595e1255c0d3467599262fe8c",
+      "bytes": 1472685,
+      "width": 1920,
+      "height": 1080,
+      "png": "8-bit RGBA, color type 6, non-interlaced"
+    },
+    "input_untouched_after_run": {
+      "sha256": "3b048275aee09bd5c2cf8e1a76928592771d4ba595e1255c0d3467599262fe8c",
+      "unchanged": true
+    },
+    "command_executed_locally": "python3 tools/skydive/annotate_capture_debian.py --input F:/Documents/alacripose-landing/logs/stream/captures/browser-check.png --output F:/Temp/debian-helper-proof/browser-check.annotated.png --agent Sable --x 1700 --y 260 --screen-width 1920 --screen-height 1080 --text-b64 <base64 of Reader page browser check.>",
+    "local_runtime": "Python 3.12.14 on the Windows work machine (local proof only; not Debian)",
+    "elapsed_seconds_approx": 2.15,
+    "bubble_text": "Reader page browser check.",
+    "cursor": {
+      "x": 1700,
+      "y": 260,
+      "screen_width": 1920,
+      "screen_height": 1080
+    },
+    "output": {
+      "office_evidence_copy": "tools/skydive/evidence/debian-helper/browser-check.debian.annotated.png",
+      "sha256": "3c95cd1b4a10127ef21062f187063350237ab16a5a11dc5b110b454631929258",
+      "bytes": 593381,
+      "width": 1920,
+      "height": 1080,
+      "png": "8-bit RGBA, color type 6, non-interlaced"
+    },
+    "windows_annotated_for_comparison": {
+      "path": "F:/Documents/alacripose-landing/logs/stream/captures/browser-check.annotated.png",
+      "sha256": "62cedcf442d7c25a33860c5bacc9af6e0de37d45362db78ee74166585fb914b3",
+      "bytes": 660498
+    },
+    "byte_identical_to_windows_output": false,
+    "proof_observations": [
+      "Helper exited 0 and printed annotated=<output>.",
+      "Output file reads as a valid PNG, 1920x1080, 8-bit RGBA.",
+      "Saved untouched capture hash did not change.",
+      "Agent viewed the local output image: pink dot at the cursor point, Sable label under it and the light bubble with Reader page browser check. above it appear in the same places and colors as the Windows annotated image."
+    ]
+  },
+  "guesses_about_debian": [
+    "python3 is installed and is Python 3.6 or newer (only standard-library features used); availability was not checked live.",
+    "If python3 from PATH is missing or fails in a non-login shell, /usr/bin/python3 exists and works; the fallback is prepared but untested on Debian.",
+    "The Debian capture file will be an 8-bit non-interlaced PNG (RGB, RGBA, grayscale or palette); 16-bit or interlaced PNG would fail with a clear error and need a conversion step.",
+    "Debian screen is the documented LXQt display :0 at 1024x768, so a full-screen capture is 1024x768 and capture/screen scale is 1; if the screen or capture differs, the helper scales like Windows but this is untested.",
+    "Cursor x/y from the Debian driver uses the same coordinate space as the capture dimensions; not verified live.",
+    "Bubble text and agent names are ASCII printable; common smart punctuation is mapped to ASCII and other non-ASCII characters render as ?, because the embedded font atlas covers ASCII 32-126.",
+    "The office tools folder is reachable on the Debian host and python3 may run tools/skydive/annotate_capture_debian.py from it; actual Debian paths and permissions are unknown.",
+    "Node is available on Debian to run debian_annotate.mjs and client.mjs when Marlowe and Oriel wire the Debian surface; not verified live.",
+    "Exact output bytes and a few pixels of bubble width/wrapping may differ from Windows GDI+ because PNG encoding and text layout are reimplemented."
+  ],
+  "pending_until_machine_answers": [
+    "Run the seven checks in the runbook section \"When the Debian machine answers\". The first six are read-only and Sable runs them herself; ask Marlowe and Oriel before anything that changes the box (installing, drawing a test PNG to disk, publishing).",
+    "Check 7 after one Debian turn exists: the Debian-side surface names its own project in the turn record (project equals the project folder name).",
+    "Have Marlowe and Oriel wire the Debian-side surface to runDebianAnnotate from debian_annotate.mjs after capture and write the same turn record and reader page.",
+    "Do one real Debian publish, read it back with turn_read, and compare the annotated image and hashes layout with a Windows turn."
+  ],
+  "updated_at": "2026-12-28T11:16:58.599Z",
+  "runbook_section": {
+    "name": "When the Debian machine answers",
+    "checks_count": 7,
+    "first_six_read_only": true,
+    "run_by": "Sable runs the first six checks herself in read-only form when the machine answers; ask Marlowe and Oriel before anything that changes the box.",
+    "seventh_check": "The Debian-side surface names its own project in the turn record: record project equals the project folder name that owns logs/stream, not openlock, windows or another project."
+  }
+}

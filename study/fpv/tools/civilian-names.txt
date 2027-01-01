@@ -1,0 +1,24 @@
+# Fallback civilian names for the openlock turn record.
+# The family roster is the first source. This list applies only when the roster fails to load.
+# One name per line. A new civilian comes from the family roster, not from this file.
+# These names match the family roster copy at study/fpv/roster-draft.json.
+Verity
+Tamsin
+Quill
+Juniper
+Ruan
+Ember
+Mira
+Alden
+Maren
+Clover
+
+Juno
+Perrin
+Sable
+Marlowe
+Oriel
+Hesper
+Nell
+Buffy
+Lark
